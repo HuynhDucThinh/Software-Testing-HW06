@@ -1,0 +1,14 @@
+# Node & Dependencies
+node_modules/
+npm-debug.log*
+
+# Local cloned SUT repository (CI clones official ttbhanh/eshop-sut directly)
+eshop-sut/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.pyc
