@@ -6,9 +6,9 @@
 
 ---
 
-## Phần 1. Bài Phê bình AI — AI Critique (200–300 từ)
+## Phần 1. Bài Phê bình AI — AI Critique (261 từ — Chuẩn khung 200–300 từ)
 
-> *Trạng thái: Sẽ hoàn thiện ở Giai đoạn 6 sau khi thực hiện xong cả 3 API (`FR-05`, `FR-08`, `FR-17`) để trích dẫn chính xác các số liệu thực nghiệm về lỗi sai/thiếu sót của AI, đảm bảo độ dài chuẩn xác 200–300 từ.*
+Trong quá trình cộng tác sinh 114 ca kiểm thử cho ba API của EShop (`FR-05`, `FR-08`, `FR-17`), AI bộc lộ ba điểm sai lệch và thiếu sót rõ rệt: bịa đặt tham số ngoài đặc tả (10 ca `INVALID` như tự thêm `coupon_code`, `payment_method` vào `POST /api/checkout`, gọi `PUT /api/admin/coupons/:id` không tồn tại, lọc `?category_id=1`), lệch ngữ cảnh thực tế (tìm từ khóa `Áo` trên cửa hàng công nghệ, chép ngày quá hạn `2025-01-31` khi hệ thống chạy năm `2026`), và tạo 28 ca `INCOMPLETE` thiếu bước `Teardown DELETE` trên bảng `UNIQUE` gây ô nhiễm dữ liệu. Nghiêm trọng hơn, AI bỏ sót 8 trên 16 lỗi thực tế hiểm hóc chỉ phát hiện được nhờ 18 ca tự mở rộng, tiêu biểu là lỗ hổng `Unauthenticated IDOR` trên `GET /api/orders/:id`, thao túng giá gián tiếp qua giỏ hàng, bỏ qua `JWT` kèm giả mạo `user_id` ở `POST /api/apply-coupon`, ký tự đại diện phần trăm `SQL LIKE` và giới hạn chữ hoa tiếng Việt của `SQLite`. Nguyên nhân cốt lõi là mô hình sinh văn bản theo xác suất quy ước `REST` phổ biến thay vì thực thi trên cơ sở dữ liệu thật, đồng thời bị đóng khung trong từng endpoint đơn lẻ nên mù trước luồng trạng thái đa bước. Từ đó, nguyên tắc cốt lõi rút ra là không bao giờ dùng AI như hộp đen một bước, mà phải dẫn dắt từng pha kỹ thuật, kiểm chứng chéo với đặc tả gốc và dành tư duy con người cho kiểm thử đối kháng liên phân hệ.
 
 ---
 
@@ -268,3 +268,15 @@
   ```
 - **AI Output:**
   Tạo agent-skill/design_and_pseudocode.md (kiến trúc 5 tầng & mã giả chi tiết), agent-skill/generator.py (chạy thử sinh tự động 53 ca kiểm thử đã qua Self-Audit Gate + Postman Collection JSON cho POST /api/admin/coupons), và agent-skill/skill/SKILL.md.
+
+---
+
+### Interaction #21 — Giai đoạn 6: Hoàn thiện AI Critique (261 từ), Main_Report.md, OpenAPI 3.0 và git_commit_log.txt
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 15:27:17 +07:00`
+- **Prompt:**
+  ```text
+  Thực hiện Giai đoạn 6 — Hoàn thiện toàn bộ hồ sơ báo cáo cuối cùng của bài tập HW06 cho thành viên M3 (MSSV: 23120199): viết AI Critique (200-300 từ), Main_Report.md, openapi/eshop_m3_openapi.yaml + openapi_audit_notes.md, cập nhật README.md và xuất git_commit_log.txt.
+  ```
+- **AI Output:**
+  Hoàn thành đoạn văn AI Critique chính xác 261 từ trong reports/AI_Critique_and_Audit_Report.md, biên soạn reports/Main_Report.md, tạo openapi/eshop_m3_openapi.yaml + openapi_audit_notes.md, cập nhật README.md và xuất git_commit_log.txt.

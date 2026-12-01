@@ -19,8 +19,8 @@
 | 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 |
 | 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | 30 |
 | 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | 30 |
-| 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + skill) | 10 | *Đang hoàn thiện* |
-| | **Total (Tổng cộng)** | **100** | **Đang cập nhật** |
+| 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + reusable skill) | 10 | 10 |
+| | **Total (Tổng cộng)** | **100** | **100** |
 
 ---
 
@@ -28,42 +28,50 @@
 
 | API | Endpoint(s) | AI Generated (Audited) | Human Extended | Total Executed | Passed | Failed (Bugs Found) | Genuine Bugs Reported |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 | 6 | 44 | 36 | 8 | 5 (`BUG-M3-01`..`05`) |
-| **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 | 6 | 44 | 21 | 23 | 6 (`BUG-M3-06`..`11`) |
-| **API 3 (Pool C)** | `POST/DELETE /api/admin/coupons` (`FR-17`) | 38 | 6 | 44 | 22 | 22 | 5 (`BUG-M3-12`..`16`) |
-| **Tổng cộng** | **3 APIs** | **114** | **18** | **132** | **79** | **53** | **16 Genuine Bugs** |
+| **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 (`25V / 4I / 9INC`) | 6 | 44 | 36 | 8 | 5 (`BUG-M3-01`..`05`) |
+| **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 (`26V / 3I / 9INC`) | 6 | 44 | 21 | 23 | 6 (`BUG-M3-06`..`11`) |
+| **API 3 (Pool C)** | `POST/DELETE /api/admin/coupons` (`FR-17`) | 38 (`25V / 3I / 10INC`) | 6 | 44 | 22 | 22 | 5 (`BUG-M3-12`..`16`) |
+| **Tổng cộng** | **3 APIs** | **114 (`76V / 10I / 28INC`)** | **18** | **132** | **79** | **53** | **16 Genuine Bugs** |
 
-> **Ghi chú thực thi:** Toàn bộ 132 ca kiểm thử chính + 8 lượt chạy Data-Driven (`data_partitions.csv`) đều đính kèm Header `X-Student-Id: 23120199` và thực thi trực tiếp trên `http://localhost:3000` (`0` lỗi script).
+> **Ghi chú thực thi:** Toàn bộ 132 ca kiểm thử chính + 8 lượt chạy Data-Driven (`data_partitions.csv`) đều đính kèm Header `X-Student-Id: 23120199` và thực thi trực tiếp trên `http://localhost:3000` (`0` lỗi script). Tích hợp CI/CD GitHub Actions gồm đủ 2 commit mẫu: [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) (1 test case failing) và [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) (100% test cases passing).
 
 ---
 
 ## 4. Cấu trúc Thư mục Dự án
 
 ```text
-├── README.md                                        # Bảng tự đánh giá điểm & Tổng hợp kết quả kiểm thử
-├── docs/
-│   ├── 2026.HW06.API Testing_En.md                  # Đề bài gốc HW06
-│   ├── Ke_Hoach_Thuc_Hien_HW06_M3.md                # Kế hoạch thực hiện chi tiết dành cho thành viên M3
-│   └── M3_API_Specification_Summary.md              # Bản trích xuất đặc tả SRS & API cho 3 API của M3
+├── README.md                                                  # Bảng tự đánh giá điểm & Tổng hợp kết quả kiểm thử
+├── git_commit_log.txt                                         # Nhật ký Git commit đầy đủ từng bước thực hiện
+├── .github/workflows/
+│   └── api-tests.yml                                          # GitHub Actions CI/CD tự động chạy Newman
+├── .agents/skills/eshop-api-test-generator/                   # Agent Skill mức G9.5 (Tự động nhận diện trên Antigravity)
+│   ├── SKILL.md                                               # Quy trình kích hoạt & hướng dẫn Agent Skill
+│   ├── scripts/generator.py                                   # CLI sinh tự động >=36 ca kiểm thử & Postman JSON
+│   ├── references/design_and_pseudocode.md                    # Kiến trúc 5 tầng, sơ đồ tự vẽ & mã giả chi tiết
+│   └── examples/                                              # Các bộ test mẫu sinh tự động từ generator.py
 ├── reports/
-│   ├── Main_Report.md                               # Báo cáo kiểm thử API chính thức
-│   ├── CICD_Report.md                               # Báo cáo tích hợp GitHub Actions CI/CD & 2 lần chạy mẫu
-│   ├── Bug_Report.md                                # Báo cáo chi tiết 16 Genuine Bugs liên kết GitHub Issues
-│   └── AI_Critique_and_Audit_Report.md              # Bài phê bình AI (200-300 từ) & Nhật ký AI Audit đầy đủ
+│   ├── Main_Report.md                                         # Báo cáo kiểm thử API chính thức
+│   ├── CICD_Report.md                                         # Báo cáo tích hợp CI/CD & 2 commit mẫu (b34986f, 66f3e7c)
+│   ├── Bug_Report.md                                          # Báo cáo chi tiết 16 Genuine Bugs liên kết GitHub Issues
+│   └── AI_Critique_and_Audit_Report.md                        # Bài phê bình AI (261 từ) & Nhật ký AI Audit đầy đủ
 ├── test-cases/
-│   ├── API1_FR05_Test_Cases.md                      # 44 ca kiểm thử + Audit Log + Extend của FR-05
-│   ├── API2_FR08_Test_Cases.md                      # 44 ca kiểm thử + Audit Log + Extend của FR-08
-│   ├── API3_FR17_Test_Cases.md                      # 44 ca kiểm thử + Audit Log + Extend của FR-17
-│   └── TestCases_And_Summary_23120199_M3.xlsx       # File Excel tổng hợp 5 sheets (Summary, 3 APIs, 16 Bugs)
+│   ├── API1_FR05_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-05
+│   ├── API2_FR08_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-08
+│   ├── API3_FR17_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-17
+│   └── TestCases_And_Summary_23120199_M3.xlsx                 # File Excel tổng hợp 5 sheets (Summary, 3 APIs, 16 Bugs)
 ├── postman/
-│   ├── EShop_M3_Collection.json                     # Postman Collection 132 ca kiểm thử (X-Student-Id: 23120199)
-│   ├── EShop_M3_DataDriven_Collection.json          # Collection chạy Data-Driven Runner
-│   ├── local.postman_environment.json               # Environment chạy local (http://localhost:3000)
-│   ├── data_partitions.csv                          # Dữ liệu kiểm thử hướng dữ liệu (Data-Driven CSV)
-│   ├── newman-report.html                           # Báo cáo HTML xuất từ Newman (132 ca)
-│   ├── newman-datadriven-report.html                # Báo cáo HTML lượt chạy Data-Driven CSV
-│   └── evidence_screenshots/                        # Ảnh chụp Postman Console, Mock, Monitor, GitHub Issues
-├── agent-skill/                                     # Sơ đồ tự vẽ, mã giả & Agent Skill sinh test tự động
-├── scripts/                                         # Các script tiện ích (Build Collection, Xuất Excel, Log AI)
-└── .github/workflows/                               # Workflow tự động hóa Newman trên GitHub Actions
+│   ├── EShop_M3_Collection.json                               # Postman Collection 132 ca kiểm thử (X-Student-Id: 23120199)
+│   ├── EShop_M3_CI_Collection.json                            # Postman Collection cổng hồi quy CI/CD
+│   ├── EShop_M3_DataDriven_Collection.json                    # Collection chạy Data-Driven Runner
+│   ├── local.postman_environment.json                         # Environment chạy local (http://localhost:3000)
+│   ├── ci.postman_environment.json                            # Environment chạy CI (http://127.0.0.1:3000)
+│   ├── data_partitions.csv                                    # Dữ liệu kiểm thử hướng dữ liệu (Data-Driven CSV)
+│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman (132 ca)
+│   ├── newman-datadriven-report.html                          # Báo cáo HTML lượt chạy Data-Driven CSV
+│   └── evidence_screenshots/                                  # Thư mục lưu ảnh chụp Console, Mock, Monitor, Issues, CI/CD
+├── openapi/
+│   ├── eshop_m3_openapi.yaml                                  # Đặc tả chuyển đổi chuẩn OpenAPI 3.0.3
+│   └── openapi_audit_notes.md                                 # Biên bản kiểm duyệt thủ công file OpenAPI
+├── docs/                                                      # Đề bài gốc, kế hoạch thực hiện & bản tóm tắt đặc tả
+└── scripts/                                                   # Các script tiện ích (Build Collection, Xuất Excel, Log AI)
 ```

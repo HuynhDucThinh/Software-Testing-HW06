@@ -1,0 +1,268 @@
+openapi: 3.0.3
+info:
+  title: EShop Backend API — Member M3 Selected Endpoints (Audited Specification)
+  version: 2.0.0
+  description: >
+    Đặc tả OpenAPI 3.0.3 cho bộ 3 API của thành viên M3 (MSSV: 23120199):
+    FR-05 (GET /api/products), FR-08 (POST /api/checkout), và FR-17 (POST & DELETE /api/admin/coupons).
+    Đã được kiểm duyệt (Audit) đối chiếu chéo giữa api_specification.md, README.md (SRS) và database.js.
+servers:
+  - url: http://localhost:3000
+    description: Local EShop SUT Deployment
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    StudentIdHeader:
+      name: X-Student-Id
+      in: header
+      required: true
+      description: Mã số sinh viên định danh bắt buộc trên mọi request kiểm thử.
+      schema:
+        type: string
+        example: "23120199"
+
+  schemas:
+    Product:
+      type: object
+      required: [id, name, price, category_id]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          example: 3
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+          example: "MacBook Pro M3"
+        price:
+          type: integer
+          minimum: 1
+          description: Đơn giá sản phẩm (VNĐ), bắt buộc là số nguyên dương (> 0 theo FR-15).
+          example: 45000000
+        description:
+          type: string
+          nullable: true
+          example: "Laptop chuyên nghiệp mạnh mẽ"
+        imageUrl:
+          type: string
+          nullable: true
+          example: "https://placehold.co/300x300/png?text=Macbook+Pro"
+        category_id:
+          type: integer
+          nullable: true
+          minimum: 1
+          example: 2
+
+    CheckoutRequest:
+      type: object
+      required: [shipping_address]
+      properties:
+        total_amount:
+          type: integer
+          minimum: 1
+          description: >
+            Lưu ý từ SRS FR-08: Dù client có thể gửi trường này theo api_specification.md,
+            Backend bắt buộc phải tự tính lại tổng tiền từ giỏ hàng và không tin giá trị client gửi lên.
+          example: 4000000
+        shipping_address:
+          type: string
+          minLength: 1
+          example: "123 Lê Lợi, Quận 1, TP.HCM"
+
+    CheckoutResponse:
+      type: object
+      required: [message, orderId]
+      properties:
+        message:
+          type: string
+          example: "Checkout successful"
+        orderId:
+          type: integer
+          minimum: 1
+          example: 1
+
+    CouponCreateRequest:
+      type: object
+      required:
+        - code
+        - type
+        - discount_value
+        - min_order_amount
+        - expired_at
+        - max_uses_per_user
+      properties:
+        code:
+          type: string
+          minLength: 1
+          description: Mã giảm giá duy nhất (UNIQUE) trong hệ thống.
+          example: "TET2027"
+        type:
+          type: string
+          enum: [percent, fixed]
+          example: "percent"
+        discount_value:
+          type: integer
+          minimum: 1
+          description: Số nguyên dương (> 0); nếu type='percent' thì thuộc [1, 100].
+          example: 15
+        min_order_amount:
+          type: integer
+          minimum: 0
+          example: 200000
+        expired_at:
+          type: string
+          format: date
+          example: "2027-01-31"
+        max_uses_per_user:
+          type: integer
+          minimum: 1
+          example: 1
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: "Invalid request parameters"
+
+paths:
+  /api/products:
+    get:
+      summary: Xem danh sách và tìm kiếm sản phẩm theo tên (FR-05)
+      tags: [Pool A — Products]
+      parameters:
+        - $ref: '#/components/parameters/StudentIdHeader'
+        - name: search
+          in: query
+          required: false
+          description: Từ khóa tìm kiếm sản phẩm theo tên (Parameterized Query theo SEC-05).
+          schema:
+            type: string
+            example: "MacBook"
+      responses:
+        '200':
+          description: Danh sách sản phẩm khớp điều kiện (trả mảng rỗng [] nếu không có kết quả).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+
+  /api/checkout:
+    post:
+      summary: Đặt hàng và thanh toán từ giỏ hàng hiện tại (FR-08)
+      tags: [Pool B — Checkout]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/StudentIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: Đặt hàng thành công, khởi tạo đơn ở trạng thái 'pending' (FR-10) và xóa giỏ hàng.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '400':
+          description: Giỏ hàng trống hoặc thiếu địa chỉ giao hàng hợp lệ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Thiếu Header Authorization hợp lệ (SEC-02).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/admin/coupons:
+    post:
+      summary: Thêm mới mã giảm giá dành cho Admin (FR-17, FR-12, SEC-03)
+      tags: [Pool C — Admin Coupons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/StudentIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponCreateRequest'
+      responses:
+        '200':
+          description: Tạo mã giảm giá thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, id]
+                properties:
+                  message:
+                    type: string
+                    example: "Coupon created"
+                  id:
+                    type: integer
+                    minimum: 1
+        '400':
+          description: Dữ liệu đầu vào vi phạm ràng buộc miền giá trị FR-17.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Chưa đăng nhập (SEC-02).
+        '403':
+          description: Tài khoản không có quyền role='admin' (FR-12, SEC-03).
+        '409':
+          description: Trùng mã giảm giá code đã tồn tại (UNIQUE).
+
+  /api/admin/coupons/{id}:
+    delete:
+      summary: Xóa mã giảm giá theo ID dành cho Admin (FR-17, FR-12, SEC-03)
+      tags: [Pool C — Admin Coupons]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/StudentIdHeader'
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Xóa mã giảm giá thành công.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message:
+                    type: string
+                    example: "Coupon deleted"
+        '401':
+          description: Chưa đăng nhập (SEC-02).
+        '403':
+          description: Tài khoản không có quyền role='admin' (FR-12, SEC-03).
+        '404':
+          description: Không tìm thấy mã giảm giá tương ứng với ID cần xóa.
