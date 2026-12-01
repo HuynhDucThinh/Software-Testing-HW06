@@ -112,3 +112,15 @@
   ```
 - **AI Output:**
   Xây dựng Product JSON Schema (Draft-07) theo api_specification.md & FR-15 và bổ sung 6 ca kiểm thử Schema Validation (TC-FR05-33 đến TC-FR05-38) vào test-cases/API1_FR05_Test_Cases.md, hoàn tất đủ 38 ca kiểm thử ban đầu cho FR-05.
+
+---
+
+### Interaction #08 — API 1 (FR-05): Rà soát Audit 38 ca kiểm thử và hiệu chỉnh các ca INVALID/INCOMPLETE
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:03:29 +07:00`
+- **Prompt:**
+  ```text
+  Sau khi rà soát 38 ca kiểm thử của API 1 (FR-05) trong test-cases/API1_FR05_Test_Cases.md đối chiếu với api_specification.md, README.md và dữ liệu seed trong database.js, hãy cập nhật kết quả Audit và hiệu chỉnh lại tài liệu như sau: 1. Bổ sung bảng kết quả Audit đánh nhãn đầy đủ cả 38 ca (25 VALID, 4 INVALID gồm TC-FR05-09/10/15/16, 9 INCOMPLETE gồm TC-FR05-03/04/05/06/07/08/17/22/24) kèm lý do giải thích chi tiết cho từng ca. 2. Chỉnh sửa trực tiếp cả 4 ca INVALID và 9 ca INCOMPLETE trong bảng danh sách ca kiểm thử chính (thay từ khóa giả định bằng dữ liệu thật MacBook Pro M3 / Samsung / Pro / iPhone 15 Pro Max / Bàn phím, sửa kỳ vọng TC-FR05-10/15/16 theo đúng đặc tả, chốt kỳ vọng rõ ràng cho TC-FR05-03, và thêm bước Teardown DELETE cho TC-FR05-17/22/24). 3. Thực hiện Git Commit và push cho bước Audit của FR-05.
+  ```
+- **AI Output:**
+  Cập nhật Mục 6 Audit Log (25 VALID, 4 INVALID, 9 INCOMPLETE) kèm giải thích chi tiết từng ca và chuẩn hóa toàn bộ 38 ca kiểm thử trong test-cases/API1_FR05_Test_Cases.md dựa trên dữ liệu seed thực tế của database.js.

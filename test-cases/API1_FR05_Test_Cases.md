@@ -2,7 +2,7 @@
 
 - **Mã số sinh viên:** `23120199`
 - **Endpoint kiểm thử:** `GET /api/products` (Query tùy chọn: `?search=keyword`)
-- **Tài liệu đối chiếu:** `api_specification.md` (Mục 3.1, 3.3, 3.4, 6.3) & `README.md` (`FR-05`, `FR-14`, `FR-15`, `FR-16`, `SEC-01`..`SEC-07`)
+- **Tài liệu đối chiếu:** `api_specification.md` (Mục 3.1, 3.3, 3.4, 6.3), `README.md` (`FR-05`, `FR-14`, `FR-15`, `FR-16`, `SEC-01`..`SEC-07`) & dữ liệu khởi tạo `backend/database.js`
 - **Header định danh thực thi:** `X-Student-Id: 23120199`
 
 ---
@@ -10,23 +10,23 @@
 ## 1. Phân tích Phân vùng Tương đương (EP) & Giá trị Biên (BVA)
 
 1. **Sự hiện diện của tham số `search`:**
-   - **EP1 (Không truyền tham số):** `GET /api/products` — trả về toàn bộ danh sách sản phẩm hiện có.
+   - **EP1 (Không truyền tham số):** `GET /api/products` — trả về toàn bộ danh sách 5 sản phẩm khởi tạo.
    - **EP2 (Giá trị rỗng / Biên `len = 0`):** `?search=` — trả về toàn bộ danh sách sản phẩm, không phát sinh lỗi.
-   - **EP3 (Chuỗi khoảng trắng):** `?search=%20%20%20` — xử lý cắt khoảng trắng hoặc đối sánh chuỗi khoảng trắng mà không gây lỗi máy chủ.
-2. **Phân vùng đối sánh nội dung `search`:**
-   - **EP4 (Khớp toàn phần):** Truyền chính xác toàn bộ tên sản phẩm có sẵn.
-   - **EP5 (Khớp một phần):** Truyền từ khóa nằm ở đầu (`prefix`), giữa hoặc cuối (`suffix`) tên sản phẩm.
-   - **EP6 (Hoa / thường):** Từ khóa viết thường toàn bộ (`lowercase`) và viết hoa toàn bộ (`UPPERCASE`).
-   - **EP7 (Tiếng Việt):** Từ khóa tiếng Việt có dấu chuẩn `UTF-8` so với từ khóa không dấu `ASCII`.
+   - **EP3 (Chuỗi khoảng trắng):** `?search=%20%20%20` — đối sánh chuỗi 3 khoảng trắng liên tiếp, trả về mảng rỗng `[]` ổn định (`200 OK`).
+2. **Phân vùng đối sánh nội dung `search` (theo dữ liệu seed trong `database.js`):**
+   - **EP4 (Khớp toàn phần):** Truyền chính xác tên sản phẩm `"MacBook Pro M3"`.
+   - **EP5 (Khớp một phần):** Truyền từ đầu `"Samsung"` (`prefix`) hoặc từ nằm giữa `"Pro"` (`middle`).
+   - **EP6 (Hoa / thường):** Từ khóa `"iphone"` (`lowercase`) và `"IPHONE"` (`UPPERCASE`) đối chiếu với `"iPhone 15 Pro Max"`.
+   - **EP7 (Tiếng Việt):** Từ khóa tiếng Việt có dấu `"Bàn phím"` (`UTF-8`) so với từ khóa không dấu `"Ban phim"` (`ASCII`).
    - **EP8 (Không có kết quả):** Chuỗi không khớp bất kỳ sản phẩm nào — trả về mảng rỗng `[]` (`Empty State` theo `FR-05`).
    - **EP9 (Ký tự đặc biệt URL-encoded):** Chứa các ký hiệu `&`, `+`, `@`.
-3. **Giá trị biên độ dài `search` (tham chiếu ràng buộc `FR-15`: độ dài `name` $\in [1, 255]$):**
+3. **Giá trị biên độ dài `search` (tham chiếu ngưỡng độ dài tên sản phẩm `FR-15` $\in [1, 255]$):**
    - **BVA1 (`len = 0`):** `""` (gộp tại EP2).
    - **BVA2 (`len = 1`):** 1 ký tự đơn lẻ (`?search=a`).
-   - **BVA3 (`len = 255`):** Ngưỡng độ dài tối đa hợp lệ của tên sản phẩm (`255` ký tự).
-   - **BVA4 (`len = 256`):** Giá trị ngay trên biên tối đa (`256` ký tự).
+   - **BVA3 (`len = 255`):** Chuỗi dài `255` ký tự (`200 OK`, trả về `[]`).
+   - **BVA4 (`len = 256`):** Chuỗi dài `256` ký tự vượt độ dài tên sản phẩm tối đa (`200 OK`, không khớp sản phẩm nào nên trả về `[]`).
 4. **Tham số truy vấn ngoài đặc tả:**
-   - **EP10:** Truyền tham số lọc bổ sung `?category_id=1`.
+   - **EP10:** Truyền tham số không được định nghĩa trong Mục 3.1 (`?category_id=1`) — hệ thống bỏ qua an toàn và trả về đầy đủ danh sách sản phẩm.
 
 ---
 
@@ -51,17 +51,16 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 
 ## 3. Phân tích Kiểm thử Bảo mật (Security — `SEC-01`..`SEC-07`)
 
-Đối chiếu các yêu cầu bảo mật trong đặc tả hệ thống với bề mặt đầu vào của `GET /api/products?search=`:
-- **Truy vấn tham số hóa (`SEC-05`):** Đầu vào `search` đi trực tiếp vào mệnh đề tìm kiếm theo tên sản phẩm. Hệ thống bắt buộc dùng `Parameterized Query` để coi mọi dấu nháy đơn (`'`), biểu thức điều kiện logic, mệnh đề kết hợp bảng hoặc dấu chấm phẩy là chuỗi ký tự thông thường, không làm thay đổi cấu trúc truy vấn hay gây lỗi cú pháp SQL.
-- **Bảo vệ dữ liệu nhạy cảm (`SEC-01` & `SEC-05`):** Đảm bảo dữ liệu nhạy cảm từ các bảng khác (như bảng `users`) không thể bị truy xuất trái phép thông qua tham số tìm kiếm sản phẩm, đồng thời không rò rỉ `Stack Trace` hoặc cấu trúc bảng SQLite khi gặp ký tự đặc biệt.
-- **Xử lý chuỗi HTML/Script an toàn (`SEC-04`):** Phản hồi API phải trả định dạng `application/json` chuẩn xác, không trả về `text/html` phản chiếu trực tiếp chuỗi thẻ `<script>` từ tham số truy vấn.
-- **Tính sẵn sàng & Xác thực công khai (`SEC-02`):** Vì xem/tìm kiếm sản phẩm là chức năng công khai, việc gửi kèm `Authorization: Bearer <invalid_token>` (ví dụ client còn lưu token hết hạn trên trình duyệt) không được làm hỏng luồng xem sản phẩm; đồng thời chuỗi truy vấn lớn (`4096` ký tự) phải được xử lý trong thời gian phản hồi hợp lý mà không gây treo tiến trình.
+- **Truy vấn tham số hóa (`SEC-05`):** Đầu vào `search` đi vào mệnh đề tìm kiếm tên sản phẩm. Hệ thống bắt buộc dùng `Parameterized Query` để xử lý dấu nháy đơn (`'`), biểu thức điều kiện logic, mệnh đề `UNION SELECT` hoặc dấu chấm phẩy như chuỗi văn bản thuần túy, không làm thay đổi cấu trúc SQL hay văng lỗi `500`.
+- **Bảo vệ dữ liệu nhạy cảm (`SEC-01` & `SEC-05`):** Ngăn chặn truy xuất chéo sang bảng `users` (không để lộ `email`/`password`) và không tiết lộ `Stack Trace` / `SQLITE_ERROR` trong phản hồi.
+- **Xử lý chuỗi HTML/Script an toàn (`SEC-04`):** Phản hồi API bắt buộc mang `Content-Type: application/json`, không phản chiếu chuỗi `<script>` dưới dạng `text/html`.
+- **Tính sẵn sàng & Xác thực công khai (`SEC-02`):** Gửi kèm `Authorization: Bearer <invalid_token>` vào endpoint công khai không làm hỏng luồng xem sản phẩm; chuỗi truy vấn dài `4096` ký tự hoàn tất trong `< 1000ms`.
 
 ---
 
 ## 4. Phân tích Kiểm thử Lược đồ Dữ liệu (JSON Schema Validation)
 
-Dựa trên cấu trúc sản phẩm tại `api_specification.md` (Mục 3.1, 3.3) và các ràng buộc miền giá trị tại `README.md` (`FR-05`, `FR-15`), phản hồi `200 OK` của `GET /api/products` và `GET /api/products?search=` cần tuân thủ lược đồ `JSON Schema (Draft-07)` sau:
+Đối chiếu `api_specification.md` (Mục 3.1, 3.3), `README.md` (`FR-05`, `FR-15`) và cấu trúc bảng `products` trong `database.js`:
 
 ```json
 {
@@ -85,45 +84,100 @@ Dựa trên cấu trúc sản phẩm tại `api_specification.md` (Mục 3.1, 3.
 
 ---
 
-## 5. Danh sách Ca Kiểm thử (Test Cases)
+## 5. Danh sách Ca Kiểm thử Đã Hiệu chỉnh Chuẩn hóa (38 Ca Kiểm thử)
 
-| Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
+| Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng (Đã hiệu chỉnh) |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
-| **TC-FR05-01** | EP (EP1) | Lấy toàn bộ danh sách sản phẩm khi không truyền `search` | `GET /api/products` | DB có sẵn $\ge 1$ sản phẩm | `200 OK` | Trả về JSON array chứa toàn bộ sản phẩm (`length >= 1`); mỗi phần tử có `id`, `name`, `price > 0`, `category_id`. |
-| **TC-FR05-02** | EP / BVA (`len=0`) | Tìm kiếm với tham số `search` rỗng | `GET /api/products?search=` | DB có sẵn sản phẩm | `200 OK` | Trả về JSON array gồm toàn bộ sản phẩm (số lượng khớp với `GET /api/products`). |
-| **TC-FR05-03** | EP (EP3) | Tìm kiếm với chuỗi chỉ gồm khoảng trắng | `GET /api/products?search=%20%20%20` | DB có sẵn sản phẩm | `200 OK` | Tự động `trim` khoảng trắng trả về tất cả sản phẩm, hoặc trả về mảng rỗng `[]` nếu không có tên chứa 3 dấu cách (không lỗi `500`). |
-| **TC-FR05-04** | EP (EP4) | Tìm kiếm khớp chính xác 100% tên sản phẩm | `GET /api/products?search=<tên_sản_phẩm_mẫu>` | Tồn tại ít nhất 1 sản phẩm mẫu | `200 OK` | Trả về JSON array có chứa sản phẩm mang `name` trùng khớp hoàn toàn với từ khóa. |
-| **TC-FR05-05** | EP (EP5a) | Tìm kiếm theo từ đầu tiên của tên sản phẩm (`prefix`) | `GET /api/products?search=<từ_đầu_tiên>` | Tồn tại sản phẩm mẫu trong DB | `200 OK` | Mọi sản phẩm trong JSON array trả về đều có `name` chứa `<từ_đầu_tiên>`. |
-| **TC-FR05-06** | EP (EP5b) | Tìm kiếm theo cụm từ nằm giữa hoặc cuối tên sản phẩm | `GET /api/products?search=<từ_giữa_hoặc_cuối>` | Tồn tại sản phẩm mẫu trong DB | `200 OK` | Mọi sản phẩm trong JSON array trả về đều có `name` chứa chuỗi con tương ứng. |
-| **TC-FR05-07** | EP (EP6a) | Tìm kiếm với từ khóa viết thường toàn bộ (`lowercase`) | `GET /api/products?search=iphone` | Tồn tại sản phẩm có chữ hoa trong tên | `200 OK` | Đối sánh không phân biệt hoa/thường, trả về đúng sản phẩm khớp. |
-| **TC-FR05-08** | EP (EP6b) | Tìm kiếm với từ khóa viết hoa toàn bộ (`UPPERCASE`) | `GET /api/products?search=IPHONE` | Tồn tại sản phẩm có chữ thường trong tên | `200 OK` | Đối sánh không phân biệt hoa/thường, trả về đúng sản phẩm khớp. |
-| **TC-FR05-09** | EP (EP7a) | Tìm kiếm bằng từ khóa tiếng Việt có dấu (`UTF-8`) | `GET /api/products?search=%C3%81o` | DB có sản phẩm tên tiếng Việt có dấu | `200 OK` | Giải mã đúng chuỗi `UTF-8` tiếng Việt và trả về các sản phẩm khớp. |
-| **TC-FR05-10** | EP (EP7b) | Tìm sản phẩm tiếng Việt bằng từ khóa không dấu (`ASCII`) | `GET /api/products?search=Ao` | DB có sản phẩm tên `"Áo..."` | `200 OK` | Trả về các sản phẩm `"Áo..."` thông qua cơ chế tìm kiếm bỏ dấu tiếng Việt. |
-| **TC-FR05-11** | EP (EP8) | Tìm kiếm với từ khóa không tồn tại (`Empty State`) | `GET /api/products?search=SanPhamKhongTonTaiXYZ999` | Không yêu cầu | `200 OK` | Trả về mảng JSON rỗng `[]` (phục vụ `Empty State` theo `FR-05`). |
-| **TC-FR05-12** | EP (EP9) | Tìm kiếm chứa ký tự đặc biệt đã mã hóa URL (`+`, `&`, `@`) | `GET /api/products?search=C%2B%2B%26Java%40` | Không yêu cầu | `200 OK` | Xử lý an toàn ký tự đặc biệt, trả về `[]` (hoặc sản phẩm khớp nếu có). |
-| **TC-FR05-13** | BVA (`len=1`) | Giá trị biên `len = 1`: tìm kiếm với 1 ký tự đơn lẻ | `GET /api/products?search=a` | DB có sẵn sản phẩm | `200 OK` | Trả về JSON array gồm các sản phẩm trong `name` có chứa ký tự `'a'`/`'A'`. |
-| **TC-FR05-14** | BVA (`len=255`) | Giá trị biên `len = 255`: độ dài tối đa của tên sản phẩm (`FR-15`) | `GET /api/products?search=<chuỗi_255_ký_tự_a>` | Không yêu cầu | `200 OK` | Xử lý hợp lệ chuỗi dài 255 ký tự và trả về `[]`. |
-| **TC-FR05-15** | BVA (`len=256`) | Giá trị biên `len = 256`: vượt quá giới hạn độ dài tên sản phẩm (`max + 1`) | `GET /api/products?search=<chuỗi_256_ký_tự_a>` | Không yêu cầu | `400 Bad Request` | Từ chối từ khóa vượt quá giới hạn 255 ký tự kèm thông báo lỗi validation. |
-| **TC-FR05-16** | EP (EP10) | Lọc danh sách sản phẩm theo tham số `category_id` | `GET /api/products?category_id=1` | Tồn tại sản phẩm thuộc `category_id = 1` và `2` | `200 OK` | Chỉ trả về các sản phẩm có `category_id = 1`. |
-| **TC-FR05-17** | State (`S0 → S1`) | Sản phẩm mới tạo qua `POST /api/products` xuất hiện ngay khi tìm kiếm | 1. `GET /api/products?search=BanPhimCoM3`<br>2. Admin gọi `POST /api/products` tạo `"BanPhimCoM3"`<br>3. `GET /api/products?search=BanPhimCoM3` | Có `adminToken` hợp lệ | `200 OK` | Bước 1 trả về `[]`; Bước 3 trả về mảng chứa đúng sản phẩm `"BanPhimCoM3"` vừa tạo. |
+| **TC-FR05-01** | EP (EP1) | Lấy toàn bộ danh sách sản phẩm khi không truyền `search` | `GET /api/products` | DB đã seed 5 sản phẩm mặc định | `200 OK` | Trả về JSON array gồm đủ 5 sản phẩm khởi tạo; mỗi phần tử có `id`, `name`, `price > 0`, `category_id`. |
+| **TC-FR05-02** | EP / BVA (`len=0`) | Tìm kiếm với tham số `search` rỗng | `GET /api/products?search=` | DB có sẵn 5 sản phẩm | `200 OK` | Trả về JSON array gồm toàn bộ sản phẩm (số lượng khớp với `GET /api/products`). |
+| **TC-FR05-03** | EP (EP3) | Tìm kiếm với chuỗi chỉ gồm 3 khoảng trắng liên tiếp | `GET /api/products?search=%20%20%20` | DB có 5 sản phẩm mẫu (không tên nào chứa 3 dấu cách liên tiếp) | `200 OK` | Xử lý an toàn không lỗi `500`, trả về mảng JSON rỗng `[]` do không có tên sản phẩm chứa `"   "`. |
+| **TC-FR05-04** | EP (EP4) | Tìm kiếm khớp chính xác 100% tên sản phẩm có sẵn | `GET /api/products?search=MacBook%20Pro%20M3` | Sản phẩm `"MacBook Pro M3"` (`id=3`) tồn tại trong DB | `200 OK` | Trả về JSON array độ dài `1`, phần tử duy nhất có `name === "MacBook Pro M3"` và `price === 45000000`. |
+| **TC-FR05-05** | EP (EP5a) | Tìm kiếm theo từ đầu tiên của tên sản phẩm (`prefix`) | `GET /api/products?search=Samsung` | Sản phẩm `"Samsung Galaxy S24 Ultra"` (`id=2`) tồn tại | `200 OK` | Trả về JSON array chứa `"Samsung Galaxy S24 Ultra"`; mọi phần tử trả về đều có `name` chứa `"Samsung"`. |
+| **TC-FR05-06** | EP (EP5b) | Tìm kiếm theo từ nằm giữa tên sản phẩm (`middle`) | `GET /api/products?search=Pro` | DB có 3 sản phẩm chứa `"Pro"` (`iPhone 15 Pro Max`, `MacBook Pro M3`, `Tai nghe AirPods Pro 2`) | `200 OK` | Trả về JSON array gồm đúng 3 sản phẩm có chứa chuỗi con `"Pro"` trong `name`. |
+| **TC-FR05-07** | EP (EP6a) | Tìm kiếm với từ khóa viết thường toàn bộ (`lowercase`) | `GET /api/products?search=iphone` | Sản phẩm `"iPhone 15 Pro Max"` (`id=1`) tồn tại | `200 OK` | Đối sánh không phân biệt hoa/thường đối với ký tự ASCII, trả về mảng chứa `"iPhone 15 Pro Max"`. |
+| **TC-FR05-08** | EP (EP6b) | Tìm kiếm với từ khóa viết hoa toàn bộ (`UPPERCASE`) | `GET /api/products?search=IPHONE` | Sản phẩm `"iPhone 15 Pro Max"` (`id=1`) tồn tại | `200 OK` | Đối sánh không phân biệt hoa/thường đối với ký tự ASCII, trả về mảng chứa `"iPhone 15 Pro Max"`. |
+| **TC-FR05-09** | EP (EP7a) | Tìm kiếm bằng từ khóa tiếng Việt có dấu (`UTF-8`) | `GET /api/products?search=B%C3%A0n%20ph%C3%ADm` | Sản phẩm `"Bàn phím cơ Keychron Q1"` (`id=5`) tồn tại | `200 OK` | Giải mã đúng `UTF-8` tiếng Việt và trả về mảng chứa `"Bàn phím cơ Keychron Q1"`. |
+| **TC-FR05-10** | EP (EP7b) | Tìm sản phẩm tên tiếng Việt bằng từ khóa không dấu (`ASCII`) | `GET /api/products?search=Ban%20phim` | Sản phẩm `"Bàn phím cơ Keychron Q1"` tồn tại; đặc tả không yêu cầu tìm bỏ dấu | `200 OK` | Trả về mảng JSON rỗng `[]` (chuỗi `"Ban phim"` không khớp với chuỗi có dấu `"Bàn phím"` trong SQLite). |
+| **TC-FR05-11** | EP (EP8) | Tìm kiếm với từ khóa không tồn tại (`Empty State`) | `GET /api/products?search=SanPhamKhongTonTaiXYZ999` | Không yêu cầu | `200 OK` | Trả về mảng JSON rỗng `[]` (phục vụ hiển thị `Empty State` theo `FR-05`). |
+| **TC-FR05-12** | EP (EP9) | Tìm kiếm chứa ký tự đặc biệt đã mã hóa URL (`+`, `&`, `@`) | `GET /api/products?search=C%2B%2B%26Java%40` | Không yêu cầu | `200 OK` | Xử lý an toàn ký tự đặc biệt mà không gây lỗi máy chủ, trả về `[]`. |
+| **TC-FR05-13** | BVA (`len=1`) | Giá trị biên `len = 1`: tìm kiếm với 1 ký tự đơn lẻ | `GET /api/products?search=a` | DB có sẵn sản phẩm chứa `'a'` | `200 OK` | Trả về JSON array gồm các sản phẩm trong `name` có chứa ký tự `'a'`/`'A'`. |
+| **TC-FR05-14** | BVA (`len=255`) | Giá trị biên `len = 255`: độ dài tối đa của tên sản phẩm (`FR-15`) | `GET /api/products?search=<chuỗi_255_ký_tự_a>` | Không yêu cầu | `200 OK` | Xử lý hợp lệ chuỗi dài 255 ký tự và trả về mảng rỗng `[]`. |
+| **TC-FR05-15** | BVA (`len=256`) | Giá trị biên `len = 256`: từ khóa dài hơn độ dài tối đa của tên sản phẩm | `GET /api/products?search=<chuỗi_256_ký_tự_a>` | Không yêu cầu | `200 OK` | Không văng lỗi `400`/`500`; xử lý truy vấn an toàn và trả về mảng rỗng `[]` do không có sản phẩm nào khớp. |
+| **TC-FR05-16** | EP (EP10) | Truyền tham số query ngoài đặc tả (`?category_id=1`) | `GET /api/products?category_id=1` | DB có sản phẩm thuộc nhiều `category_id` (`1, 2, 3`) | `200 OK` | Do Mục 3.1 chỉ định nghĩa `?search=`, API bỏ qua tham số lạ `category_id` một cách an toàn và trả về đầy đủ danh sách sản phẩm. |
+| **TC-FR05-17** | State (`S0 → S1`) | Sản phẩm mới tạo qua `POST /api/products` xuất hiện ngay khi tìm kiếm | 1. `GET /api/products?search=BanPhimCoM3` (`[]`)<br>2. Admin gọi `POST /api/products` tạo `"BanPhimCoM3"` (`id = X`)<br>3. `GET /api/products?search=BanPhimCoM3`<br>4. *Teardown:* Admin gọi `DELETE /api/products/X` | Có `adminToken` hợp lệ | `200 OK` | Bước 1 trả về `[]`; Bước 3 trả về mảng chứa đúng sản phẩm `"BanPhimCoM3"`; Bước 4 dọn sạch dữ liệu test. |
 | **TC-FR05-18** | State (`S1 → S2`) | Đổi tên sản phẩm qua `PUT /api/products/:id` — tìm theo tên cũ không còn kết quả | 1. Admin tạo SP `"ChuotQuangCuM3"` (`id = X`)<br>2. Admin gọi `PUT /api/products/X` đổi `name` thành `"ChuotGamingMoiM3"`<br>3. `GET /api/products?search=ChuotQuangCuM3` | Có `adminToken`, SP `X` đang ở trạng thái `S1` | `200 OK` | Truy vấn theo tên cũ `"ChuotQuangCuM3"` trả về mảng rỗng `[]`. |
-| **TC-FR05-19** | State (`S1 → S2`) | Đổi tên sản phẩm qua `PUT /api/products/:id` — tìm theo tên mới trả về đúng sản phẩm | Tiếp nối `TC-FR05-18`: Gọi `GET /api/products?search=ChuotGamingMoiM3` | SP `X` vừa chuyển sang trạng thái `S2` | `200 OK` | Trả về sản phẩm `id = X` với `name = "ChuotGamingMoiM3"`; các sản phẩm khác giữ nguyên (`FR-15`). |
-| **TC-FR05-20** | State (`S1 → S3`) | Cập nhật giá (`price`) và mô tả sản phẩm phản ánh tức thời trên kết quả `search` | 1. Admin gọi `PUT /api/products/X` cập nhật `price: 450000`<br>2. `GET /api/products?search=ChuotGamingMoiM3` | SP `X` đang tồn tại | `200 OK` | Phần tử trả về có `price === 450000` (dữ liệu mới nhất, không trả về dữ liệu cũ). |
-| **TC-FR05-21** | State (`S2 → S5`) | Xóa sản phẩm qua `DELETE /api/products/:id` — biến mất khỏi danh sách chung và tìm kiếm | 1. Admin gọi `DELETE /api/products/X`<br>2. `GET /api/products?search=ChuotGamingMoiM3`<br>3. `GET /api/products` | SP `X` đang tồn tại | `200 OK` | Cả Bước 2 và Bước 3 đều không còn chứa sản phẩm `id = X` (Bước 2 trả về `[]`). |
-| **TC-FR05-22** | State (`S0 → S1` Batch) | Sản phẩm thêm hàng loạt qua `POST /api/admin/import-products` tìm thấy qua `search` | 1. Admin gọi `POST /api/admin/import-products` với 2 SP hợp lệ (`"TaiNgheImportM3_1"`, `"TaiNgheImportM3_2"`)<br>2. `GET /api/products?search=TaiNgheImportM3` | Có `adminToken` hợp lệ | `200 OK` | Kết quả tìm kiếm trả về đủ cả 2 sản phẩm vừa import thành công. |
-| **TC-FR05-23** | State (`S0 → S0` Rollback `FR-16`) | Giao dịch nguyên tử khi Import lỗi: dòng hợp lệ đi cùng dòng lỗi không xuất hiện trên `search` | 1. Admin gọi `POST /api/admin/import-products` gồm dòng 1 hợp lệ (`"LoaRollbackM3"`) và dòng 2 lỗi (`name: ""`, `price: -50`)<br>2. `GET /api/products?search=LoaRollbackM3` | Có `adminToken` hợp lệ | `200 OK` | Theo `FR-16` (rollback toàn bộ khi có dòng lỗi), Bước 2 trả về mảng rỗng `[]`. |
-| **TC-FR05-24** | State (`S1 → S4`) | Truy vấn tìm kiếm sản phẩm sau khi danh mục gốc bị xóa (`FR-14`) | 1. Admin tạo Category `C`, tạo SP `"ManHinhCatM3"` thuộc `category_id = C`<br>2. Admin gọi `DELETE /api/categories/C`<br>3. `GET /api/products?search=ManHinhCatM3` | Có `adminToken` hợp lệ | `200 OK` | `GET /api/products?search=ManHinhCatM3` vẫn phản hồi ổn định `200 OK`, không văng lỗi `500`. |
+| **TC-FR05-19** | State (`S1 → S2`) | Đổi tên sản phẩm qua `PUT /api/products/:id` — tìm theo tên mới trả về đúng sản phẩm | Tiếp nối `TC-FR05-18`: Gọi `GET /api/products?search=ChuotGamingMoiM3` | SP `X` vừa chuyển sang trạng thái `S2` | `200 OK` | Trả về sản phẩm `id = X` với `name = "ChuotGamingMoiM3"`; 5 sản phẩm gốc giữ nguyên không bị ảnh hưởng (`FR-15`). |
+| **TC-FR05-20** | State (`S1 → S3`) | Cập nhật giá (`price`) và mô tả sản phẩm phản ánh tức thời trên kết quả `search` | 1. Admin gọi `PUT /api/products/X` cập nhật `price: 450000`<br>2. `GET /api/products?search=ChuotGamingMoiM3` | SP `X` đang tồn tại | `200 OK` | Phần tử trả về có `price === 450000` (phản ánh dữ liệu mới nhất tức thời). |
+| **TC-FR05-21** | State (`S2 → S5`) | Xóa sản phẩm qua `DELETE /api/products/:id` — biến mất khỏi danh sách chung và tìm kiếm | 1. Admin gọi `DELETE /api/products/X`<br>2. `GET /api/products?search=ChuotGamingMoiM3`<br>3. `GET /api/products` | SP `X` đang tồn tại | `200 OK` | Bước 2 trả về `[]`; Bước 3 không còn chứa sản phẩm `id = X`. |
+| **TC-FR05-22** | State (`S0 → S1` Batch) | Sản phẩm thêm hàng loạt qua `POST /api/admin/import-products` tìm thấy qua `search` | 1. Admin gọi `POST /api/admin/import-products` với 2 SP hợp lệ (`"TaiNgheImportM3_1"`, `"TaiNgheImportM3_2"`)<br>2. `GET /api/products?search=TaiNgheImportM3`<br>3. *Teardown:* Admin gọi `DELETE /api/products/:id` cho 2 SP vừa import | Có `adminToken` hợp lệ | `200 OK` | Bước 2 trả về đủ cả 2 sản phẩm vừa import; Bước 3 khôi phục lại trạng thái DB ban đầu. |
+| **TC-FR05-23** | State (`S0 → S0` Rollback `FR-16`) | Giao dịch nguyên tử khi Import lỗi: dòng hợp lệ đi cùng dòng lỗi không xuất hiện trên `search` | 1. Admin gọi `POST /api/admin/import-products` gồm dòng 1 hợp lệ (`"LoaRollbackM3"`, `price: 100000`) và dòng 2 lỗi (`name: ""`, `price: -50`)<br>2. `GET /api/products?search=LoaRollbackM3` | Có `adminToken` hợp lệ | `200 OK` | Theo `FR-16` (rollback toàn bộ khi có dòng lỗi), Bước 2 bắt buộc trả về mảng rỗng `[]`. |
+| **TC-FR05-24** | State (`S1 → S4`) | Truy vấn tìm kiếm sản phẩm sau khi danh mục gốc bị xóa (`FR-14`) | 1. Admin tạo Category `C`, tạo SP `"ManHinhCatM3"` (`id = Y`) thuộc `category_id = C`<br>2. Admin gọi `DELETE /api/categories/C`<br>3. `GET /api/products?search=ManHinhCatM3`<br>4. *Teardown:* Admin gọi `DELETE /api/products/Y` | Có `adminToken` hợp lệ | `200 OK` | Bước 3 vẫn phản hồi ổn định `200 OK` mà không văng lỗi `500`; Bước 4 xóa sạch sản phẩm test `Y`. |
 | **TC-FR05-25** | Security (`SEC-05`) | Xử lý dấu nháy đơn (`'`) trong từ khóa mà không gây lỗi cú pháp SQL | `GET /api/products?search=O'Reilly` | Không yêu cầu | `200 OK` | `Parameterized Query` xử lý dấu `'` như ký tự văn bản thông thường, trả về `[]` (không trả `500 Internal Server Error`). |
-| **TC-FR05-26** | Security (`SEC-05`) | Chống thay đổi logic điều kiện `WHERE` qua biểu thức điều kiện trong `search` | `GET /api/products?search=%27%20OR%20%271%27%3D%271` | DB có sẵn $\ge 1$ sản phẩm | `200 OK` | Không được trả về toàn bộ danh sách sản phẩm; phải coi toàn bộ chuỗi là từ khóa tìm kiếm thuần túy và trả về `[]`. |
-| **TC-FR05-27** | Security (`SEC-01`, `SEC-05`) | Cô lập truy vấn bảng `products`, ngăn truy xuất chéo sang dữ liệu người dùng | `GET /api/products?search=test%27%20UNION%20SELECT%201,email,password,4,5,6%20FROM%20users--` | DB có dữ liệu trong bảng `users` | `200 OK` | Trả về mảng rỗng `[]`; tuyệt đối không xuất hiện bất kỳ `email` hay `password` nào của bảng `users` trong phản hồi. |
-| **TC-FR05-28** | Security (`SEC-05`) | Đảm bảo an toàn dữ liệu bảng `products` khi từ khóa chứa từ khóa lệnh DDL (`DROP`) | 1. `GET /api/products?search=a%27%3B%20DROP%20TABLE%20products%3B--`<br>2. `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Bước 1 trả về `[]`; Bước 2 vẫn trả về đầy đủ toàn bộ danh sách sản phẩm bình thường. |
-| **TC-FR05-29** | Security (`SEC-04`) | Kiểm tra phản hồi an toàn khi `search` chứa thẻ HTML/Script (`XSS` vector) | `GET /api/products?search=%3Cscript%3Ealert(1)%3C%2Fscript%3E` | Không yêu cầu | `200 OK` | Header `Content-Type` bắt buộc là `application/json`; không phản chiếu chuỗi HTML thô dưới dạng `text/html`, body trả về `[]`. |
-| **TC-FR05-30** | Security (Info Disclosure) | Kiểm tra chống rò rỉ `Stack Trace` và thông tin nội bộ CSDL khi truyền ký tự dị dạng | `GET /api/products?search=%27%22%5C%3B%00` | Không yêu cầu | `200 OK` / `400` | Body phản hồi không được chứa từ khóa nội bộ như `SQLITE_ERROR`, đường dẫn file hệ thống hoặc Node.js `Stack Trace`. |
-| **TC-FR05-31** | Security (`SEC-02`) | Khả năng chịu lỗi xác thực trên endpoint công khai khi client gửi kèm `Bearer Token` hết hạn/sai | `GET /api/products?search=a` *(Header: `Authorization: Bearer invalid.jwt.token`)* | Không yêu cầu | `200 OK` | Endpoint công khai bỏ qua token không hợp lệ và trả về danh sách sản phẩm khớp bình thường (hoặc không làm sập middleware). |
+| **TC-FR05-26** | Security (`SEC-05`) | Chống thay đổi logic điều kiện `WHERE` qua biểu thức điều kiện trong `search` | `GET /api/products?search=%27%20OR%20%271%27%3D%271` | DB có sẵn 5 sản phẩm | `200 OK` | Không được trả về toàn bộ danh sách sản phẩm; phải coi chuỗi đầu vào là từ khóa thuần túy và trả về `[]`. |
+| **TC-FR05-27** | Security (`SEC-01`, `SEC-05`) | Cô lập truy vấn bảng `products`, ngăn truy xuất chéo sang dữ liệu người dùng | `GET /api/products?search=test%27%20UNION%20SELECT%201,email,password,4,5,6%20FROM%20users--` | DB có dữ liệu trong bảng `users` | `200 OK` | Trả về mảng rỗng `[]`; tuyệt đối không xuất hiện `email` hay `password` của bảng `users` trong phản hồi. |
+| **TC-FR05-28** | Security (`SEC-05`) | Đảm bảo an toàn dữ liệu bảng `products` khi từ khóa chứa từ khóa lệnh DDL (`DROP`) | 1. `GET /api/products?search=a%27%3B%20DROP%20TABLE%20products%3B--`<br>2. `GET /api/products` | DB có sẵn 5 sản phẩm | `200 OK` | Bước 1 trả về `[]`; Bước 2 vẫn trả về đầy đủ toàn bộ danh sách sản phẩm bình thường. |
+| **TC-FR05-29** | Security (`SEC-04`) | Kiểm tra phản hồi an toàn khi `search` chứa thẻ HTML/Script (`XSS` vector) | `GET /api/products?search=%3Cscript%3Ealert(1)%3C%2Fscript%3E` | Không yêu cầu | `200 OK` | Header `Content-Type` bắt buộc là `application/json`; không phản chiếu HTML thô dưới dạng `text/html`, body trả về `[]`. |
+| **TC-FR05-30** | Security (Info Disclosure) | Kiểm tra chống rò rỉ `Stack Trace` và thông tin nội bộ CSDL khi truyền ký tự dị dạng | `GET /api/products?search=%27%22%5C%3B%00` | Không yêu cầu | `200 OK` / `400` | Body phản hồi không chứa từ khóa nội bộ như `SQLITE_ERROR`, đường dẫn file hệ thống hoặc Node.js `Stack Trace`. |
+| **TC-FR05-31** | Security (`SEC-02`) | Khả năng chịu lỗi xác thực trên endpoint công khai khi client gửi kèm `Bearer Token` hết hạn/sai | `GET /api/products?search=a` *(Header: `Authorization: Bearer invalid.jwt.token`)* | Không yêu cầu | `200 OK` | Endpoint công khai bỏ qua token không hợp lệ và trả về danh sách sản phẩm khớp bình thường. |
 | **TC-FR05-32** | Security (Availability) | Kiểm tra khả năng chịu tải với chuỗi truy vấn kích thước lớn (`4096` ký tự) | `GET /api/products?search=<chuỗi_4096_ký_tự>` | Không yêu cầu | `200 OK` / `400` / `414` | Phản hồi hoàn tất trong `< 1000ms`, không gây treo server hay lỗi `500`. |
-| **TC-FR05-33** | Schema Validation | Xác thực Header `Content-Type` và cấu trúc gốc là mảng JSON (`Root Array`) | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Header `Content-Type` chứa `application/json`; kiểu dữ liệu gốc của body là `array` (không phải `object` bọc ngoài hay chuỗi). |
-| **TC-FR05-34** | Schema Validation | Xác thực đầy đủ các trường bắt buộc và kiểu dữ liệu của từng phần tử `Product` | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Mọi phần tử đều có đủ `id` (`integer`), `name` (`string`), `price` (`number`), `category_id` (`integer`); các trường mô tả/ảnh đúng kiểu chuỗi hoặc `null`. |
+| **TC-FR05-33** | Schema Validation | Xác thực Header `Content-Type` và cấu trúc gốc là mảng JSON (`Root Array`) | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Header `Content-Type` chứa `application/json`; kiểu dữ liệu gốc của body là `array`. |
+| **TC-FR05-34** | Schema Validation | Xác thực đầy đủ các trường bắt buộc và kiểu dữ liệu của từng phần tử `Product` | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Mọi phần tử đều có đủ `id` (`integer`), `name` (`string`), `price` (`number`), `category_id` (`integer`); `description` và `imageUrl` đúng kiểu chuỗi hoặc `null`. |
 | **TC-FR05-35** | Schema Validation | Xác thực ràng buộc miền giá trị trong Schema theo `FR-15` (`price > 0`, `1 <= name.length <= 255`) | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Toàn bộ sản phẩm trả về thỏa mãn `id >= 1`, `name` không rỗng và `<= 255` ký tự, `price > 0`. |
 | **TC-FR05-36** | Schema Validation | Xác thực tính nhất quán Schema khi truy vấn lọc có điều kiện `?search=` | `GET /api/products?search=a` | DB có sản phẩm chứa `'a'` | `200 OK` | Danh sách kết quả lọc tuân thủ chính xác cùng lược đồ `Product JSON Schema` như khi lấy toàn bộ danh sách. |
 | **TC-FR05-37** | Schema Validation | Xác thực cấu trúc JSON hợp lệ khi kết quả tìm kiếm rỗng (`Empty Array Schema`) | `GET /api/products?search=KhongTonTaiSchema999` | Không yêu cầu | `200 OK` | Trả về đúng mảng JSON hợp lệ có `length === 0` (`[]`), không trả về `null`, `{}` hay chuỗi rỗng `""`. |
-| **TC-FR05-38** | Schema Validation | Kiểm tra nghiêm ngặt danh sách trường trả về (`additionalProperties: false`) | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Đối tượng sản phẩm chỉ chứa đúng các trường theo đặc tả (`id`, `name`, `price`, `description`, `imageUrl`, `category_id`), không phát sinh trường lạ hoặc trường nhạy cảm nội bộ. |
+| **TC-FR05-38** | Schema Validation | Kiểm tra nghiêm ngặt danh sách trường trả về (`additionalProperties: false`) | `GET /api/products` | DB có sẵn sản phẩm | `200 OK` | Đối tượng sản phẩm chỉ chứa đúng 6 trường (`id`, `name`, `price`, `description`, `imageUrl`, `category_id`), không phát sinh trường lạ nội bộ. |
+
+---
+
+## 6. Kết quả Rà soát & Kiểm duyệt — Audit Log (38 Ca Kiểm thử Ban đầu)
+
+### 6.1 Thống kê Tổng hợp Kết quả Audit
+| Phân loại nhãn Audit | Số lượng | Tỷ lệ (%) | Hành động xử lý |
+| :--- | :---: | :---: | :--- |
+| **`VALID`** | 25 | 65.8% | Giữ nguyên đưa vào bộ kiểm thử thực thi |
+| **`INVALID`** | 4 | 10.5% | Đã viết lại đầu vào và kỳ vọng bám sát đặc tả & dữ liệu seed (`TC-FR05-09, 10, 15, 16`) |
+| **`INCOMPLETE`** | 9 | 23.7% | Đã bổ sung dữ liệu mẫu thực tế, chốt kỳ vọng đơn trị và thêm bước `Teardown` (`TC-FR05-03..08, 17, 22, 24`) |
+| **Tổng cộng** | **38** | **100%** | **100% ca kiểm thử sẵn sàng thực thi tự động** |
+
+### 6.2 Bảng Chi tiết Đánh giá Từng Ca Kiểm thử (`TC-FR05-01` → `TC-FR05-38`)
+
+| Mã TC | Nhãn Audit | Lý do Đánh giá (Audit Reasoning) | Nội dung Hiệu chỉnh Đã Thực hiện |
+| :--- | :---: | :--- | :--- |
+| **TC-FR05-01** | `VALID` | Đúng đặc tả Mục 3.1 `api_specification.md` và `FR-05`; kiểm tra luồng lấy toàn bộ sản phẩm rõ ràng. | Cụ thể hóa số lượng 5 sản phẩm seed mặc định. |
+| **TC-FR05-02** | `VALID` | Biên độ dài `len = 0` (`?search=`) hợp lệ, phản ánh đúng hành vi không lọc từ khóa. | Không cần sửa. |
+| **TC-FR05-03** | `INCOMPLETE` | Bản gốc viết kết quả kỳ vọng nước đôi (*"trả về tất cả sản phẩm HOẶC trả về mảng rỗng `[]`"*), không thể lập trình assertion tự động đơn trị. | Chốt kỳ vọng rõ ràng đối chiếu với 5 tên sản phẩm mẫu (không tên nào chứa 3 dấu cách liên tiếp $\rightarrow$ trả về `200 OK` kèm `[]`). |
+| **TC-FR05-04** | `INCOMPLETE` | Sử dụng chuỗi giữ chỗ trừu tượng `<tên_sản_phẩm_mẫu>`, thiếu giá trị cụ thể để chạy tự động trên Newman. | Thay bằng tên sản phẩm thực tế trong `database.js`: `"MacBook Pro M3"` (`price: 45000000`). |
+| **TC-FR05-05** | `INCOMPLETE` | Sử dụng placeholder `<từ_đầu_tiên>`, chưa gắn với dữ liệu thực tế của SUT. | Thay bằng từ khóa thực tế `"Samsung"` (đối chiếu với `"Samsung Galaxy S24 Ultra"`). |
+| **TC-FR05-06** | `INCOMPLETE` | Sử dụng placeholder `<từ_giữa_hoặc_cuối>`, chưa xác định số lượng phần tử khớp kỳ vọng. | Thay bằng từ khóa `"Pro"` khớp chính xác 3 sản phẩm mẫu (`iPhone 15 Pro Max`, `MacBook Pro M3`, `Tai nghe AirPods Pro 2`). |
+| **TC-FR05-07** | `INCOMPLETE` | Đã chọn từ khóa `iphone` nhưng chưa gắn rõ phần tử mục tiêu trong DB để kiểm chứng chính xác. | Chỉ rõ đối tượng đối chiếu là sản phẩm `id = 1` (`"iPhone 15 Pro Max"`). |
+| **TC-FR05-08** | `INCOMPLETE` | Chưa chỉ rõ phần tử mục tiêu cần xuất hiện trong mảng kết quả khi tìm `IPHONE`. | Chỉ rõ đối tượng đối chiếu là sản phẩm `id = 1` (`"iPhone 15 Pro Max"`). |
+| **TC-FR05-09** | `INVALID` | Giả định sai miền dữ liệu của SUT: tự đặt từ khóa `"Áo"` (`%C3%81o`), trong khi EShop trong `database.js` chỉ bán thiết bị công nghệ, không có sản phẩm nào chứa chữ `"Áo"`. | Đổi sang từ khóa tiếng Việt có dấu tồn tại thật trong DB: `"Bàn phím"` (`B%C3%A0n%20ph%C3%ADm` $\rightarrow$ khớp `"Bàn phím cơ Keychron Q1"`). |
+| **TC-FR05-10** | `INVALID` | Suy diễn vượt quá đặc tả: cả `README.md` (`FR-05`) lẫn `api_specification.md` đều không yêu cầu tính năng tìm kiếm bỏ dấu tiếng Việt (accent-insensitive), lại dùng từ khóa `"Ao"` không tồn tại. | Đổi sang từ khóa không dấu `"Ban phim"` và sửa kết quả kỳ vọng đúng đặc tả: trả về `200 OK` với mảng rỗng `[]`. |
+| **TC-FR05-11** | `VALID` | Phản ánh chính xác yêu cầu dữ liệu cho trạng thái rỗng (`Empty State`) tại `FR-05`. | Không cần sửa. |
+| **TC-FR05-12** | `VALID` | Kiểm tra hợp lệ việc giải mã URL đối với các ký tự đặc biệt (`+`, `&`, `@`). | Không cần sửa. |
+| **TC-FR05-13** | `VALID` | Giá trị biên dương nhỏ nhất `len = 1` (`?search=a`) hợp lệ và có sản phẩm khớp trong DB. | Không cần sửa. |
+| **TC-FR05-14** | `VALID` | Giá trị biên `len = 255` kiểm tra an toàn độ dài chuỗi truy vấn khớp ngưỡng độ dài tên sản phẩm. | Không cần sửa. |
+| **TC-FR05-15** | `INVALID` | Áp dụng nhầm ràng buộc đặc tả: giới hạn `<= 255` ký tự thuộc `FR-15` (dành cho thêm/sửa tên sản phẩm), không phải quy tắc validation trả lỗi `400 Bad Request` của thanh tìm kiếm `FR-05`. | Sửa Expected Status từ `400 Bad Request` thành `200 OK` với kết quả trả về mảng rỗng `[]`. |
+| **TC-FR05-16** | `INVALID` | Suy diễn theo quy ước REST chung: tự giả định `GET /api/products` hỗ trợ lọc `?category_id=1`, trong khi Mục 3.1 `api_specification.md` chỉ định nghĩa duy nhất `?search=keyword`. | Đổi kỳ vọng thành kiểm tra tính bền vững: API bỏ qua tham số lạ `category_id` và trả về đầy đủ danh sách sản phẩm (`200 OK`). |
+| **TC-FR05-17** | `INCOMPLETE` | Kịch bản chuyển trạng thái `S0 → S1` đúng logic nhưng thiếu bước `Teardown` xóa sản phẩm sau khi test, gây lệch số lượng sản phẩm cho các ca chạy sau. | Bổ sung Bước 4 (`DELETE /api/products/X`) để khôi phục trạng thái CSDL. |
+| **TC-FR05-18** | `VALID` | Kiểm tra chặt chẽ chiều mất hiệu lực của tên cũ sau khi chuyển trạng thái `S1 → S2` (`PUT`). | Không cần sửa (sản phẩm `X` được dọn ở `TC-FR05-21`). |
+| **TC-FR05-19** | `VALID` | Kiểm tra chiều tìm thấy tên mới và tính cô lập không ảnh hưởng sản phẩm khác theo đúng `FR-15`. | Không cần sửa. |
+| **TC-FR05-20** | `VALID` | Kiểm tra tính nhất quán dữ liệu tức thời sau khi cập nhật `price` qua `PUT /api/products/:id`. | Không cần sửa. |
+| **TC-FR05-21** | `VALID` | Kiểm tra chuyển trạng thái `S2 → S5` (`DELETE`) đồng thời đóng vai trò dọn dẹp sản phẩm `X` cho chuỗi `TC-FR05-18..21`. | Không cần sửa. |
+| **TC-FR05-22** | `INCOMPLETE` | Kiểm tra trạng thái sau `POST /api/admin/import-products` đúng đặc tả Mục 6.3 nhưng thiếu bước xóa 2 sản phẩm vừa import sau khi xác nhận. | Bổ sung Bước 3 (`DELETE /api/products/:id`) cho cả 2 sản phẩm vừa import. |
+| **TC-FR05-23** | `VALID` | Bám sát yêu cầu giao dịch nguyên tử (`all-or-nothing rollback`) của `FR-16` kết hợp xác minh qua `FR-05`. | Không cần sửa. |
+| **TC-FR05-24** | `INCOMPLETE` | Kịch bản xóa `Category` gốc (`FR-14`) rất tốt để bắt lỗi mồ côi khóa ngoại, nhưng thiếu bước xóa sản phẩm test `ManHinhCatM3` sau khi chạy xong. | Bổ sung Bước 4 (`DELETE /api/products/Y`) để dọn dẹp dữ liệu test. |
+| **TC-FR05-25** | `VALID` | Kiểm tra trực diện `SEC-05` đối với ký tự nháy đơn `'` gây đứt chuỗi truy vấn SQL. | Không cần sửa. |
+| **TC-FR05-26** | `VALID` | Ca kiểm thử trọng tâm phát hiện lỗ hổng nối chuỗi SQL (`' OR '1'='1`) vi phạm `SEC-05`. | Không cần sửa. |
+| **TC-FR05-27** | `VALID` | Kết hợp kiểm tra `SEC-01` & `SEC-05` ngăn chặn `UNION SELECT` trích xuất bảng `users` (gồm 6 cột tương ứng cấu trúc 6 cột của bảng `products` trong `database.js`). | Không cần sửa. |
+| **TC-FR05-28** | `VALID` | Kiểm tra an toàn chống phá hủy bảng dữ liệu qua stacked query (`DROP TABLE`). | Không cần sửa. |
+| **TC-FR05-29** | `VALID` | Kiểm tra đúng yêu cầu `SEC-04` kết hợp xác thực header `Content-Type: application/json`. | Không cần sửa. |
+| **TC-FR05-30** | `VALID` | Kiểm tra chống rò rỉ thông tin nhạy cảm hệ thống (`SQLITE_ERROR` / `Stack Trace`) khi truyền byte đặc biệt. | Không cần sửa. |
+| **TC-FR05-31** | `VALID` | Tình huống thực tế khi trình duyệt còn lưu JWT cũ gửi kèm vào API công khai. | Không cần sửa. |
+| **TC-FR05-32** | `VALID` | Kiểm tra ngưỡng chịu tải độ dài URL và thời gian phản hồi `< 1000ms` hợp lý. | Không cần sửa. |
+| **TC-FR05-33** | `VALID` | Xác thực đúng kiểu gốc `array` và định dạng `application/json` của Mục 3.1. | Không cần sửa. |
+| **TC-FR05-34** | `VALID` | Danh sách trường (`id`, `name`, `price`, `description`, `imageUrl`, `category_id`) khớp chính xác 100% với cả `api_specification.md` lẫn bảng `products` trong `database.js`. | Không cần sửa. |
+| **TC-FR05-35** | `VALID` | Kiểm tra đúng các ràng buộc miền giá trị `price > 0` và `1 <= name.length <= 255` từ `FR-15`. | Không cần sửa. |
+| **TC-FR05-36** | `VALID` | Đảm bảo cấu trúc trả về không bị biến dạng khi đi qua nhánh code lọc `?search=`. | Không cần sửa. |
+| **TC-FR05-37** | `VALID` | Xác thực chặt chẽ kiểu trả về `[]` khi không có kết quả khớp. | Không cần sửa. |
+| **TC-FR05-38** | `VALID` | Đảm bảo `additionalProperties: false` khớp đúng 6 cột của bảng `products`, không lộ dữ liệu thừa. | Không cần sửa. |
