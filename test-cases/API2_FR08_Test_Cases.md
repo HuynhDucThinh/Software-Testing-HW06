@@ -193,3 +193,32 @@
 | **TC-FR08-36** | `VALID` | Kiểm tra chuẩn lược đồ lỗi đầu vào `400`. | Không cần sửa. |
 | **TC-FR08-37** | `VALID` | Đảm bảo tính toàn vẹn kiểu số nguyên cho giá trị tiền tệ. | Không cần sửa. |
 | **TC-FR08-38** | `VALID` | Xác thực chặt chẽ cấu trúc mảng rỗng `[]` của giỏ hàng sau thanh toán. | Không cần sửa. |
+
+
+---
+
+## 7. Danh sách Ca Kiểm thử Mở rộng Bổ sung (6 Ca — `TC-FR08-39` → `TC-FR08-44`)
+
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng
+
+| Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| **TC-FR08-39** | Security (`Indirect Price Spoofing` — `FR-08`, `SEC-06`) | Thao túng giá thanh toán gián tiếp 2 bước thông qua trường `price` của `POST /api/cart` | 1. `POST /api/cart` gửi `{"id": 3, "name": "MacBook Pro M3", "price": 1000, "quantity": 1}` (giá thực trong bảng `products` là `45000000`)<br>2. `POST /api/checkout` gửi `{"total_amount": 1000, "shipping_address": "123 Lê Lợi"}`<br>3. Đọc đơn vừa tạo qua `GET /api/orders/my-orders` | Có `userToken` hợp lệ, giỏ hàng ban đầu trống | `200 OK` hoặc `400` | Backend phải đối chiếu lại đơn giá gốc từ bảng `products` (`45000000`), tuyệt đối không được tin `price = 1000` do client truyền vào giỏ hàng để tạo đơn `1.000₫`. |
+| **TC-FR08-40** | Concurrency + State (`Race Condition TOCTOU`) | Gửi đồng thời (song song) 2 request `POST /api/checkout` trên cùng một giỏ hàng | 1. Thêm 1 SP `id=5` (`4000000`) vào giỏ<br>2. Bắn song song 2 request `POST /api/checkout` tại cùng thời điểm<br>3. Đếm số đơn hàng mới sinh ra trong `GET /api/orders/my-orders` | Có `userToken` hợp lệ | 1 request `200`, 1 request `400` | Giao dịch thanh toán & xóa giỏ đảm bảo tính nguyên tử: chỉ tạo đúng **1 đơn hàng** duy nhất, không nhân đôi thành 2 đơn hàng từ 1 giỏ. |
+| **TC-FR08-41** | Cross-Actor State (`FR-15` $\rightarrow$ `FR-08`) | Thanh toán khi sản phẩm nằm trong giỏ hàng vừa bị Admin xóa khỏi CSDL (`Stale Cart Item`) | 1. Admin gọi `POST /api/products` tạo SP tạm `id=X`<br>2. User gọi `POST /api/cart` thêm SP `id=X` vào giỏ<br>3. Admin gọi `DELETE /api/products/X`<br>4. User gọi `POST /api/checkout` | Có `adminToken` và `userToken` | `400` / `404` / `409` | Hệ thống phát hiện sản phẩm `id=X` trong giỏ không còn tồn tại trong bảng `products` và từ chối tạo đơn hàng cho sản phẩm đã bị xóa. |
+| **TC-FR08-42** | Security + State (`Multi-User Isolation & Order IDOR` — `FR-08`, `FR-11`, `SEC-02`) | Cô lập giỏ hàng giữa 2 User khi 1 người `Checkout` và chống `IDOR` truy cập/hủy đơn của người khác | 1. Đăng ký/đăng nhập thêm User B; cả User A (`test@eshop.com`) và User B đều thêm hàng vào giỏ<br>2. User A gọi `POST /api/checkout` tạo đơn `orderA`<br>3. User B gọi `GET /api/cart` kiểm tra giỏ của mình<br>4. User B gọi `GET /api/orders/:orderA` và `PUT /api/orders/:orderA/cancel` | Có `tokenUserA` và `tokenUserB` | Bước 3: `200` (còn hàng)<br>Bước 4: `403` / `404` | Việc User A `Checkout` không được làm mất giỏ hàng của User B; đồng thời User B bị chặn xem chi tiết hoặc hủy đơn hàng `orderA` của User A (`FR-11`). |
+| **TC-FR08-43** | Security + Logic (`Negative Quantity Offset` — `FR-06` $\rightarrow$ `FR-08`) | Bơm sản phẩm có `quantity` âm (`-1`) vào giỏ hàng để cấn trừ làm giảm tổng tiền `Checkout` | 1. `POST /api/cart` thêm `id=4` (`price=6000000`, `quantity=1`)<br>2. `POST /api/cart` thêm `id=5` (`price=4000000`, `quantity=-1`)<br>3. `POST /api/checkout` | Có `userToken` hợp lệ | `400 Bad Request` | Hệ thống từ chối số lượng âm ngay từ giỏ hàng hoặc tại `Checkout`; tuyệt đối không để `quantity = -1` cấn trừ làm tụt tổng đơn từ `6.000.000₫` xuống `2.000.000₫`. |
+| **TC-FR08-44** | Cross-Pool State (`FR-08` $\rightarrow$ `FR-10` $\rightarrow$ `FR-13`) | Kiểm chứng đơn hàng từ `Checkout` ở trạng thái `pending`/`canceled` không bị cộng khống vào doanh thu `delivered` | 1. Admin kiểm tra danh sách đơn & tổng tiền các đơn `delivered` qua `GET /api/admin/orders`<br>2. User gọi `POST /api/checkout` tạo đơn mới (`pending`) rồi hủy sang `canceled`<br>3. Đối chiếu lại tổng doanh thu các đơn `delivered` (`FR-13`) | Có `userToken` và `adminToken` | `200 OK` | Đơn hàng ở trạng thái `pending` và `canceled` không làm thay đổi tổng doanh thu thực thu (chỉ cộng khi đơn hoàn tất chuyển sang `delivered` theo `FR-13`). |
+
+---
+
+### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 6 Ca Kiểm thử Trên
+
+| Mã TC | Phân loại nguyên nhân | Giải thích chi tiết |
+| :--- | :--- | :--- |
+| **TC-FR08-39** | **Đặc tính liên kết dữ liệu liên API (`Multi-Step Trust Boundary`)** | Khi phân tích bảo mật `FR-08`, giai đoạn đầu chỉ kiểm tra tham số `total_amount` trực tiếp trên `/api/checkout` mà ngầm tin cậy dữ liệu nằm sẵn trong giỏ hàng, bỏ qua thực tế rằng `POST /api/cart` (Mục 4.2) cho phép client tự gửi trường `price` vào giỏ. |
+| **TC-FR08-40** | **Giới hạn mô hình với bất đồng bộ (`Concurrency / TOCTOU`)** | Mô hình sinh ca kiểm thử theo luồng tuần tự từng bước một (`TC-FR08-18`), thiếu góc nhìn kiểm thử tranh chấp thời gian thực giữa hai request song song trước khi thao tác xóa giỏ hàng hoàn tất. |
+| **TC-FR08-41** | **Tương tác trạng thái đa tác nhân (`Cross-Actor Mutation`)** | Sơ đồ trạng thái ban đầu chỉ xét hành động của một mình `User` trên giỏ hàng, bỏ sót kịch bản `Admin` thay đổi/xóa thực thể gốc (`Product`) trong khoảng thời gian giữa lúc thêm vào giỏ và lúc bấm thanh toán. |
+| **TC-FR08-42** | **Đóng khung ngữ cảnh một người dùng (`Single-Tenant Bias`)** | Các ca kiểm thử mặc định chỉ sử dụng một tài khoản `test@eshop.com`, do đó không phát hiện được nguy cơ dùng chung biến giỏ hàng toàn cục trên bộ nhớ server hoặc lỗ hổng `IDOR` đọc/hủy đơn chéo giữa hai khách hàng. |
+| **TC-FR08-43** | **Phân mảnh ràng buộc giữa các mục đặc tả (`FR-06` vs `FR-08`)** | Ràng buộc `quantity >= 1` được ghi ở `FR-06` thay vì lặp lại ở `FR-08`, khiến bước sinh test cho `POST /api/checkout` chỉ thử truyền `total_amount < 0` mà quên kịch bản lợi dụng `quantity < 0` để khấu trừ tiền hợp lệ. |
+| **TC-FR08-44** | **Phạm vi Prompt giới hạn trong một Pool nghiệp vụ** | Do prompt tập trung vào `Pool B` (`Cart & Checkout`), giai đoạn đầu chưa nối dài kiểm chứng sang quy tắc hạch toán doanh thu theo trạng thái đơn hàng tại `Pool C` (`FR-13`). |

@@ -172,3 +172,15 @@
   ```
 - **AI Output:**
   Cập nhật Mục 6 Audit Log (26 VALID, 3 INVALID, 9 INCOMPLETE) kèm lý do chi tiết và hiệu chỉnh hoàn chỉnh toàn bộ 38 ca kiểm thử trong test-cases/API2_FR08_Test_Cases.md.
+
+---
+
+### Interaction #13 — API 2 (FR-08): Bổ sung 6 ca kiểm thử mở rộng (TC-FR08-39..44) và phân tích nguyên nhân bỏ sót
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:16:57 +07:00`
+- **Prompt:**
+  ```text
+  Mở rộng bộ kiểm thử cho API 2 (FR-08: POST /api/checkout) trong file test-cases/API2_FR08_Test_Cases.md bằng cách bổ sung Mục 7 gồm 6 ca kiểm thử nâng cao (TC-FR08-39: Indirect Price Spoofing qua Cart; TC-FR08-40: Concurrent Double-Checkout Race Condition; TC-FR08-41: Cross-Actor Stale Cart khi Admin xóa SP; TC-FR08-42: Multi-User Cart Isolation & Order IDOR; TC-FR08-43: Negative Quantity Cart Offset; TC-FR08-44: Consistency với doanh thu FR-13) và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Bổ sung Mục 7 gồm 6 ca kiểm thử mở rộng (TC-FR08-39 đến TC-FR08-44, nâng tổng số ca của API 2 lên 44 ca) kèm bảng giải thích nguyên nhân bị bỏ sót.
