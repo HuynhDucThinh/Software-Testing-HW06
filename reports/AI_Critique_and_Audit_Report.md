@@ -136,3 +136,27 @@
   ```
 - **AI Output:**
   Bổ sung Mục 7 gồm 6 ca kiểm thử mở rộng (TC-FR05-39 đến TC-FR05-44, nâng tổng số ca của API 1 lên 44 ca) kèm bảng phân tích chi tiết nguyên nhân bị bỏ sót theo phạm vi prompt, giới hạn mô hình với SQLite/Express và tương tác liên phân hệ.
+
+---
+
+### Interaction #10 — API 2 (FR-08): Thiết kế mô hình EP, BVA, State Transitions và 24 ca kiểm thử đầu tiên
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:08:42 +07:00`
+- **Prompt:**
+  ```text
+  Bắt đầu thiết kế ca kiểm thử cho API 2 thuộc Pool B (FR-08: POST /api/checkout) vào file mới test-cases/API2_FR08_Test_Cases.md. Dựa trên api_specification.md (Mục 4.1-4.6, 5.1), README.md (FR-07, FR-08, FR-09, FR-10) và database.js: xây dựng mô hình EP & BVA, mô hình State Transitions (Cart -> Checkout -> Order State Machine FR-10 & Coupon FR-09) và thiết kế 24 ca kiểm thử đầu tiên (TC-FR08-01 đến TC-FR08-24).
+  ```
+- **AI Output:**
+  Tạo file test-cases/API2_FR08_Test_Cases.md gồm phân tích EP/BVA cho shipping_address, total_amount, giỏ hàng; sơ đồ State Transitions kết nối FR-07, FR-08, FR-09, FR-10 và 24 ca kiểm thử đầu tiên (TC-FR08-01 đến TC-FR08-24).
+
+---
+
+### Interaction #11 — API 2 (FR-08): Phân tích Bảo mật, JSON Schema Validation và chốt 38 ca kiểm thử ban đầu
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:10:28 +07:00`
+- **Prompt:**
+  ```text
+  Hoàn tất phần thiết kế 38 ca kiểm thử ban đầu cho API 2 (FR-08: POST /api/checkout) trong file test-cases/API2_FR08_Test_Cases.md bằng cách bổ sung mục Phân tích Kiểm thử Bảo mật (SEC-02, Price Tampering FR-08, IDOR, Mass Assignment, SEC-04, SEC-05), Phân tích JSON Schema Validation (Checkout Response & Order Entity Schema), nối tiếp 14 ca kiểm thử (TC-FR08-25 đến TC-FR08-38) đạt đủ 38 ca ban đầu, và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Bổ sung Mục 3 (Security), Mục 4 (JSON Schema Validation) và 14 ca kiểm thử (TC-FR08-25 đến TC-FR08-38) vào test-cases/API2_FR08_Test_Cases.md, hoàn tất 38 ca kiểm thử ban đầu cho POST /api/checkout.
