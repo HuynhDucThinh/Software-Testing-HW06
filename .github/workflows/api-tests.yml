@@ -1,0 +1,73 @@
+name: EShop API Testing CI/CD (Newman — 23120199)
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'reports/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'git_commit_log.txt'
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    name: Run Newman API Test Suite (M3 — 23120199)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. Checkout Test Suite Repository
+        uses: actions/checkout@v4
+
+      - name: 2. Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 3. Clone Official EShop SUT & Install Backend Dependencies
+        run: |
+          git clone https://github.com/ttbhanh/eshop-sut.git eshop-sut
+          cd eshop-sut/backend
+          npm install
+
+      - name: 4. Start EShop Backend Server on 127.0.0.1:3000 & Wait for Readiness
+        run: |
+          cd eshop-sut/backend
+          nohup node server.js > server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -s -H "X-Student-Id: 23120199" http://127.0.0.1:3000/api/products > /dev/null; then
+              echo "EShop Backend is up and responding on http://127.0.0.1:3000"
+              break
+            fi
+            sleep 1
+          done
+          curl -s -I -H "X-Student-Id: 23120199" http://127.0.0.1:3000/api/products | head -n 5
+
+      - name: 5. Install Newman CLI & HTML Reporter
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: 6. Execute M3 API Test Suite via Newman (X-Student-Id = 23120199)
+        run: |
+          mkdir -p ci-artifacts
+          newman run postman/EShop_M3_CI_Collection.json \
+            -e postman/ci.postman_environment.json \
+            -r cli,htmlextra \
+            --reporter-htmlextra-export ci-artifacts/newman-ci-report.html
+
+      - name: 7. Execute Data-Driven Partition Suite (CSV Runner)
+        if: success()
+        run: |
+          newman run postman/EShop_M3_DataDriven_Collection.json \
+            -e postman/ci.postman_environment.json \
+            -d postman/data_partitions.csv \
+            -r cli,htmlextra \
+            --reporter-htmlextra-export ci-artifacts/newman-datadriven-ci-report.html
+
+      - name: 8. Upload Newman HTML Reports as Build Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-html-reports-23120199
+          path: ci-artifacts/*.html
+          retention-days: 30

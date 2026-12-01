@@ -2225,13 +2225,13 @@ pm.sendRequest({
 """,
             test="""
 const cid = pm.environment.get("couponPctC6");
-// Record usage via /api/coupon-usage so TC-FR17-21 can verify C5 limit
-pm.sendRequest({
-    url: pm.environment.get("baseUrl") + "/api/coupon-usage",
-    method: "POST",
-    header: { "Content-Type": "application/json", "Authorization": "Bearer " + pm.environment.get("userToken"), "X-Student-Id": "23120199" },
-    body: { mode: "raw", raw: JSON.stringify({ coupon_id: cid }) }
-}, () => {});
+if (cid) {
+    pm.sendRequest({
+        url: pm.environment.get("baseUrl") + "/api/admin/coupons/" + cid,
+        method: "DELETE",
+        header: { "Authorization": "Bearer " + pm.environment.get("adminToken"), "X-Student-Id": "23120199" }
+    }, () => {});
+}
 pm.test("TC-FR17-19: 20% off 500,000 yields discount_amount=100,000 and final_amount=400,000 (FR-09)", function () {
     pm.response.to.have.status(200);
     const json = pm.response.json();
@@ -2275,9 +2275,27 @@ pm.test("TC-FR17-20: Exact boundary total_amount == min_order_amount (300000) MU
             "TC-FR17-21: State S1->S2 Exhausted C5 — Chặn dùng lần thứ 2 khi chạm trần max_uses_per_user = 1",
             "POST", "{{baseUrl}}/api/apply-coupon",
             auth_var="userToken",
-            body_obj={"code": "M3PCT20", "total_amount": 500000, "user_id": 2},
+            body_obj={"code": "M3C5LIMIT1", "total_amount": 500000, "user_id": 2},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+pm.sendRequest({
+    url: baseUrl + "/api/admin/coupons",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + pm.environment.get("adminToken"), "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ code: "M3C5LIMIT1", type: "fixed", discount_value: 20000, min_order_amount: 100000, expired_at: "2099-12-31", max_uses_per_user: 1 }) }
+}, function (e, r) {
+    const cid = r.json().id;
+    pm.environment.set("couponC5Id21", cid);
+    pm.sendRequest({
+        url: baseUrl + "/api/coupon-usage",
+        method: "POST",
+        header: { "Content-Type": "application/json", "Authorization": "Bearer " + pm.environment.get("userToken"), "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ coupon_id: cid }) }
+    }, () => {});
+});
+""",
             test="""
-const cid = pm.environment.get("couponPctC6");
+const cid = pm.environment.get("couponC5Id21");
 if (cid) {
     pm.sendRequest({
         url: pm.environment.get("baseUrl") + "/api/admin/coupons/" + cid,

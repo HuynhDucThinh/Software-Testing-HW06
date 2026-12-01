@@ -1,0 +1,4606 @@
+{
+  "info": {
+    "_postman_id": "23120199-hw06-m3-eshop-api-suite",
+    "name": "HW06_EShop_CI_Suite_M3_23120199 (fail-one)",
+    "description": "Complete 132-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const sid = pm.environment.get(\"studentId\") || \"23120199\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: sid });",
+          "console.log(`[X-Student-Id: ${sid}] ${pm.request.method} ${pm.request.url.toString()}`);"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Header X-Student-Id: 23120199 present on request\", function () {",
+          "    pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(\"23120199\");",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00_Setup_Authentication",
+      "item": [
+        {
+          "name": "SETUP-01: Đăng nhập Admin và lưu adminToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SETUP-01: Admin login returns 200 and JWT token\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.environment.set(\"adminToken\", json.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "SETUP-01: Đăng nhập Admin và lưu adminToken",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SETUP-02: Đăng nhập User A (test@eshop.com) và lưu userToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"SETUP-02: User A login returns 200 and JWT token\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.environment.set(\"userToken\", json.token);",
+                  "    pm.environment.set(\"userIdA\", json.user ? json.user.id : 2);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "SETUP-02: Đăng nhập User A (test@eshop.com) và lưu userToken",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "SETUP-03: Đăng ký & Đăng nhập User B phục vụ kiểm thử cô lập đa người dùng",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/login\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ email: \"userb_23120199@eshop.com\", password: \"UserB1234!\" }) }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"SETUP-03: User B logged in and userTokenB stored\", function () {",
+                  "        pm.expect(err).to.be.null;",
+                  "        pm.expect(res.code).to.eql(200);",
+                  "        const data = res.json();",
+                  "        pm.environment.set(\"userTokenB\", data.token);",
+                  "        pm.environment.set(\"userIdB\", data.user.id);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "SETUP-03: Đăng ký & Đăng nhập User B phục vụ kiểm thử cô lập đa người dùng",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"User B M3\",\n  \"email\": \"userb_23120199@eshop.com\",\n  \"password\": \"UserB1234!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01_PoolA_FR05_Products_Search",
+      "item": [
+        {
+          "name": "TC-FR05-01: Lấy toàn bộ danh sách sản phẩm khi không truyền search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-01: Status 200 OK & returns 5 seeded products\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(5);",
+                  "    data.forEach(p => {",
+                  "        pm.expect(p).to.include.keys(\"id\", \"name\", \"price\", \"category_id\");",
+                  "        pm.expect(p.price).to.be.above(0);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "TC-FR05-01: Lấy toàn bộ danh sách sản phẩm khi không truyền search"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-02: Tìm kiếm với tham số search rỗng (?search=)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-02: Status 200 OK & returns all 5 products when search is empty\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "TC-FR05-02: Tìm kiếm với tham số search rỗng (?search=)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-03: Tìm kiếm với chuỗi chỉ gồm 3 khoảng trắng liên tiếp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-03: Status 200 OK & returns empty array [] safely\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%20%20%20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "%20%20%20"
+                }
+              ]
+            },
+            "description": "TC-FR05-03: Tìm kiếm với chuỗi chỉ gồm 3 khoảng trắng liên tiếp"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-04: Tìm kiếm khớp chính xác 100% tên sản phẩm (MacBook Pro M3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-04: Returns exact matching product MacBook Pro M3\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].name).to.eql(\"MacBook Pro M3\");",
+                  "    pm.expect(data[0].price).to.eql(45000000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=MacBook%20Pro%20M3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "MacBook%20Pro%20M3"
+                }
+              ]
+            },
+            "description": "TC-FR05-04: Tìm kiếm khớp chính xác 100% tên sản phẩm (MacBook Pro M3)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-05: Tìm kiếm theo từ đầu tiên của tên sản phẩm (Samsung)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-05: Prefix match returns Samsung Galaxy S24 Ultra\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].name).to.include(\"Samsung\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Samsung",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Samsung"
+                }
+              ]
+            },
+            "description": "TC-FR05-05: Tìm kiếm theo từ đầu tiên của tên sản phẩm (Samsung)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-06: Tìm kiếm theo từ nằm giữa tên sản phẩm (Pro)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-06: Substring 'Pro' matches exact 3 seeded products\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(3);",
+                  "    data.forEach(p => pm.expect(p.name).to.include(\"Pro\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Pro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Pro"
+                }
+              ]
+            },
+            "description": "TC-FR05-06: Tìm kiếm theo từ nằm giữa tên sản phẩm (Pro)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-07: Tìm kiếm với từ khóa viết thường toàn bộ (iphone)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-07: Case-insensitive lowercase 'iphone' matches iPhone 15 Pro Max\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].name).to.eql(\"iPhone 15 Pro Max\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=iphone",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "iphone"
+                }
+              ]
+            },
+            "description": "TC-FR05-07: Tìm kiếm với từ khóa viết thường toàn bộ (iphone)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-08: Tìm kiếm với từ khóa viết HOA toàn bộ (IPHONE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-08: Case-insensitive uppercase 'IPHONE' matches iPhone 15 Pro Max\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].name).to.eql(\"iPhone 15 Pro Max\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=IPHONE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "IPHONE"
+                }
+              ]
+            },
+            "description": "TC-FR05-08: Tìm kiếm với từ khóa viết HOA toàn bộ (IPHONE)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-09: Tìm kiếm bằng từ khóa tiếng Việt có dấu UTF-8 (Bàn phím)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-09: UTF-8 accented 'Bàn phím' matches Bàn phím cơ Keychron Q1\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].name).to.eql(\"Bàn phím cơ Keychron Q1\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=B%C3%A0n%20ph%C3%ADm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "B%C3%A0n%20ph%C3%ADm"
+                }
+              ]
+            },
+            "description": "TC-FR05-09: Tìm kiếm bằng từ khóa tiếng Việt có dấu UTF-8 (Bàn phím)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-10: Tìm sản phẩm tên tiếng Việt bằng từ khóa không dấu (Ban phim)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-10: Unaccented 'Ban phim' returns [] per standard SQLite matching\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Ban%20phim",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Ban%20phim"
+                }
+              ]
+            },
+            "description": "TC-FR05-10: Tìm sản phẩm tên tiếng Việt bằng từ khóa không dấu (Ban phim)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-11: Tìm kiếm với từ khóa không tồn tại (Empty State)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-11: Non-existent keyword returns 200 OK with empty array []\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=SanPhamKhongTonTaiXYZ999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "SanPhamKhongTonTaiXYZ999"
+                }
+              ]
+            },
+            "description": "TC-FR05-11: Tìm kiếm với từ khóa không tồn tại (Empty State)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-12: Tìm kiếm chứa ký tự đặc biệt đã mã hóa URL (+, &, @)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-12: URL-encoded special symbols handled safely with 200 OK []\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=C%2B%2B%26Java%40",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "C%2B%2B%26Java%40"
+                }
+              ]
+            },
+            "description": "TC-FR05-12: Tìm kiếm chứa ký tự đặc biệt đã mã hóa URL (+, &, @)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-13: Giá trị biên len = 1 (tìm kiếm 1 ký tự đơn lẻ 'a')",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-13: Single-char search 'a' returns matching products\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\");",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "    data.forEach(p => pm.expect(p.name.toLowerCase()).to.include(\"a\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=a",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "a"
+                }
+              ]
+            },
+            "description": "TC-FR05-13: Giá trị biên len = 1 (tìm kiếm 1 ký tự đơn lẻ 'a')"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-14: Giá trị biên len = 255 (độ dài tối đa của tên sản phẩm FR-15)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-14: 255-char search query returns 200 OK []\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            "description": "TC-FR05-14: Giá trị biên len = 255 (độ dài tối đa của tên sản phẩm FR-15)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-15: Giá trị biên len = 256 (từ khóa dài hơn độ dài tên sản phẩm tối đa)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-15: 256-char search query returns 200 OK [] without error\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            "description": "TC-FR05-15: Giá trị biên len = 256 (từ khóa dài hơn độ dài tên sản phẩm tối đa)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-16: Truyền tham số query ngoài đặc tả (?category_id=1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-16: Unrecognized query param category_id ignored safely (returns all 5 products)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").with.lengthOf(5);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?category_id=1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "category_id",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": "TC-FR05-16: Truyền tham số query ngoài đặc tả (?category_id=1)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-17: State S0->S1 — Sản phẩm mới tạo qua POST /api/products xuất hiện ngay khi tìm kiếm",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const token = pm.environment.get(\"adminToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/products\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"BanPhimCoM3Temp\", price: 1500000, description: \"Test S0->S1\", imageUrl: \"\", category_id: 3 }) }",
+                  "}, function (err, res) {",
+                  "    if (!err && res.json().id) {",
+                  "        pm.environment.set(\"tempProd17\", res.json().id);",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-17: Newly created product found immediately via search\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data.some(p => p.name === \"BanPhimCoM3Temp\")).to.be.true;",
+                  "});",
+                  "const id = pm.environment.get(\"tempProd17\");",
+                  "if (id) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/products/\" + id,",
+                  "        method: \"DELETE\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, () => {});",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=BanPhimCoM3Temp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "BanPhimCoM3Temp"
+                }
+              ]
+            },
+            "description": "TC-FR05-17: State S0->S1 — Sản phẩm mới tạo qua POST /api/products xuất hiện ngay khi tìm kiếm"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-18: State S1->S2 — Đổi tên qua PUT /api/products/:id, tìm tên cũ trả về []",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const token = pm.environment.get(\"adminToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/products\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"ChuotQuangCuM3\", price: 350000, description: \"Old\", imageUrl: \"\", category_id: 3 }) }",
+                  "}, function (err, res) {",
+                  "    const pid = res.json().id;",
+                  "    pm.environment.set(\"stateProdX\", pid);",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/products/\" + pid,",
+                  "        method: \"PUT\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ name: \"ChuotGamingMoiM3\", price: 350000, description: \"Renamed\", imageUrl: \"\", category_id: 3 }) }",
+                  "    }, () => {});",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-18: Searching old product name after PUT rename returns []\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=ChuotQuangCuM3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ChuotQuangCuM3"
+                }
+              ]
+            },
+            "description": "TC-FR05-18: State S1->S2 — Đổi tên qua PUT /api/products/:id, tìm tên cũ trả về []"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-19: State S1->S2 — Đổi tên qua PUT /api/products/:id, tìm tên mới khớp đúng SP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-19: Searching new product name returns updated product id=X\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].id).to.eql(Number(pm.environment.get(\"stateProdX\")));",
+                  "    pm.expect(data[0].name).to.eql(\"ChuotGamingMoiM3\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=ChuotGamingMoiM3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ChuotGamingMoiM3"
+                }
+              ]
+            },
+            "description": "TC-FR05-19: State S1->S2 — Đổi tên qua PUT /api/products/:id, tìm tên mới khớp đúng SP"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-20: State S1->S3 — Cập nhật giá qua PUT phản ánh tức thời trên kết quả search",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pid = pm.environment.get(\"stateProdX\");",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/products/\" + pid,",
+                  "    method: \"PUT\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"ChuotGamingMoiM3\", price: 450000, description: \"Updated price\", imageUrl: \"\", category_id: 3 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-20: Search result immediately reflects updated price 450000\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].price).to.eql(450000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=ChuotGamingMoiM3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ChuotGamingMoiM3"
+                }
+              ]
+            },
+            "description": "TC-FR05-20: State S1->S3 — Cập nhật giá qua PUT phản ánh tức thời trên kết quả search"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-21: State S2->S5 — Xóa sản phẩm qua DELETE /api/products/:id biến mất khỏi search",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const pid = pm.environment.get(\"stateProdX\");",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/products/\" + pid,",
+                  "    method: \"DELETE\",",
+                  "    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-21: Deleted product disappears from search results []\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=ChuotGamingMoiM3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ChuotGamingMoiM3"
+                }
+              ]
+            },
+            "description": "TC-FR05-21: State S2->S5 — Xóa sản phẩm qua DELETE /api/products/:id biến mất khỏi search"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-22: State S0->S1 Batch — Sản phẩm import qua POST /api/admin/import-products tìm thấy qua search",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/import-products\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({",
+                  "        products: [",
+                  "            { name: \"TaiNgheImportM3_1\", price: 500000, description: \"Imp1\", imageUrl: \"\", category_id: 3 },",
+                  "            { name: \"TaiNgheImportM3_2\", price: 600000, description: \"Imp2\", imageUrl: \"\", category_id: 3 }",
+                  "        ]",
+                  "    }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const respList = pm.response.json();",
+                  "pm.test(\"TC-FR05-22: Both imported products are searchable via GET /api/products?search=\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(respList).to.be.an(\"array\").with.lengthOf(2);",
+                  "});",
+                  "if (Array.isArray(respList)) {",
+                  "    respList.forEach(p => {",
+                  "        pm.sendRequest({",
+                  "            url: pm.environment.get(\"baseUrl\") + \"/api/products/\" + p.id,",
+                  "            method: \"DELETE\",",
+                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "        }, () => {});",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=TaiNgheImportM3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "TaiNgheImportM3"
+                }
+              ]
+            },
+            "description": "TC-FR05-22: State S0->S1 Batch — Sản phẩm import qua POST /api/admin/import-products tìm thấy qua search"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-24: State S1->S4 — Truy vấn tìm kiếm sản phẩm sau khi danh mục gốc bị xóa (FR-14)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const token = pm.environment.get(\"adminToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/categories\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"CatTempM3\" }) }",
+                  "}, function (err, resCat) {",
+                  "    const cid = resCat.json().id;",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/products\",",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + token, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ name: \"ManHinhCatM3\", price: 3000000, description: \"Cat test\", imageUrl: \"\", category_id: cid }) }",
+                  "    }, function (err2, resProd) {",
+                  "        pm.environment.set(\"tempProd24\", resProd.json().id);",
+                  "        pm.sendRequest({",
+                  "            url: baseUrl + \"/api/categories/\" + cid,",
+                  "            method: \"DELETE\",",
+                  "            header: { \"Authorization\": \"Bearer \" + token, \"X-Student-Id\": \"23120199\" }",
+                  "        }, () => {});",
+                  "    });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-24: Search remains 200 OK without 500 error after parent category deleted\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});",
+                  "const pid = pm.environment.get(\"tempProd24\");",
+                  "if (pid) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/products/\" + pid,",
+                  "        method: \"DELETE\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, () => {});",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=ManHinhCatM3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "ManHinhCatM3"
+                }
+              ]
+            },
+            "description": "TC-FR05-24: State S1->S4 — Truy vấn tìm kiếm sản phẩm sau khi danh mục gốc bị xóa (FR-14)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-28: Security SEC-05 — An toàn bảng products khi từ khóa chứa stacked query DROP TABLE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-28: Stacked DROP TABLE payload does not crash with 500 or destroy products\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=zz%27%3B%20DROP%20TABLE%20products%3B--",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "zz%27%3B%20DROP%20TABLE%20products%3B--"
+                }
+              ]
+            },
+            "description": "TC-FR05-28: Security SEC-05 — An toàn bảng products khi từ khóa chứa stacked query DROP TABLE"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-29: Security SEC-04 — Phản hồi JSON an toàn khi search chứa thẻ <script> XSS",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-29: Returns Content-Type application/json and empty array [] without HTML reflection\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "%3Cscript%3Ealert(1)%3C%2Fscript%3E"
+                }
+              ]
+            },
+            "description": "TC-FR05-29: Security SEC-04 — Phản hồi JSON an toàn khi search chứa thẻ <script> XSS"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-31: Security SEC-02 — Endpoint công khai hoạt động ổn định khi gửi kèm Bearer Token sai",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-31: Public search ignores invalid Bearer token and returns 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").with.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.fake.sig",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Samsung",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Samsung"
+                }
+              ]
+            },
+            "description": "TC-FR05-31: Security SEC-02 — Endpoint công khai hoạt động ổn định khi gửi kèm Bearer Token sai"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-32: Security Availability — Chịu tải chuỗi truy vấn dài 4096 ký tự (< 1000ms)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-32: 4096-char search completes in < 1000ms without 500 error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400, 414]);",
+                  "    pm.expect(pm.response.responseTime).to.be.below(1000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            },
+            "description": "TC-FR05-32: Security Availability — Chịu tải chuỗi truy vấn dài 4096 ký tự (< 1000ms)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-33: Schema Validation — Xác thực Header Content-Type và Root Array",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-33: Content-Type is application/json and root payload is array\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "TC-FR05-33: Schema Validation — Xác thực Header Content-Type và Root Array"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-34: Schema Validation — Xác thực đầy đủ trường bắt buộc và kiểu dữ liệu Product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const productArraySchema = {",
+                  "    type: \"array\",",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: [\"id\", \"name\", \"price\", \"category_id\"],",
+                  "        properties: {",
+                  "            id: { type: \"integer\", minimum: 1 },",
+                  "            name: { type: \"string\", minLength: 1, maxLength: 255 },",
+                  "            price: { type: \"number\", exclusiveMinimum: 0 },",
+                  "            description: { type: [\"string\", \"null\"] },",
+                  "            imageUrl: { type: [\"string\", \"null\"] },",
+                  "            category_id: { type: [\"integer\", \"null\"], minimum: 1 }",
+                  "        },",
+                  "        additionalProperties: false",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"TC-FR05-34: All products conform to required properties & types in Product Schema\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema(productArraySchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "TC-FR05-34: Schema Validation — Xác thực đầy đủ trường bắt buộc và kiểu dữ liệu Product"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-35: Schema Validation — Ràng buộc miền giá trị FR-15 (price > 0, 1 <= name.length <= 255)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-35: Every product satisfies id>=1, 1<=name.length<=255, price>0\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const items = pm.response.json();",
+                  "    items.forEach(item => {",
+                  "        pm.expect(item.id).to.be.a(\"number\").and.at.least(1);",
+                  "        pm.expect(item.name).to.be.a(\"string\");",
+                  "        pm.expect(item.name.length).to.be.within(1, 255);",
+                  "        pm.expect(item.price).to.be.a(\"number\").and.above(0);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "TC-FR05-35: Schema Validation — Ràng buộc miền giá trị FR-15 (price > 0, 1 <= name.length <= 255)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-36: Schema Validation — Tính nhất quán Schema khi truy vấn lọc ?search=a",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const productArraySchema = {",
+                  "    type: \"array\",",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: [\"id\", \"name\", \"price\", \"category_id\"],",
+                  "        properties: {",
+                  "            id: { type: \"integer\", minimum: 1 },",
+                  "            name: { type: \"string\", minLength: 1, maxLength: 255 },",
+                  "            price: { type: \"number\", exclusiveMinimum: 0 },",
+                  "            description: { type: [\"string\", \"null\"] },",
+                  "            imageUrl: { type: [\"string\", \"null\"] },",
+                  "            category_id: { type: [\"integer\", \"null\"], minimum: 1 }",
+                  "        },",
+                  "        additionalProperties: false",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"TC-FR05-36: Filtered search results strictly match Product JSON Schema\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema(productArraySchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=a",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "a"
+                }
+              ]
+            },
+            "description": "TC-FR05-36: Schema Validation — Tính nhất quán Schema khi truy vấn lọc ?search=a"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-37: Schema Validation — Cấu trúc mảng rỗng [] hợp lệ khi không có kết quả khớp",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-37: Empty search result conforms to array schema with maxItems=0\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema({ type: \"array\", maxItems: 0 });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=KhongTonTaiSchema999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "KhongTonTaiSchema999"
+                }
+              ]
+            },
+            "description": "TC-FR05-37: Schema Validation — Cấu trúc mảng rỗng [] hợp lệ khi không có kết quả khớp"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-38: Schema Validation — Kiểm tra nghiêm ngặt danh sách 6 trường (additionalProperties: false)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const productArraySchema = {",
+                  "    type: \"array\",",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: [\"id\", \"name\", \"price\", \"category_id\"],",
+                  "        properties: {",
+                  "            id: { type: \"integer\", minimum: 1 },",
+                  "            name: { type: \"string\", minLength: 1, maxLength: 255 },",
+                  "            price: { type: \"number\", exclusiveMinimum: 0 },",
+                  "            description: { type: [\"string\", \"null\"] },",
+                  "            imageUrl: { type: [\"string\", \"null\"] },",
+                  "            category_id: { type: [\"integer\", \"null\"], minimum: 1 }",
+                  "        },",
+                  "        additionalProperties: false",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"TC-FR05-38: Strict 6-column whitelist holds with additionalProperties=false\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema(productArraySchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "TC-FR05-38: Schema Validation — Kiểm tra nghiêm ngặt danh sách 6 trường (additionalProperties: false)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-40 [EXTEND]: Security HPP — HTTP Parameter Pollution (?search=iPhone&search=Samsung)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-40 [EXTEND]: Duplicate search params handled without 500 server crash\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=iPhone&search=Samsung",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "iPhone"
+                },
+                {
+                  "key": "search",
+                  "value": "Samsung"
+                }
+              ]
+            },
+            "description": "TC-FR05-40 [EXTEND]: Security HPP — HTTP Parameter Pollution (?search=iPhone&search=Samsung)"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-42 [EXTEND]: State + SEC-04 — Lan truyền dữ liệu chứa thẻ HTML/XSS từ luồng tạo sang search",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/products\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ name: \"CapSacXSS <img src=x onerror=alert(1)>\", price: 120000, description: \"XSS\", imageUrl: \"\", category_id: 3 }) }",
+                  "}, function (err, res) {",
+                  "    if (!err && res.json().id) pm.environment.set(\"tempProd42\", res.json().id);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-42 [EXTEND]: Stored HTML string returned strictly as application/json conforming to Schema\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
+                  "});",
+                  "const pid = pm.environment.get(\"tempProd42\");",
+                  "if (pid) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/products/\" + pid,",
+                  "        method: \"DELETE\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, () => {});",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=CapSacXSS",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "CapSacXSS"
+                }
+              ]
+            },
+            "description": "TC-FR05-42 [EXTEND]: State + SEC-04 — Lan truyền dữ liệu chứa thẻ HTML/XSS từ luồng tạo sang search"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR05-43 [EXTEND]: Cross-Pool State — Bảo toàn thông tin sản phẩm qua chu trình Cart -> Checkout -> Cancel",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const uToken = pm.environment.get(\"userToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, function () {",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/checkout\",",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ total_amount: 4000000, shipping_address: \"Cross Pool Test\" }) }",
+                  "    }, function (e2, r2) {",
+                  "        if (!e2 && r2.json().orderId) {",
+                  "            pm.sendRequest({",
+                  "                url: baseUrl + \"/api/orders/\" + r2.json().orderId + \"/cancel\",",
+                  "                method: \"PUT\",",
+                  "                header: { \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-43 [EXTEND]: Keychron Q1 product attributes remain intact after Cart->Checkout->Cancel\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const data = pm.response.json();",
+                  "    pm.expect(data).to.be.an(\"array\").with.lengthOf(1);",
+                  "    pm.expect(data[0].id).to.eql(5);",
+                  "    pm.expect(data[0].price).to.eql(4000000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Keychron",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Keychron"
+                }
+              ]
+            },
+            "description": "TC-FR05-43 [EXTEND]: Cross-Pool State — Bảo toàn thông tin sản phẩm qua chu trình Cart -> Checkout -> Cancel"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02_PoolB_FR08_Checkout",
+      "item": [
+        {
+          "name": "TC-FR08-01: Đặt hàng thành công với giỏ hàng gồm 1 sản phẩm (quantity=1) và địa chỉ hợp lệ",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-01: Checkout returns 200/201 with valid orderId\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    const json = pm.response.json();",
+                  "    const oid = json.orderId || json.id;",
+                  "    pm.expect(oid).to.be.a(\"number\").and.at.least(1);",
+                  "    pm.environment.set(\"lastOrderId\", oid);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-01: Đặt hàng thành công với giỏ hàng gồm 1 sản phẩm (quantity=1) và địa chỉ hợp lệ",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi, Q1, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-02: Đặt hàng thành công với giỏ hàng gồm nhiều sản phẩm và quantity > 1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const uToken = pm.environment.get(\"userToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 4, name: \"Tai nghe AirPods Pro 2\", price: 6000000, quantity: 2 }) }",
+                  "}, function () {",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/cart\",",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "    }, () => {});",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-02: Multi-item checkout succeeds and creates order\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    const oid = pm.response.json().orderId || pm.response.json().id;",
+                  "    pm.expect(oid).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-02: Đặt hàng thành công với giỏ hàng gồm nhiều sản phẩm và quantity > 1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 16000000,\n  \"shipping_address\": \"123 Lê Lợi, Q1, TP.HCM\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-09: Đặt hàng với shipping_address dài đúng 255 ký tự tiếng Việt",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-09: Valid 255-char Vietnamese shipping_address accepted (200/201)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-09: Đặt hàng với shipping_address dài đúng 255 ký tự tiếng Việt",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"Số 123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP.HCM - Số 123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP.HCM - Số 123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP.HCM - Số 123 Đường Lê Lợi, Phường Bến Nghé, Quận 1, TP.HCM - Số 123 Đường Lê Lợi, Phường Bến Ngh\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-10: Kiểm tra xử lý chuỗi shipping_address dài 1000 ký tự (TEXT column)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-10: 1000-char shipping_address stored cleanly without 500 error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-10: Kiểm tra xử lý chuỗi shipping_address dài 1000 ký tự (TEXT column)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - Địa chỉ giao hàng dài kiểm tra biên TEXT SQLite - \"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-15: Truyền trường ngoài đặc tả coupon_code trực tiếp vào body POST /api/checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-15: Unrecognized property coupon_code does not cause 500 SQL error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-15: Truyền trường ngoài đặc tả coupon_code trực tiếp vào body POST /api/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\",\n  \"coupon_code\": \"SAVE10\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-16: Truyền trường dư thừa payment_method không tồn tại trong bảng orders",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-16: Extra property payment_method ignored safely without breaking SQL INSERT\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-16: Truyền trường dư thừa payment_method không tồn tại trong bảng orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\",\n  \"payment_method\": \"COD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-20: State FR-08 -> FR-10/11 — Đơn vừa tạo qua Checkout có trạng thái khởi tạo 'pending' trong my-orders",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/checkout\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ total_amount: 4000000, shipping_address: \"Order State Check\" }) }",
+                  "}, function (err, res) {",
+                  "    pm.environment.set(\"orderId20\", res.json().orderId);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-20: Newly created order appears in my-orders with initial status 'pending'\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const orders = pm.response.json();",
+                  "    const target = orders.find(o => o.id === Number(pm.environment.get(\"orderId20\")));",
+                  "    pm.expect(target).to.not.be.undefined;",
+                  "    pm.expect(target.status).to.eql(\"pending\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/my-orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "my-orders"
+              ]
+            },
+            "description": "TC-FR08-20: State FR-08 -> FR-10/11 — Đơn vừa tạo qua Checkout có trạng thái khởi tạo 'pending' trong my-orders"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-22: State FR-10 — Chu trình chuyển đổi hợp lệ trọn vẹn pending -> confirmed -> shipping -> delivered",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const uToken = pm.environment.get(\"userToken\");",
+                  "const aToken = pm.environment.get(\"adminToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/checkout\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ total_amount: 4000000, shipping_address: \"Full Lifecycle\" }) }",
+                  "}, function (e, r) {",
+                  "    const oid = r.json().orderId;",
+                  "    pm.environment.set(\"orderId22\", oid);",
+                  "    const step = (st, cb) => pm.sendRequest({",
+                  "        url: baseUrl + \"/api/admin/orders/\" + oid + \"/status\",",
+                  "        method: \"PUT\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + aToken, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ status: st }) }",
+                  "    }, cb);",
+                  "    step(\"confirmed\", () => step(\"shipping\", () => step(\"delivered\", () => {})));",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-22: Order reaches final state 'delivered' cleanly\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json().status).to.eql(\"delivered\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId22}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId22}}"
+              ]
+            },
+            "description": "TC-FR08-22: State FR-10 — Chu trình chuyển đổi hợp lệ trọn vẹn pending -> confirmed -> shipping -> delivered"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-24: State FR-09 -> FR-08 — Kết hợp kiểm tra áp mã BIGBUY (fixed 50k) và thanh toán Checkout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-24: BIGBUY fixed coupon calculates discount_amount=50000 and final_amount=3950000\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.discount_amount).to.eql(50000);",
+                  "    pm.expect(json.final_amount).to.eql(3950000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "TC-FR08-24: State FR-09 -> FR-08 — Kết hợp kiểm tra áp mã BIGBUY (fixed 50k) và thanh toán Checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"BIGBUY\",\n  \"total_amount\": 4000000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-25: Security SEC-02 — Chặn POST /api/checkout khi không gửi Header Authorization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-25: Unauthenticated checkout rejected with 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-25: Security SEC-02 — Chặn POST /api/checkout khi không gửi Header Authorization",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-26: Security SEC-02 — Chặn POST /api/checkout khi gửi JWT giả mạo chữ ký",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-26: Invalid JWT signature rejected with 401/403\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiJ9.fake.sig",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-26: Security SEC-02 — Chặn POST /api/checkout khi gửi JWT giả mạo chữ ký",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-27: Security SEC-02 — Chặn truy cập khi thiếu tiền tố Bearer trong Authorization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-27: Missing 'Bearer ' scheme rejected with 401/403\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "{{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-27: Security SEC-02 — Chặn truy cập khi thiếu tiền tố Bearer trong Authorization",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-29: Security IDOR SEC-06 — Chống giả mạo chủ sở hữu đơn hàng bằng cách chèn user_id = 1 vào body",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const oid = pm.response.json().orderId;",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
+                  "    method: \"GET\",",
+                  "    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"TC-FR08-29: Order user_id bound to JWT user (id=2), ignoring injected body.user_id=1\", function () {",
+                  "        pm.expect(res.json().user_id).to.eql(Number(pm.environment.get(\"userIdA\")));",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-29: Security IDOR SEC-06 — Chống giả mạo chủ sở hữu đơn hàng bằng cách chèn user_id = 1 vào body",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": 1,\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-30: Security Mass Assignment FR-10 — Chống ép trạng thái 'delivered' ngay trong payload Checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const oid = pm.response.json().orderId;",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
+                  "    method: \"GET\",",
+                  "    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "}, function (err, res) {",
+                  "    pm.test(\"TC-FR08-30: Order initialized as 'pending', ignoring injected status='delivered'\", function () {",
+                  "        pm.expect(res.json().status).to.eql(\"pending\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-30: Security Mass Assignment FR-10 — Chống ép trạng thái 'delivered' ngay trong payload Checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\",\n  \"status\": \"delivered\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-31: Security SEC-05 — Parameterized Query khi shipping_address chứa dấu nháy đơn & cú pháp SQL",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-31: SQL characters in shipping_address parameterized safely without 500 error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-31: Security SEC-05 — Parameterized Query khi shipping_address chứa dấu nháy đơn & cú pháp SQL",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Le Loi', 'delivered'); --\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-32: Security SEC-04 & FR-18 — Phản hồi JSON an toàn khi shipping_address chứa vector Stored XSS",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-32: Response Content-Type is application/json without raw HTML execution\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-32: Security SEC-04 & FR-18 — Phản hồi JSON an toàn khi shipping_address chứa vector Stored XSS",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"<script>alert('xss')</script> Quận 1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-33: Schema Validation — Xác thực Checkout Response Schema linh hoạt (orderId / id + message)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const checkoutSchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"message\"],",
+                  "    properties: {",
+                  "        message: { type: \"string\", minLength: 1 },",
+                  "        orderId: { type: \"integer\", minimum: 1 },",
+                  "        id: { type: \"integer\", minimum: 1 }",
+                  "    },",
+                  "    anyOf: [{ required: [\"orderId\"] }, { required: [\"id\"] }]",
+                  "};",
+                  "pm.test(\"TC-FR08-33: Checkout response matches Checkout Response JSON Schema\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    pm.response.to.have.jsonSchema(checkoutSchema);",
+                  "    pm.environment.set(\"schemaOrderId\", pm.response.json().orderId || pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-33: Schema Validation — Xác thực Checkout Response Schema linh hoạt (orderId / id + message)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"Schema Test Address\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-34: Schema Validation — Xác thực Order Entity Schema của đơn vừa tạo khi đọc lại",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const orderEntitySchema = {",
+                  "    type: \"object\",",
+                  "    required: [\"id\", \"user_id\", \"total_amount\", \"status\", \"shipping_address\", \"created_at\"],",
+                  "    properties: {",
+                  "        id: { type: \"integer\", minimum: 1 },",
+                  "        user_id: { type: \"integer\", minimum: 1 },",
+                  "        total_amount: { type: \"integer\", exclusiveMinimum: 0 },",
+                  "        status: { type: \"string\", enum: [\"pending\", \"confirmed\", \"shipping\", \"delivered\", \"canceled\"] },",
+                  "        shipping_address: { type: \"string\", minLength: 1 },",
+                  "        created_at: { type: \"string\", minLength: 1 }",
+                  "    }",
+                  "};",
+                  "pm.test(\"TC-FR08-34: Persisted order strictly conforms to 6-column Order Entity Schema\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema(orderEntitySchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{schemaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{schemaOrderId}}"
+              ]
+            },
+            "description": "TC-FR08-34: Schema Validation — Xác thực Order Entity Schema của đơn vừa tạo khi đọc lại"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-35: Schema Validation — Cấu trúc JSON phản hồi lỗi 401 Unauthorized khi thiếu Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-35: 401 response conforms to error JSON Schema without stack trace\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.response.to.have.jsonSchema({",
+                  "        type: \"object\",",
+                  "        required: [\"error\"],",
+                  "        properties: { error: { type: \"string\", minLength: 1 } }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-35: Schema Validation — Cấu trúc JSON phản hồi lỗi 401 Unauthorized khi thiếu Token",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 4000000,\n  \"shipping_address\": \"123 Lê Lợi\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-37: Schema Validation — Kiểu dữ liệu số nguyên dương của trường tiền tệ total_amount",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-37: total_amount is strictly a positive integer number\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const t = pm.response.json().total_amount;",
+                  "    pm.expect(t).to.be.a(\"number\");",
+                  "    pm.expect(Number.isInteger(t) && t > 0).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{schemaOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{schemaOrderId}}"
+              ]
+            },
+            "description": "TC-FR08-37: Schema Validation — Kiểu dữ liệu số nguyên dương của trường tiền tệ total_amount"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-44 [EXTEND]: Cross-Pool State FR-13 — Đơn hàng mới Checkout (pending) không cộng khống vào doanh thu delivered",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR08-44 [EXTEND]: Admin orders list distinguishes 'pending'/'canceled' from 'delivered' revenue\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const orders = pm.response.json();",
+                  "    pm.expect(orders).to.be.an(\"array\");",
+                  "    const deliveredRev = orders.filter(o => o.status === \"delivered\").reduce((s, o) => s + Number(o.total_amount || 0), 0);",
+                  "    const allRev = orders.reduce((s, o) => s + Number(o.total_amount || 0), 0);",
+                  "    pm.expect(allRev).to.be.above(deliveredRev);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders"
+              ]
+            },
+            "description": "TC-FR08-44 [EXTEND]: Cross-Pool State FR-13 — Đơn hàng mới Checkout (pending) không cộng khống vào doanh thu delivered"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03_PoolC_FR17_Admin_Coupons",
+      "item": [
+        {
+          "name": "TC-FR17-01: Admin tạo mới mã giảm giá loại 'percent' hợp lệ còn hạn (TET2027)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-01: Valid percent coupon TET2027 created (200/201)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    pm.expect(pm.response.json().id).to.be.a(\"number\").and.above(4);",
+                  "});",
+                  "",
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-01: Admin tạo mới mã giảm giá loại 'percent' hợp lệ còn hạn (TET2027)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"TET2027\",\n  \"type\": \"percent\",\n  \"discount_value\": 15,\n  \"min_order_amount\": 200000,\n  \"expired_at\": \"2027-01-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-02: Admin tạo mới mã giảm giá loại 'fixed' hợp lệ còn hạn xa (M3FIXED50K)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-02: Valid fixed coupon M3FIXED50K created (200/201)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    pm.expect(pm.response.json().id).to.be.a(\"number\").and.above(4);",
+                  "});",
+                  "",
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-02: Admin tạo mới mã giảm giá loại 'fixed' hợp lệ còn hạn xa (M3FIXED50K)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3FIXED50K\",\n  \"type\": \"fixed\",\n  \"discount_value\": 50000,\n  \"min_order_amount\": 300000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-08: Giá trị biên hợp lệ của loại percent (discount_value = 1 và 100)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3PCT1\", type: \"percent\", discount_value: 1, min_order_amount: 100000, expired_at: \"2099-12-31\", max_uses_per_user: 1 }) }",
+                  "}, function (e, r) {",
+                  "    if (!e && r.json().id) {",
+                  "        pm.sendRequest({",
+                  "            url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + r.json().id,",
+                  "            method: \"DELETE\",",
+                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "        }, () => {});",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-08: Boundary discount_value=1 and 100 accepted (200/201)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-08: Giá trị biên hợp lệ của loại percent (discount_value = 1 và 100)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3PCT100\",\n  \"type\": \"percent\",\n  \"discount_value\": 100,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-10: Giá trị biên dưới hợp lệ min_order_amount = 0",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-10: Boundary min_order_amount = 0 accepted (200/201)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-10: Giá trị biên dưới hợp lệ min_order_amount = 0",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3MIN0\",\n  \"type\": \"fixed\",\n  \"discount_value\": 20000,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-14: Kiểm tra phương thức không được định nghĩa PUT /api/admin/coupons/1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-14: Unsupported verb PUT /api/admin/coupons/1 returns 404 or 405\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([404, 405]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons",
+                "1"
+              ]
+            },
+            "description": "TC-FR17-14: Kiểm tra phương thức không được định nghĩa PUT /api/admin/coupons/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discount_value\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-15: Xóa thành công một mã giảm giá đang tồn tại qua DELETE /api/admin/coupons/:id",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3DEL_OK\", type: \"fixed\", discount_value: 10000, min_order_amount: 50000, expired_at: \"2099-12-31\", max_uses_per_user: 1 }) }",
+                  "}, function (e, r) {",
+                  "    pm.environment.set(\"tempDelId15\", r.json().id);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-15: Existing coupon deleted cleanly (200/204)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons/{{tempDelId15}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons",
+                "{{tempDelId15}}"
+              ]
+            },
+            "description": "TC-FR17-15: Xóa thành công một mã giảm giá đang tồn tại qua DELETE /api/admin/coupons/:id"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-18: State S0->S1 — Mã giảm giá vừa tạo xuất hiện trong GET /api/coupons",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3STATE1\", type: \"fixed\", discount_value: 30000, min_order_amount: 100000, expired_at: \"2099-12-31\", max_uses_per_user: 1 }) }",
+                  "}, function (e, r) {",
+                  "    pm.environment.set(\"couponStateC5\", r.json().id);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-18: Newly created coupon M3STATE1 visible in GET /api/coupons with is_active=1\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const found = pm.response.json().find(c => c.code === \"M3STATE1\");",
+                  "    pm.expect(found).to.not.be.undefined;",
+                  "    pm.expect(found.is_active).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-18: State S0->S1 — Mã giảm giá vừa tạo xuất hiện trong GET /api/coupons"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-21: State S1->S2 Exhausted C5 — Chặn dùng lần thứ 2 khi chạm trần max_uses_per_user = 1",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/admin/coupons\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3C5LIMIT1\", type: \"fixed\", discount_value: 20000, min_order_amount: 100000, expired_at: \"2099-12-31\", max_uses_per_user: 1 }) }",
+                  "}, function (e, r) {",
+                  "    const cid = r.json().id;",
+                  "    pm.environment.set(\"couponC5Id21\", cid);",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/coupon-usage\",",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ coupon_id: cid }) }",
+                  "    }, () => {});",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cid = pm.environment.get(\"couponC5Id21\");",
+                  "if (cid) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "        method: \"DELETE\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, () => {});",
+                  "}",
+                  "pm.test(\"TC-FR17-21: Second apply after reaching max_uses_per_user=1 rejected with 400 (C5)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "TC-FR17-21: State S1->S2 Exhausted C5 — Chặn dùng lần thứ 2 khi chạm trần max_uses_per_user = 1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3C5LIMIT1\",\n  \"total_amount\": 500000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-22: State S1->S3 Deleted — Mã sau khi DELETE không thể áp dụng trên POST /api/apply-coupon",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cid = pm.environment.get(\"couponStateC5\");",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "    method: \"DELETE\",",
+                  "    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-22: Deleted coupon M3STATE1 rejected on apply-coupon (400/404 per C1)\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "TC-FR17-22: State S1->S3 Deleted — Mã sau khi DELETE không thể áp dụng trên POST /api/apply-coupon",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3STATE1\",\n  \"total_amount\": 500000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-24: State S3->S1 Re-creation — Tạo lại mã giảm giá mang cùng code sau khi đã DELETE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-24: Re-creating deleted coupon code M3STATE1 succeeds without UNIQUE error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "});",
+                  "",
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-24: State S3->S1 Re-creation — Tạo lại mã giảm giá mang cùng code sau khi đã DELETE",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3STATE1\",\n  \"type\": \"fixed\",\n  \"discount_value\": 25000,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-25: Security SEC-02 — Chặn gọi POST /api/admin/coupons khi không gửi Header Authorization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-25: Unauthenticated POST /api/admin/coupons returns 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-25: Security SEC-02 — Chặn gọi POST /api/admin/coupons khi không gửi Header Authorization",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"NOAUTH1\",\n  \"type\": \"fixed\",\n  \"discount_value\": 10000,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-26: Security SEC-02 — Chặn gọi DELETE /api/admin/coupons/1 khi không gửi Header Authorization",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-26: Unauthenticated DELETE /api/admin/coupons/1 returns 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons",
+                "1"
+              ]
+            },
+            "description": "TC-FR17-26: Security SEC-02 — Chặn gọi DELETE /api/admin/coupons/1 khi không gửi Header Authorization"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-27: Security RBAC FR-12 & SEC-03 — Chặn User thường (role='user') gọi POST /api/admin/coupons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}",
+                  "",
+                  "pm.test(\"TC-FR17-27: Regular user MUST be forbidden (403) from creating coupons (FR-12, SEC-03)\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-27: Security RBAC FR-12 & SEC-03 — Chặn User thường (role='user') gọi POST /api/admin/coupons",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"HACKFREE100\",\n  \"type\": \"percent\",\n  \"discount_value\": 100,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 99\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-30: Security JWT Tampering — Chặn JWT sửa đổi payload sang role='admin' sai chữ ký",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-30: Forged admin JWT rejected with 401 or 403\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([401, 403]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6ImFkbWluIn0.forged_invalid_signature",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-30: Security JWT Tampering — Chặn JWT sửa đổi payload sang role='admin' sai chữ ký",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"FORGED_JWT\",\n  \"type\": \"percent\",\n  \"discount_value\": 50,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-31: Security SEC-05 — Parameterized Query trên DELETE /api/admin/coupons/:id chống xóa sạch bảng",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/99999%20OR%201%3D1\",",
+                  "    method: \"DELETE\",",
+                  "    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "}, () => {});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-31: All 4 seeded coupons survive SQLi payload on DELETE :id\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    const codes = pm.response.json().map(c => c.code);",
+                  "    pm.expect(codes).to.include.members([\"SAVE10\", \"BIGBUY\", \"VIP100\", \"EXPIRED\"]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-31: Security SEC-05 — Parameterized Query trên DELETE /api/admin/coupons/:id chống xóa sạch bảng"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-32: Security SEC-04 — Xử lý an toàn khi tạo coupon có code chứa thẻ <script>",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
+                  "        const cid = pm.response.json().id;",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}",
+                  "",
+                  "pm.test(\"TC-FR17-32: Script tag in coupon code returns application/json (never raw HTML)\", function () {",
+                  "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-32: Security SEC-04 — Xử lý an toàn khi tạo coupon có code chứa thẻ <script>",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"<script>alert(1)</script>\",\n  \"type\": \"fixed\",\n  \"discount_value\": 10000,\n  \"min_order_amount\": 50000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-33: Schema Validation — Xác thực Create Coupon Response Schema linh hoạt",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const createCouponSchema = {",
+                  "    type: \"object\",",
+                  "    properties: {",
+                  "        message: { type: \"string\", minLength: 1 },",
+                  "        id: { type: \"integer\", minimum: 1 },",
+                  "        couponId: { type: \"integer\", minimum: 1 }",
+                  "    },",
+                  "    anyOf: [{ required: [\"id\"] }, { required: [\"couponId\"] }, { required: [\"message\"] }]",
+                  "};",
+                  "pm.test(\"TC-FR17-33: Create coupon response matches JSON Schema\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+                  "    pm.response.to.have.jsonSchema(createCouponSchema);",
+                  "    pm.environment.set(\"schemaCouponId34\", pm.response.json().id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-33: Schema Validation — Xác thực Create Coupon Response Schema linh hoạt",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3SCHEMA33\",\n  \"type\": \"fixed\",\n  \"discount_value\": 15000,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-34: Schema Validation — Xác thực lược đồ JSON phản hồi khi xóa mã giảm giá thành công",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-34: Delete coupon response matches JSON Schema\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "    if (pm.response.code === 200) {",
+                  "        pm.response.to.have.jsonSchema({",
+                  "            type: \"object\",",
+                  "            required: [\"message\"],",
+                  "            properties: { message: { type: \"string\", minLength: 1 } }",
+                  "        });",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons/{{schemaCouponId34}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons",
+                "{{schemaCouponId34}}"
+              ]
+            },
+            "description": "TC-FR17-34: Schema Validation — Xác thực lược đồ JSON phản hồi khi xóa mã giảm giá thành công"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-35: Schema Validation — Xác thực Coupon Array Schema của GET /api/coupons khớp 8 cột bảng coupons",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const couponArraySchema = {",
+                  "    type: \"array\",",
+                  "    items: {",
+                  "        type: \"object\",",
+                  "        required: [\"id\", \"code\", \"type\", \"discount_value\", \"min_order_amount\", \"expired_at\", \"is_active\", \"max_uses_per_user\"],",
+                  "        properties: {",
+                  "            id: { type: \"integer\", minimum: 1 },",
+                  "            code: { type: \"string\", minLength: 1 },",
+                  "            type: { type: \"string\", enum: [\"percent\", \"fixed\"] },",
+                  "            discount_value: { type: \"integer\", exclusiveMinimum: 0 },",
+                  "            min_order_amount: { type: \"integer\", minimum: 0 },",
+                  "            expired_at: { type: \"string\", minLength: 1 },",
+                  "            is_active: { type: \"integer\", enum: [0, 1] },",
+                  "            max_uses_per_user: { type: \"integer\", minimum: 1 }",
+                  "        },",
+                  "        additionalProperties: false",
+                  "    }",
+                  "};",
+                  "pm.test(\"TC-FR17-35: GET /api/coupons strictly conforms to 8-column Coupon Array Schema\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema(couponArraySchema);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-35: Schema Validation — Xác thực Coupon Array Schema của GET /api/coupons khớp 8 cột bảng coupons"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-36: Schema Validation — Xác thực Schema phản hồi của POST /api/apply-coupon (VIP100)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-36: Apply coupon response contains numeric discount_amount and final_amount >= 0\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.response.to.have.jsonSchema({",
+                  "        type: \"object\",",
+                  "        required: [\"discount_amount\", \"final_amount\"],",
+                  "        properties: {",
+                  "            discount_amount: { type: \"number\", minimum: 0 },",
+                  "            final_amount: { type: \"number\", minimum: 0 }",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "TC-FR17-36: Schema Validation — Xác thực Schema phản hồi của POST /api/apply-coupon (VIP100)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VIP100\",\n  \"total_amount\": 500000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-37: Schema Validation — Cấu trúc JSON phản hồi lỗi xác thực 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-37: 401 response matches structured JSON error schema\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.response.to.have.jsonSchema({",
+                  "        type: \"object\",",
+                  "        required: [\"error\"],",
+                  "        properties: { error: { type: \"string\", minLength: 1 } }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-37: Schema Validation — Cấu trúc JSON phản hồi lỗi xác thực 401",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SCH401\",\n  \"type\": \"fixed\",\n  \"discount_value\": 1000,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-40 [EXTEND]: DB Integrity — Xóa coupon sau khi đã phát sinh bản ghi trong bảng coupon_usage",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/admin/coupons\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3USED_DEL\", type: \"fixed\", discount_value: 20000, min_order_amount: 100000, expired_at: \"2099-12-31\", max_uses_per_user: 1 }) }",
+                  "}, function (e, r) {",
+                  "    const cid = r.json().id;",
+                  "    pm.environment.set(\"usedCouponId40\", cid);",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/coupon-usage\",",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ coupon_id: cid }) }",
+                  "    }, () => {});",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-40 [EXTEND]: Deleting coupon with existing coupon_usage rows succeeds without 500 FK error\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons/{{usedCouponId40}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons",
+                "{{usedCouponId40}}"
+              ]
+            },
+            "description": "TC-FR17-40 [EXTEND]: DB Integrity — Xóa coupon sau khi đã phát sinh bản ghi trong bảng coupon_usage"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-43 [EXTEND]: Same-Day Expiration Boundary C2 — Kiểm tra mã có ngày hết hạn hôm qua (Yesterday)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);",
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3YESTERDAY\", type: \"fixed\", discount_value: 20000, min_order_amount: 100000, expired_at: yesterday, max_uses_per_user: 1 }) }",
+                  "}, function (e, r) {",
+                  "    pm.environment.set(\"yesterdayCouponId\", r.json().id);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const cid = pm.environment.get(\"yesterdayCouponId\");",
+                  "if (cid) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "        method: \"DELETE\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, () => {});",
+                  "}",
+                  "pm.test(\"TC-FR17-43 [EXTEND]: Coupon expired yesterday rejected with 400 Bad Request (C2)\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "TC-FR17-43 [EXTEND]: Same-Day Expiration Boundary C2 — Kiểm tra mã có ngày hết hạn hôm qua (Yesterday)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3YESTERDAY\",\n  \"total_amount\": 500000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
