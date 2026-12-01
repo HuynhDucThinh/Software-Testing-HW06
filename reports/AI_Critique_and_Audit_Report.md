@@ -256,3 +256,15 @@
   ```
 - **AI Output:**
   Tạo .github/workflows/api-tests.yml, postman/ci.postman_environment.json, scripts/build_ci_collection.py; đẩy Commit mẫu #1 (b34986f — 1 failing test case TC-FR17-27) và Commit mẫu #2 (66f3e7c — 100% 79 regression cases + 8 Data-Driven iterations passing), và xuất báo cáo reports/CICD_Report.md.
+
+---
+
+### Interaction #20 — Giai đoạn 5: Thiết kế kiến trúc, mã giả, hiện thực generator.py và Agent Skill G9.5
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 15:11:19 +07:00`
+- **Prompt:**
+  ```text
+  Thực hiện Giai đoạn 5 — Thiết kế và hiện thực bộ sinh ca kiểm thử API tự động cho hệ thống EShop (Agent Skill mức G9.5, không tự sinh file ảnh sơ đồ): viết design_and_pseudocode.md, generator.py, agent-skill/skill/SKILL.md, chạy thử sinh mẫu và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Tạo agent-skill/design_and_pseudocode.md (kiến trúc 5 tầng & mã giả chi tiết), agent-skill/generator.py (chạy thử sinh tự động 53 ca kiểm thử đã qua Self-Audit Gate + Postman Collection JSON cho POST /api/admin/coupons), và agent-skill/skill/SKILL.md.
