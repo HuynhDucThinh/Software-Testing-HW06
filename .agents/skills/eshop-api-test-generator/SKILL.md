@@ -9,7 +9,7 @@ description: >-
 
 # EShop AI-Driven API Test Generator
 
-Follow this 4-step workflow to generate and verify a complete API test suite ($\ge 35$ test cases) for an EShop SUT endpoint. For architectural details and formal pseudocode, see [design_and_pseudocode.md](./references/design_and_pseudocode.md).
+Follow this 4-step workflow to generate and verify a complete API test suite ($\ge 35$ test cases) for an EShop SUT endpoint. For architectural details, self-drawn diagram reference, and formal pseudocode, see [design_and_pseudocode.md](./references/design_and_pseudocode.md). Sample generated suites are located in [examples/](./examples/).
 
 ## Steps
 
@@ -22,7 +22,7 @@ Follow this 4-step workflow to generate and verify a complete API test suite ($\
      --db eshop-sut/backend/database.js \
      --endpoint "<METHOD> <PATH>" \
      --student-id 23120199 \
-     --out-dir agent-skill/sample_output
+     --out-dir .agents/skills/eshop-api-test-generator/examples
    ```
 
 2. **Synthesize $\ge 5$ Cross-Endpoint Adversarial Extensions:**
@@ -41,7 +41,7 @@ Follow this 4-step workflow to generate and verify a complete API test suite ($\
 4. **Validate Execution with Newman:**
    Run the generated Postman Collection against `http://localhost:3000` and verify `testScripts.failed === 0`:
    ```bash
-   newman run agent-skill/sample_output/Generated_<ENDPOINT_SLUG>_Collection.json \
+   newman run .agents/skills/eshop-api-test-generator/examples/Generated_<ENDPOINT_SLUG>_Collection.json \
      -e postman/local.postman_environment.json \
      -r "cli,htmlextra"
    ```

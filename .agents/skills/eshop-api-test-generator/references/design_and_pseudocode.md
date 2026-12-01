@@ -165,18 +165,18 @@ END
 
 ---
 
-## 4. Hướng dẫn Sử dụng Công cụ Đã Hiện thực (`generator.py` & `SKILL.md`)
+## 4. Hướng dẫn Sử dụng Công cụ Đã Hiện thực (`scripts/generator.py` & `SKILL.md`)
 
 ### Chạy trực tiếp qua dòng lệnh CLI:
 ```bash
-python agent-skill/generator.py \
+python .agents/skills/eshop-api-test-generator/scripts/generator.py \
   --spec eshop-sut/api_specification.md \
   --srs eshop-sut/README.md \
   --db eshop-sut/backend/database.js \
   --endpoint "POST /api/admin/coupons" \
   --student-id 23120199 \
-  --out-dir agent-skill/sample_output
+  --out-dir .agents/skills/eshop-api-test-generator/examples
 ```
-Kết quả sinh tự động trong `agent-skill/sample_output/`:
+Kết quả sinh tự động trong `.agents/skills/eshop-api-test-generator/examples/`:
 1. `Generated_POST_api_admin_coupons_Cases.md`: Tài liệu đặc tả đầy đủ $\ge 36$ ca kiểm thử đã qua cổng `Self-Audit Gate`.
 2. `Generated_POST_api_admin_coupons_Collection.json`: File Postman Collection v2.1 sẵn sàng chạy ngay với `newman run` kèm header `X-Student-Id: 23120199`!

@@ -460,7 +460,7 @@ def main() -> None:
     parser.add_argument("--db", type=Path, default=None, help="Optional path to backend/database.js")
     parser.add_argument("--endpoint", type=str, required=True, help="Target endpoint, e.g. 'GET /api/products'")
     parser.add_argument("--student-id", type=str, default="23120199", help="Student ID for X-Student-Id header")
-    parser.add_argument("--out-dir", type=Path, default=Path("agent-skill/sample_output"), help="Output directory")
+    parser.add_argument("--out-dir", type=Path, default=Path(".agents/skills/eshop-api-test-generator/examples"), help="Output directory")
     args = parser.parse_args()
 
     ir = parse_ground_truth(args.spec, args.srs, args.db, args.endpoint)
