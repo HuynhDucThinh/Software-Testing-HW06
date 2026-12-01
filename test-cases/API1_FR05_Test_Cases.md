@@ -181,3 +181,32 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 | **TC-FR05-36** | `VALID` | Đảm bảo cấu trúc trả về không bị biến dạng khi đi qua nhánh code lọc `?search=`. | Không cần sửa. |
 | **TC-FR05-37** | `VALID` | Xác thực chặt chẽ kiểu trả về `[]` khi không có kết quả khớp. | Không cần sửa. |
 | **TC-FR05-38** | `VALID` | Đảm bảo `additionalProperties: false` khớp đúng 6 cột của bảng `products`, không lộ dữ liệu thừa. | Không cần sửa. |
+
+
+---
+
+## 7. Danh sách Ca Kiểm thử Mở rộng Bổ sung (6 Ca — `TC-FR05-39` → `TC-FR05-44`)
+
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng
+
+| Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| **TC-FR05-39** | Security (`SQL LIKE Wildcard` — `SEC-05`) | Kiểm tra xử lý ký tự đại diện `%` và `_` trong mệnh đề tìm kiếm `LIKE` | `GET /api/products?search=%25` | 5 sản phẩm mẫu không có tên nào chứa ký tự `%` | `200 OK` | Hệ thống escape ký tự đại diện `%` của SQL `LIKE`, trả về mảng rỗng `[]` (nếu trả về cả 5 sản phẩm chứng tỏ thiếu `ESCAPE` wildcard). |
+| **TC-FR05-40** | Security (`HTTP Parameter Pollution`) | Gửi trùng lặp tham số truy vấn `?search=iPhone&search=Samsung` trên Express.js | `GET /api/products?search=iPhone&search=Samsung` | DB có sẵn sản phẩm | `200 OK` / `400` | Server kiểm tra kiểu `req.query.search` (mảng thay vì chuỗi), xử lý an toàn hoặc trả `400 Bad Request`, tuyệt đối không văng `500 Internal Server Error`. |
+| **TC-FR05-41** | EP / Engine Edge (`UTF-8 Case Sensitivity`) | Tìm kiếm từ khóa tiếng Việt viết HOA có dấu (`"BÀN PHÍM"`) trên nền SQLite | `GET /api/products?search=B%C3%80N%20PH%C3%8DM` | Sản phẩm `"Bàn phím cơ Keychron Q1"` (`id=5`) tồn tại | `200 OK` | Kiểm chứng khả năng tìm kiếm không phân biệt hoa/thường với tiếng Việt Unicode (`FR-05` thân thiện người dùng trả về `"Bàn phím cơ Keychron Q1"` thay vì bị giới hạn ASCII mặc định của SQLite `LIKE`). |
+| **TC-FR05-42** | State + Security (`Stored XSS` — `SEC-04`) | Lan truyền dữ liệu chứa chuỗi HTML/Script từ luồng tạo sản phẩm sang kết quả tìm kiếm | 1. Admin gọi `POST /api/products` tạo SP có `name = "CapSac <img src=x onerror=alert(1)>"` (`id = Z`)<br>2. `GET /api/products?search=CapSac`<br>3. *Teardown:* Admin gọi `DELETE /api/products/Z` | Có `adminToken` hợp lệ | `200 OK` | Phản hồi ở Bước 2 giữ nguyên định dạng `application/json` hợp lệ, tuân thủ `Product JSON Schema` và không gây lỗi parse JSON; Bước 3 xóa sạch SP `Z`. |
+| **TC-FR05-43** | Cross-Pool State (`Pool B` $\leftrightarrow$ `Pool A`) | Bảo toàn thông tin sản phẩm trên kết quả `search` xuyên suốt chu trình Đặt hàng (`FR-08`) & Hủy đơn (`FR-10`) | 1. `GET /api/products?search=Keychron` (lưu `price` ban đầu)<br>2. User gọi `POST /api/cart` thêm SP `id=5` $\rightarrow$ `POST /api/checkout` (tạo đơn `pending`) $\rightarrow$ `PUT /api/orders/:id/cancel` (`canceled`)<br>3. `GET /api/products?search=Keychron` | Có `userToken` hợp lệ (`test@eshop.com`) | `200 OK` | Sản phẩm `"Bàn phím cơ Keychron Q1"` ở Bước 3 giữ nguyên `id = 5`, `name`, `price = 4000000` và `category_id = 3`, không bị biến đổi ngoài ý muốn bởi giao dịch đơn hàng. |
+| **TC-FR05-44** | Security + State (`HTTP Verb Tampering` — `FR-12`, `SEC-03`) | Kiểm tra ranh giới phân quyền giữa đọc công khai và ghi quản trị trên cùng URI `/api/products` | 1. User thường (`role='user'`) gọi `DELETE /api/products/5` và `POST /api/products`<br>2. Gọi `GET /api/products?search=Keychron` để kiểm chứng trạng thái | Có `userToken` của tài khoản thường | `403` (Bước 1) & `200 OK` (Bước 2) | Bước 1 bị từ chối truy cập theo `FR-12` & `SEC-03` (`403 Forbidden`); Bước 2 xác nhận sản phẩm `id = 5` vẫn tồn tại nguyên vẹn trên kết quả tìm kiếm. |
+
+---
+
+### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 6 Ca Kiểm thử Trên
+
+| Mã TC | Phân loại nguyên nhân | Giải thích chi tiết |
+| :--- | :--- | :--- |
+| **TC-FR05-39** | **Đặc thù API & Cơ chế CSDL (`SQL LIKE` semantics)** | Khi kiểm thử `SEC-05`, mô hình ngôn ngữ thường tập trung vào các payload phá vỡ cấu trúc cú pháp SQL (như `' OR '1'='1`), nhưng bỏ qua thực tế rằng ngay cả khi đã dùng `Parameterized Query`, ký tự `%` và `_` vẫn có tác dụng đại diện bên trong toán tử `LIKE` nếu thiếu mệnh đề `ESCAPE`. |
+| **TC-FR05-40** | **Giới hạn mô hình đối với hành vi Framework (`Express.js`)** | Đặc tả `api_specification.md` chỉ ghi `?search=keyword` dạng chuỗi đơn. Mô hình đọc đặc tả tĩnh mà không tự suy xét cơ chế parse query string của Express tự động chuyển tham số lặp thành kiểu `Array`, dễ gây lỗi runtime khi xử lý chuỗi. |
+| **TC-FR05-41** | **Giới hạn mô hình về kiến trúc `SQLite` + Tiếng Việt** | Sau khi kiểm tra không phân biệt hoa/thường cho tiếng Anh (`iphone`/`IPHONE`), mô hình mặc định suy rộng tính chất này đúng cho mọi ngôn ngữ, bỏ qua hạn chế kỹ thuật kinh điển của SQLite là toán tử `LIKE` mặc định chỉ hỗ trợ `case-insensitive` cho bảng mã `ASCII`, không hỗ trợ ký tự tiếng Việt có dấu (`à` vs `À`). |
+| **TC-FR05-42** | **Phạm vi Prompt đơn lẻ (Giả định dữ liệu sạch)** | Các bước sinh kiểm thử ban đầu xem xét dữ liệu sản phẩm do Admin tạo luôn là chuỗi văn bản thông thường, chưa kiểm thử sự kết hợp giữa trạng thái ghi chứa vector `SEC-04` (`Stored XSS`) và đầu ra truy vấn tìm kiếm. |
+| **TC-FR05-43** | **Tương tác trạng thái liên phân hệ (`Cross-Pool State`)** | Khi xây dựng mô hình trạng thái ở Bước 2, phạm vi chỉ đóng khung trong các thao tác quản trị danh mục/sản phẩm (`Pool C`), chưa mở rộng sang luồng nghiệp vụ mua hàng – hủy đơn của người dùng (`Pool B`) tác động lên sản phẩm đang hiển thị (`Pool A`). |
+| **TC-FR05-44** | **Phạm vi Prompt đóng khung theo HTTP Method** | Do yêu cầu sinh test chỉ định rõ `GET /api/products`, mô hình không tự động kiểm tra bề mặt tấn công leo thang đặc quyền (`Verb Tampering` từ `GET` sang `POST`/`DELETE`) của cùng một tài nguyên `/api/products` theo `FR-12` và `SEC-03`. |

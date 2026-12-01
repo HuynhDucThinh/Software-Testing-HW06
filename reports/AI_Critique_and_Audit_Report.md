@@ -124,3 +124,15 @@
   ```
 - **AI Output:**
   Cập nhật Mục 6 Audit Log (25 VALID, 4 INVALID, 9 INCOMPLETE) kèm giải thích chi tiết từng ca và chuẩn hóa toàn bộ 38 ca kiểm thử trong test-cases/API1_FR05_Test_Cases.md dựa trên dữ liệu seed thực tế của database.js.
+
+---
+
+### Interaction #09 — API 1 (FR-05): Bổ sung 6 ca kiểm thử mở rộng (TC-FR05-39..44) và phân tích nguyên nhân bỏ sót
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:05:48 +07:00`
+- **Prompt:**
+  ```text
+  Mở rộng bộ kiểm thử cho API 1 (FR-05: GET /api/products?search=) trong file test-cases/API1_FR05_Test_Cases.md bằng cách bổ sung 6 ca kiểm thử nâng cao (từ TC-FR05-39 đến TC-FR05-44) bao gồm: 1. TC-FR05-39: SQL LIKE Wildcard (% và _). 2. TC-FR05-40: HTTP Parameter Pollution trên Express.js. 3. TC-FR05-41: Chữ HOA tiếng Việt có dấu trên SQLite. 4. TC-FR05-42: Stored XSS state propagation (kèm Teardown). 5. TC-FR05-43: Cross-Pool state qua Cart -> Checkout -> Cancel. 6. TC-FR05-44: HTTP Verb Tampering trên /api/products (FR-12 & SEC-03). Trình bày bảng 6 ca mở rộng, phân tích nguyên nhân bỏ sót và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Bổ sung Mục 7 gồm 6 ca kiểm thử mở rộng (TC-FR05-39 đến TC-FR05-44, nâng tổng số ca của API 1 lên 44 ca) kèm bảng phân tích chi tiết nguyên nhân bị bỏ sót theo phạm vi prompt, giới hạn mô hình với SQLite/Express và tương tác liên phân hệ.
