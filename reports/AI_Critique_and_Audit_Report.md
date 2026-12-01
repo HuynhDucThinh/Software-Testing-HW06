@@ -208,3 +208,15 @@
   ```
 - **AI Output:**
   Bổ sung Mục 3 (Security RBAC & SQLi/XSS), Mục 4 (JSON Schema Validation khớp 8 cột bảng coupons) và 14 ca kiểm thử (TC-FR17-25 đến TC-FR17-38) vào test-cases/API3_FR17_Test_Cases.md.
+
+---
+
+### Interaction #16 — API 3 (FR-17): Rà soát Audit 38 ca kiểm thử và hiệu chỉnh các ca INVALID/INCOMPLETE
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:25:41 +07:00`
+- **Prompt:**
+  ```text
+  Thực hiện bước rà soát và hiệu chỉnh (Audit) cho 38 ca kiểm thử của API 3 (FR-17: POST/DELETE /api/admin/coupons) trong file test-cases/API3_FR17_Test_Cases.md: bổ sung Mục 6 Audit Log (25 VALID, 3 INVALID gồm TC-FR17-01/14/20, 10 INCOMPLETE gồm TC-FR17-02/04/05/08/10/11/12/19/24/33), chỉnh sửa trực tiếp các ca lỗi và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Cập nhật Mục 6 Audit Log (25 VALID, 3 INVALID, 10 INCOMPLETE) kèm lý do chi tiết và hiệu chỉnh hoàn chỉnh toàn bộ 38 ca kiểm thử trong test-cases/API3_FR17_Test_Cases.md.
