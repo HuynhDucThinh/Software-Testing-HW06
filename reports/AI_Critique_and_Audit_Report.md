@@ -184,3 +184,27 @@
   ```
 - **AI Output:**
   Bổ sung Mục 7 gồm 6 ca kiểm thử mở rộng (TC-FR08-39 đến TC-FR08-44, nâng tổng số ca của API 2 lên 44 ca) kèm bảng giải thích nguyên nhân bị bỏ sót.
+
+---
+
+### Interaction #14 — API 3 (FR-17): Thiết kế mô hình EP, BVA, State Transitions và 24 ca kiểm thử đầu tiên
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:18:49 +07:00`
+- **Prompt:**
+  ```text
+  Bắt đầu thiết kế ca kiểm thử cho API 3 thuộc Pool C (FR-17: POST /api/admin/coupons và DELETE /api/admin/coupons/:id) vào file mới test-cases/API3_FR17_Test_Cases.md. Dựa trên api_specification.md (Mục 5.1, 5.2, 6.4), README.md (FR-09, FR-12, FR-17) và database.js: xây dựng mô hình EP & BVA trên 6 trường POST và tham số :id của DELETE, mô hình State Transitions kết nối GET /api/coupons & POST /api/apply-coupon (C1..C5), và thiết kế 24 ca kiểm thử đầu tiên (TC-FR17-01 đến TC-FR17-24).
+  ```
+- **AI Output:**
+  Tạo file test-cases/API3_FR17_Test_Cases.md gồm phân tích EP/BVA cho POST & DELETE /api/admin/coupons, sơ đồ State Transitions vòng đời Coupon kết nối FR-09 (C1..C5) và 24 ca kiểm thử đầu tiên (TC-FR17-01 đến TC-FR17-24).
+
+---
+
+### Interaction #15 — API 3 (FR-17): Phân tích Bảo mật RBAC, JSON Schema Validation và chốt 38 ca kiểm thử ban đầu
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:20:54 +07:00`
+- **Prompt:**
+  ```text
+  Hoàn tất phần thiết kế 38 ca kiểm thử ban đầu cho API 3 (FR-17: POST /api/admin/coupons và DELETE /api/admin/coupons/:id) trong file test-cases/API3_FR17_Test_Cases.md bằng cách bổ sung mục Phân tích Bảo mật (FR-12, SEC-02, SEC-03 RBAC, JWT Tampering, SEC-04, SEC-05), Phân tích JSON Schema Validation, nối tiếp 14 ca kiểm thử (TC-FR17-25 đến TC-FR17-38) đạt đủ 38 ca ban đầu, và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Bổ sung Mục 3 (Security RBAC & SQLi/XSS), Mục 4 (JSON Schema Validation khớp 8 cột bảng coupons) và 14 ca kiểm thử (TC-FR17-25 đến TC-FR17-38) vào test-cases/API3_FR17_Test_Cases.md.
