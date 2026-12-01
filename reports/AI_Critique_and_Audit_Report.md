@@ -244,3 +244,15 @@
   ```
 - **AI Output:**
   Tạo postman/EShop_M3_Collection.json (132 ca + X-Student-Id: 23120199), postman/data_partitions.csv, chạy Newman trên http://localhost:3000 đạt 79 PASS / 53 FAIL (0 script error), phát hiện 16 Genuine Bugs (trong đó 8/16 bugs bắt được từ các ca tự mở rộng), xuất reports/Bug_Report.md và test-cases/TestCases_And_Summary_23120199_M3.xlsx.
+
+---
+
+### Interaction #19 — Giai đoạn 4 (Bước 4.3): Tích hợp CI/CD GitHub Actions và thực thi 2 Commit mẫu
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 15:05:55 +07:00`
+- **Prompt:**
+  ```text
+  Thực hiện tích hợp CI/CD trên GitHub Actions theo đúng yêu cầu Mục 6 và Mục 14 của đề bài: xây dựng .github/workflows/api-tests.yml, tạo Commit mẫu 1 hiển thị đúng 1 test case FAIL, tạo Commit mẫu 2 hiển thị PASS 100%, và viết báo cáo vào reports/CICD_Report.md.
+  ```
+- **AI Output:**
+  Tạo .github/workflows/api-tests.yml, postman/ci.postman_environment.json, scripts/build_ci_collection.py; đẩy Commit mẫu #1 (b34986f — 1 failing test case TC-FR17-27) và Commit mẫu #2 (66f3e7c — 100% 79 regression cases + 8 Data-Driven iterations passing), và xuất báo cáo reports/CICD_Report.md.
