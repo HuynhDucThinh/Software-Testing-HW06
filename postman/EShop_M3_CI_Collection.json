@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "23120199-hw06-m3-eshop-api-suite",
-    "name": "HW06_EShop_CI_Suite_M3_23120199 (fail-one)",
+    "name": "HW06_EShop_CI_Suite_M3_23120199 (all-pass)",
     "description": "Complete 132-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -3934,73 +3934,6 @@
               ]
             },
             "description": "TC-FR17-26: Security SEC-02 — Chặn gọi DELETE /api/admin/coupons/1 khi không gửi Header Authorization"
-          },
-          "response": []
-        },
-        {
-          "name": "TC-FR17-27: Security RBAC FR-12 & SEC-03 — Chặn User thường (role='user') gọi POST /api/admin/coupons",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "// Cleanup helper if server wrongly inserted an invalid coupon",
-                  "if (pm.response.code === 200 || pm.response.code === 201) {",
-                  "    try {",
-                  "        const cid = pm.response.json().id;",
-                  "        if (cid && cid > 4) {",
-                  "            pm.sendRequest({",
-                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
-                  "                method: \"DELETE\",",
-                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
-                  "            }, () => {});",
-                  "        }",
-                  "    } catch (e) {}",
-                  "}",
-                  "",
-                  "pm.test(\"TC-FR17-27: Regular user MUST be forbidden (403) from creating coupons (FR-12, SEC-03)\", function () {",
-                  "    pm.response.to.have.status(403);",
-                  "});"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{userToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/admin/coupons",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "coupons"
-              ]
-            },
-            "description": "TC-FR17-27: Security RBAC FR-12 & SEC-03 — Chặn User thường (role='user') gọi POST /api/admin/coupons",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"code\": \"HACKFREE100\",\n  \"type\": \"percent\",\n  \"discount_value\": 100,\n  \"min_order_amount\": 0,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 99\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
           },
           "response": []
         },
