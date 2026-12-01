@@ -1,57 +1,114 @@
-# AI Critique & AI Audit Report (Mandatory Appendix)
+# Báo cáo Phê bình AI (AI Critique) & Nhật ký Kiểm toán AI (AI Audit Report)
 
-- **Student ID:** `23120199`
-- **Assignment:** `HW06-AI — API Testing`
-- **Member Role:** `M3` (`FR-05`, `FR-08`, `FR-17`)
-
----
-
-## Part 1. AI Critique (200–300 words)
-
-> *Status: Will be finalized in Stage 6 after completing all three API pipelines (Generate → Audit → Extend → Execute) so concrete empirical findings from `FR-05`, `FR-08`, and `FR-17` are cited accurately within the strict 200–300 word limit.*
+- **Mã số sinh viên (Student ID):** `23120199`
+- **Bài tập:** `HW06-AI — API Testing`
+- **Vai trò phân công nhóm:** Thành viên `M3` (`FR-05`, `FR-08`, `FR-17`)
 
 ---
 
-## Part 2. Mandatory Declaration & Allowed Tools Used
+## Phần 1. Bài Phê bình AI — AI Critique (200–300 từ)
 
-**Declaration:**  
+> *Trạng thái: Sẽ hoàn thiện ở Giai đoạn 6 sau khi thực hiện xong cả 3 API (`FR-05`, `FR-08`, `FR-17`) để trích dẫn chính xác các số liệu thực nghiệm về lỗi sai/thiếu sót của AI, đảm bảo độ dài chuẩn xác 200–300 từ.*
+
+---
+
+## Phần 2. Khai báo Bắt buộc & Công cụ Sử dụng (Mandatory Declaration)
+
+**Câu khai báo theo đúng mẫu Mục 9 đề bài:**  
 > "I use AI tools for the following tasks:"
 
-**Declared Tools:**
-1. **AI Assistant:** Google Antigravity (Gemini) — used for step-by-step API specification analysis, disciplined test case generation across domain partitions, state transitions, security (`SEC-01`–`SEC-07`), schema validation, Postman test script scaffolding, and AI Audit log structuring.
-2. **API Testing & Execution Tools:** Postman Desktop + Newman CLI (`newman`, `newman-reporter-htmlextra`).
-3. **CI/CD Platform:** GitHub Actions.
+**Danh sách công cụ sử dụng:**
+1. **Công cụ AI:** Google Antigravity (Gemini) — hỗ trợ phân tích đặc tả API theo từng bước, sinh test cases theo kỹ thuật Phân vùng tương đương (`EP`), Giá trị biên (`BVA`), Chuyển đổi trạng thái (`State Transitions`), Bảo mật (`SEC-01`–`SEC-07`), Kiểm tra lược đồ (`JSON Schema Validation`), hỗ trợ khung script Postman và định dạng nhật ký AI Audit.
+2. **Công cụ thực thi API Testing:** Postman Desktop + Newman CLI (`newman`, `newman-reporter-htmlextra`).
+3. **Nền tảng CI/CD:** GitHub Actions.
 
 ---
 
-## Part 3. Complete AI Interaction Audit Log
+## Phần 3. Nhật ký Tương tác AI Đầy đủ (Complete AI Interaction Log)
 
-### Interaction #01 — Assignment Analysis & Requirement Breakdown
+### Interaction #01 — Đọc hiểu và tóm tắt toàn bộ đề bài HW06
 - **AI Tool:** Google Antigravity (Gemini)
 - **Date & Time:** `2026-11-30 12:53:23 +07:00`
 - **Prompt:**
-  > `@[d:\KCPM\API-Testing\2026.HW06.API Testing_En.md] Đọc kĩ nội dung đề bài, sau đó, trình bày các nội dung trên đề bài. Phải đọc TOÀN BỘ NỘI DUNG ĐỀ BÀI rồi trình bày trên này`
-- **AI Output (Summary & Artifact Reference):**
-  > Read all 337 lines of `2026.HW06.API Testing_En.md` and presented a complete Vietnamese breakdown of all 17 sections: General Info, Guiding Principles, Learning Outcomes, EShop SUT Pools A–D, API Selection rules, 5-step pipeline per API (≥35 AI test cases + Audit + ≥5 Extended cases + Newman execution with `X-Student-Id` + Bug reports), CI/CD requirements, Agent Skill (G9.5), Anti-AI-Cheat constraints, Git commit log rules, and `.zip` submission checklist.
+  ```text
+  @[d:\KCPM\API-Testing\2026.HW06.API Testing_En.md] Đọc kĩ nội dung đề bài, sau đó, trình bày các nội dung trên đề bài. Phải đọc TOÀN BỘ NỘI DUNG ĐỀ BÀI rồi trình bày trên này
+  ```
+- **AI Output:**
+  Đọc toàn bộ 337 dòng của `2026.HW06.API Testing_En.md` và trình bày chi tiết tiếng Việt đủ 17 mục của đề bài: thông tin chung, nguyên tắc AI-First có kỷ luật, chuẩn đầu ra, các Pool tính năng A–D của EShop SUT, quy tắc chọn 3 API không trùng lặp, quy trình 5 bước mỗi API ($\ge 35$ ca AI + Audit + $\ge 5$ ca tự mở rộng + chạy Newman kèm `X-Student-Id` + báo cáo Bug), tích hợp CI/CD, Agent Skill (`G9.5`), ràng buộc chống gian lận AI, Git commit log và quy cách nộp file `.zip`.
 
 ---
 
-### Interaction #02 — Master Execution Plan for Group Member M3
+### Interaction #02 — Lập kế hoạch thực hiện chi tiết 100% yêu cầu cho thành viên M3
 - **AI Tool:** Google Antigravity (Gemini)
 - **Date & Time:** `2026-11-30 12:55:29 +07:00`
 - **Prompt:**
-  > `Tui là thành viên M3 theo bảng chia việc bên trên. Giờ hãy dựa vào đề bài, viết cho tôi kế hoạch thực hiện hoàn thành trọn vẹn 100% yêu cầu bài tập này. Xuất file md mới giúp tôi (Tiếng việt)` (attached group assignment table image showing M3: `FR-05: GET /api/products?search=`, `FR-08: POST /api/checkout`, `FR-17: POST/DELETE /api/admin/coupons`).
-- **AI Output (Summary & File Created):**
-  > Created `docs/Ke_Hoach_Thuc_Hien_HW06_M3.md` detailing an 8-stage execution roadmap tailored to Member M3 (`FR-05`, `FR-08`, `FR-17`), non-duplication verification against M1/M2/M4/M5, 5-prompt step-by-step generation chains per API, anti-cheat checklist, Git commit milestones, CI/CD dual-commit plan, Agent Skill design roadmap, and final `.zip` packaging tree.
+  ```text
+  Tui là thành viên M3 theo bảng chia việc bên trên. Giờ hãy dựa vào đề bài, viết cho tôi kế hoạch thực hiện hoàn thành trọn vẹn 100% yêu cầu bài tập này. Xuất file md mới giúp tôi (Tiếng việt)
+  ```
+  *(Đính kèm ảnh bảng phân công nhóm 5 người, trong đó M3 phụ trách `FR-05: GET /api/products?search=`, `FR-08: POST /api/checkout`, `FR-17: POST/DELETE /api/admin/coupons`).*
+- **AI Output:**
+  Tạo file `docs/Ke_Hoach_Thuc_Hien_HW06_M3.md` trình bày lộ trình 8 giai đoạn thực hiện cho thành viên M3, kiểm chứng không trùng API với M1/M2/M4/M5, thiết kế chuỗi 5 bước prompt cho từng API, checklist tính năng Postman, kế hoạch 2 commit CI/CD, kiến trúc Agent Skill tự vẽ và cây thư mục đóng gói `.zip`.
 
 ---
 
-### Interaction #03 — Stage 0 Setup, SUT Specification Extraction & Workspace Initialization
+### Interaction #03 — Thiết lập Giai đoạn 0, trích xuất đặc tả SUT & khởi tạo Git Repository
 - **AI Tool:** Google Antigravity (Gemini)
 - **Date & Time:** `2026-11-30 13:16:07 +07:00`
 - **Prompt:**
-  > `1. 23120199`  
-  > `2. git remote add origin https://github.com/HuynhDucThinh/Software-Testing-HW06.git / git branch -M main / git push -u origin main`  
-  > `3. postman có tải rồi. repo tui vẫn để private => làm xong tui mới public nhé. Làm giúp tôi bước 0`
-- **AI Output (Summary & Files Created):**
-  > Cloned `https://github.com/ttbhanh/eshop-sut.git`, installed backend dependencies and seeded SQLite database (`database.js`), installed `newman` and `newman-reporter-htmlextra`, extracted M3's exact API and security specifications into `docs/M3_API_Specification_Summary.md` (identifying key SRS rules such as `FR-08` server-side `total_amount` recalculation and `SEC-03` admin role enforcement on `FR-17`), created `postman/local.postman_environment.json` with `studentId = 23120199`, `scripts/log_ai_interaction.py` for automated audit logging, and initialized the Git repository.
+  ```text
+  1. 23120199
+  2. git remote add origin https://github.com/HuynhDucThinh/Software-Testing-HW06.git
+     git branch -M main
+     git push -u origin main
+  3. postman có tải rồi. repo tui vẫn để private => làm xong tui mới public nhé. Làm giúp tôi bước 0
+  ```
+- **AI Output:**
+  Clone mã nguồn `https://github.com/ttbhanh/eshop-sut.git`, cài đặt dependencies cho Backend, khởi tạo CSDL SQLite (`database.js`), cài đặt `newman` + `newman-reporter-htmlextra`, tổng hợp đặc tả chi tiết 3 API của M3 vào `docs/M3_API_Specification_Summary.md` (làm rõ quy tắc `FR-08` Backend tự tính `total_amount` và `SEC-03` kiểm tra `role = 'admin'` cho `FR-17`), tạo `postman/local.postman_environment.json` gắn `studentId = 23120199`, tạo tiện ích ghi log `scripts/log_ai_interaction.py` và đẩy Git Commit #1 lên nhánh `main`.
+
+---
+
+### Interaction #04 — API 1 (`FR-05`) Lượt 1: Phân vùng tương đương (EP) & Giá trị biên (BVA)
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-11-30 13:22:35 +07:00`
+- **Prompt:**
+  ```text
+  dựa vào đặc tả FR-05 (api_specification.md & README.md), phân tích phân vùng tương đương + giá trị biên cho GET /api/products và tham số ?search=, rồi sinh nhóm test cases đầu tiên (~15 ca).
+  ```
+- **AI Output:**
+  Phân tích 4 nhóm phân vùng & biên cho `GET /api/products?search=` (sự hiện diện của `search`, nội dung khớp từ khóa có dấu `UTF-8` / không dấu / hoa-thường / ký tự đặc biệt, biên độ dài `0`, `1`, `255`, `256` dựa trên `FR-15`, và tham số lọc mở rộng `category_id`) và sinh 16 test cases thô đầu tiên (`TC-FR05-AI-01` → `TC-FR05-AI-16`) lưu tại `test-cases/API1_FR05_Raw_AI_Cases.md`.
+
+---
+
+### Interaction #05 — API 1 (FR-05) Lượt 2: Kiểm thử Chuyển đổi Trạng thái (State Transitions)
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 13:42:10 +07:00`
+- **Prompt:**
+  ```text
+  Tiếp tục Lượt 2 cho API 1 (FR-05: GET /api/products?search=). Dựa vào api_specification.md (Mục 3.1, 3.3, 3.4, 6.3) và README.md (FR-05, FR-14, FR-15, FR-16), hãy xây dựng mô hình chuyển đổi trạng thái (State Transitions) của dữ liệu sản phẩm/danh mục ảnh hưởng đến kết quả danh sách và tìm kiếm (Chưa tồn tại -> Thêm mới qua POST hoặc Import CSV -> Cập nhật tên/giá/danh mục qua PUT -> Xóa qua DELETE -> Tìm lại sau khi xóa). Sinh tiếp 8 test cases (từ TC-FR05-AI-17 đến TC-FR05-AI-24) bằng tiếng Việt (giữ thuật ngữ kỹ thuật tiếng Anh) và cập nhật nối tiếp vào file test-cases/API1_FR05_Raw_AI_Cases.md.
+  ```
+- **AI Output:**
+  Xây dựng sơ đồ chuyển đổi trạng thái S0 (Chưa tồn tại) -> S1 (Active qua POST/Import) -> S2/S3 (Đổi tên/cập nhật giá qua PUT, kiểm tra FR-15 không ảnh hưởng SP khác) -> S0 Rollback (FR-16 atomic import) -> S4/S5 (Xóa Category/Product) và sinh 8 test cases (TC-FR05-AI-17 đến TC-FR05-AI-24) nối tiếp vào test-cases/API1_FR05_Raw_AI_Cases.md.
+
+---
+
+### Interaction #06 — API 1 (FR-05): Phân tích Bảo mật (SEC-01..07) và bổ sung TC-FR05-25..32
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 13:48:33 +07:00`
+- **Prompt:**
+  ```text
+  Đối với API 1 (FR-05: GET /api/products?search=), dựa vào các yêu cầu SEC-01 đến SEC-07 trong README.md và api_specification.md, hãy phân tích các kịch bản kiểm thử bảo mật trên endpoint GET /api/products?search= (gồm SQL Injection nối chuỗi truy vấn theo SEC-05, UNION-based SQLi dò bảng users/password theo SEC-01 & SEC-05, XSS payload theo SEC-04, chống rò rỉ Stack Trace/SQL error, xác thực truy cập công khai khi gửi kèm Bearer token sai, và chuỗi truy vấn cực dài gây quá tải). Bổ sung mục phân tích bảo mật và nối tiếp 8 test cases (từ TC-FR05-25 đến TC-FR05-32) trực tiếp vào bảng chung trong file test-cases/API1_FR05_Test_Cases.md.
+  ```
+- **AI Output:**
+  Bổ sung Mục 3 Phân tích Kiểm thử Bảo mật (SEC-01..SEC-07) và thêm 8 test cases bảo mật (TC-FR05-25 đến TC-FR05-32) trực tiếp vào bảng chung trong test-cases/API1_FR05_Test_Cases.md.
+
+---
+
+### Interaction #07 — API 1 (FR-05): Phân tích JSON Schema Validation và chốt 38 ca kiểm thử ban đầu
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 13:55:14 +07:00`
+- **Prompt:**
+  ```text
+  Hoàn tất phần thiết kế ca kiểm thử ban đầu cho API 1 (FR-05: GET /api/products?search=) bằng cách xây dựng lược đồ JSON Schema chuẩn dựa trên api_specification.md (Mục 3.1, 3.3) và README.md (FR-05, FR-15: kiểm tra kiểu dữ liệu mảng gốc, các trường bắt buộc id/name/price/category_id, ràng buộc price > 0, name không rỗng <= 255 ký tự, cấu trúc mảng rỗng hợp lệ khi không có kết quả, header Content-Type application/json, và không dư thừa trường nhạy cảm nội bộ). Bổ sung mục phân tích Schema Validation, nối tiếp 6 test cases (từ TC-FR05-33 đến TC-FR05-38) vào bảng chung trong test-cases/API1_FR05_Test_Cases.md (đạt tổng 38 ca), sau đó thực hiện Git Commit cho bước này.
+  ```
+- **AI Output:**
+  Xây dựng Product JSON Schema (Draft-07) theo api_specification.md & FR-15 và bổ sung 6 ca kiểm thử Schema Validation (TC-FR05-33 đến TC-FR05-38) vào test-cases/API1_FR05_Test_Cases.md, hoàn tất đủ 38 ca kiểm thử ban đầu cho FR-05.
