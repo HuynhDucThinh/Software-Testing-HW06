@@ -1,0 +1,70 @@
+{
+  "info": {
+    "_postman_id": "23120199-hw06-m3-datadriven",
+    "name": "HW06_EShop_DataDriven_Runner_23120199",
+    "description": "Data-Driven Collection Runner using data_partitions.csv with X-Student-Id: 23120199",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const sid = pm.environment.get(\"studentId\") || \"23120199\";",
+          "pm.request.headers.upsert({ key: \"X-Student-Id\", value: sid });",
+          "console.log(`[Data-Driven ${pm.iterationData.get(\"case_id\")}] X-Student-Id=${sid} keyword=${pm.iterationData.get(\"keyword\")}`);"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Data-Driven Product Search Partition ({{case_id}})",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const expectedStatus = Number(pm.iterationData.get(\"expected_status\"));",
+              "const expectedMin = Number(pm.iterationData.get(\"expected_min_count\"));",
+              "pm.test(`Data-Driven ${pm.iterationData.get(\"case_id\")}: Status ${expectedStatus} & count >= ${expectedMin}`, function () {",
+              "    pm.response.to.have.status(expectedStatus);",
+              "    const arr = pm.response.json();",
+              "    pm.expect(arr).to.be.an(\"array\");",
+              "    if (expectedMin === 0) {",
+              "        pm.expect(arr.length).to.eql(0);",
+              "    } else {",
+              "        pm.expect(arr.length).to.be.at.least(expectedMin);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/products?search={{keyword}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "products"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "{{keyword}}"
+            }
+          ]
+        },
+        "description": "Data-Driven Product Search Partition ({{case_id}})"
+      },
+      "response": []
+    }
+  ]
+}

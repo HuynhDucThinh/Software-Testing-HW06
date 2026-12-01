@@ -1,0 +1,9 @@
+case_id,keyword,expected_min_count,expected_status
+DD-01,MacBook Pro M3,1,200
+DD-02,Samsung,1,200
+DD-03,Pro,3,200
+DD-04,iphone,1,200
+DD-05,IPHONE,1,200
+DD-06,Keychron,1,200
+DD-07,AirPods,1,200
+DD-08,NonExistentItem999,0,200

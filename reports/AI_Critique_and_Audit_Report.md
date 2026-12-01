@@ -232,3 +232,15 @@
   ```
 - **AI Output:**
   Bổ sung Mục 7 gồm 6 ca kiểm thử mở rộng (TC-FR17-39 đến TC-FR17-44, nâng tổng số ca của API 3 lên 44 ca và trọn bộ 3 API đạt 132 ca) kèm bảng giải thích nguyên nhân bị bỏ sót.
+
+---
+
+### Interaction #18 — Giai đoạn 4 (Bước 4.1): Xây dựng Postman Collection 132 ca, chạy Newman trên localhost:3000, xuất Excel & Bug Report
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:53:47 +07:00`
+- **Prompt:**
+  ```text
+  Thực hiện Bước 4.1 — Xây dựng bộ kiểm thử Postman và chạy Newman thực tế trên http://localhost:3000 cho toàn bộ 132 ca kiểm thử của 3 API (FR-05, FR-08, FR-17), xuất newman-report.html, phân tích Genuine Bugs vào reports/Bug_Report.md, xuất file Excel TestCases_And_Summary_23120199_M3.xlsx và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Tạo postman/EShop_M3_Collection.json (132 ca + X-Student-Id: 23120199), postman/data_partitions.csv, chạy Newman trên http://localhost:3000 đạt 79 PASS / 53 FAIL (0 script error), phát hiện 16 Genuine Bugs (trong đó 8/16 bugs bắt được từ các ca tự mở rộng), xuất reports/Bug_Report.md và test-cases/TestCases_And_Summary_23120199_M3.xlsx.
