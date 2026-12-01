@@ -220,3 +220,15 @@
   ```
 - **AI Output:**
   Cập nhật Mục 6 Audit Log (25 VALID, 3 INVALID, 10 INCOMPLETE) kèm lý do chi tiết và hiệu chỉnh hoàn chỉnh toàn bộ 38 ca kiểm thử trong test-cases/API3_FR17_Test_Cases.md.
+
+---
+
+### Interaction #17 — API 3 (FR-17): Bổ sung 6 ca kiểm thử mở rộng (TC-FR17-39..44) và phân tích nguyên nhân bỏ sót
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:31:43 +07:00`
+- **Prompt:**
+  ```text
+  Mở rộng bộ kiểm thử cho API 3 (FR-17: POST/DELETE /api/admin/coupons) trong file test-cases/API3_FR17_Test_Cases.md bằng cách bổ sung Mục 7 gồm 6 ca kiểm thử nâng cao (TC-FR17-39: Cross-Field Fixed Discount > Min Order; TC-FR17-40: Referential Integrity với coupon_usage; TC-FR17-41: Case & Whitespace UNIQUE Bypass; TC-FR17-42: Coupon Usage IDOR & C4/C5 Bypass; TC-FR17-43: Same-Day Expiration Boundary C2; TC-FR17-44: SQLite Dynamic Type Affinity Float Validation) và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Bổ sung Mục 7 gồm 6 ca kiểm thử mở rộng (TC-FR17-39 đến TC-FR17-44, nâng tổng số ca của API 3 lên 44 ca và trọn bộ 3 API đạt 132 ca) kèm bảng giải thích nguyên nhân bị bỏ sót.

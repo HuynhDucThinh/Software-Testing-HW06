@@ -221,3 +221,32 @@
 | **TC-FR17-36** | `VALID` | Khớp đúng 2 trường `discount_amount` và `final_amount` tại Mục 5.1 `api_specification.md`. | Cụ thể hóa test với mã `"VIP100"` (`max_uses = 2`). |
 | **TC-FR17-37** | `VALID` | Xác thực chuẩn lược đồ lỗi phân quyền `401` / `403`. | Không cần sửa. |
 | **TC-FR17-38** | `VALID` | Xác thực chuẩn lược đồ lỗi trùng khóa `UNIQUE` không rò rỉ thông tin CSDL. | Không cần sửa. |
+
+
+---
+
+## 7. Danh sách Ca Kiểm thử Mở rộng Bổ sung (6 Ca — `TC-FR17-39` → `TC-FR17-44`)
+
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng
+
+| Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
+| :--- | :--- | :--- | :--- | :--- | :---: | :--- |
+| **TC-FR17-39** | Cross-Field Logic (`FR-17` $\leftrightarrow$ `FR-09`) | Mâu thuẫn logic chéo khi tạo mã `"fixed"` có `discount_value` (`500.000₫`) lớn hơn `min_order_amount` (`100.000₫`) | 1. Admin gọi `POST /api/admin/coupons` với `{"code": "M3OVERFIX", "type": "fixed", "discount_value": 500000, "min_order_amount": 100000, "expired_at": "2099-12-31", "max_uses_per_user": 1}`<br>2. Nếu tạo thành công, gọi `POST /api/apply-coupon` với `total_amount: 100000` *(kèm Teardown)* | Có `adminToken` & `userToken` | `400` (hoặc chặn `final_amount >= 0`) | Hệ thống từ chối cấu hình giảm tiền cố định lớn hơn đơn tối thiểu (`400`), hoặc tại bước tính giảm giá bắt buộc chặn sàn `final_amount >= 0` (tuyệt đối không trả `final_amount = -400000`). |
+| **TC-FR17-40** | State + DB Integrity (`coupon_usage` Foreign Key) | Xóa mã giảm giá (`DELETE /api/admin/coupons/:id`) sau khi mã đã phát sinh lịch sử sử dụng trong `coupon_usage` | 1. Admin tạo mã `"M3USED_DEL"` (`id = C_used`)<br>2. User `id=2` gọi `POST /api/apply-coupon` áp dụng `"M3USED_DEL"`<br>3. Admin gọi `DELETE /api/admin/coupons/C_used`<br>4. User thử gọi lại `POST /api/apply-coupon` với `"M3USED_DEL"` | Có `adminToken` & `userToken` | Bước 3: `200`/`204`<br>Bước 4: `400`/`404` | Bước 3 xử lý sạch bảng liên kết mà không văng lỗi khóa ngoại `500`; Bước 4 từ chối mã đã xóa (`C1`). |
+| **TC-FR17-41** | EP / Normalization (`Case & Whitespace UNIQUE Bypass`) | Kiểm tra chuẩn hóa chữ hoa/thường và khoảng trắng đầu cuối khi kiểm tra trùng `code` (`"save10"` & `" SAVE10 "`) | Admin gọi `POST /api/admin/coupons` lần lượt với `"code": "save10"` và `"code": " SAVE10 "` *(kèm Teardown nếu lọt)* | Mã `"SAVE10"` đã tồn tại sẵn trong DB | `400` / `409` | Hệ thống chuẩn hóa `code.trim().toUpperCase()` trước khi lưu và từ chối cả `"save10"` lẫn `" SAVE10 "` do trùng với `"SAVE10"`. |
+| **TC-FR17-42** | Security (`Coupon Usage IDOR & Auth Bypass` — `FR-09` `C4, C5`, `SEC-02`) | Kiểm tra chống lách giới hạn `max_uses_per_user` (`C5`) và xác thực `JWT` (`C4`) qua tham số `body.user_id` | 1. Admin tạo mã `"M3IDOR1"` (`max_uses_per_user: 1`, `id = C_idor`)<br>2. Gọi `POST /api/apply-coupon` **không gửi JWT Token** (`C4`)<br>3. User `id=2` dùng hết 1 lượt hợp lệ, sau đó giữ Token của `id=2` nhưng đổi body thành `"user_id": 999` gọi tiếp<br>4. *Teardown:* `DELETE /api/admin/coupons/C_idor` | Có `adminToken` & `userToken` (`id=2`) | Bước 2: `401`<br>Bước 3: `400` / `403` | Bước 2 bị chặn `401` theo điều kiện `C4` (`FR-09`); Bước 3 phải đối chiếu `user_id` từ `JWT Token` thay vì tin `body.user_id = 999`, từ chối lách trần `max_uses_per_user` (`C5`). |
+| **TC-FR17-43** | BVA + State (`Same-Day Expiration` — `FR-09` `C2`) | Kiểm chứng biên thời gian hết hạn ngay tại ngày hiện tại (`Today`) và ngày hôm qua (`Yesterday`) | 1. Admin tạo mã `"M3YESTERDAY"` (`expired_at = hôm qua`) và `"M3TODAY"` (`expired_at = hôm nay`)<br>2. Gọi `POST /api/apply-coupon` cho từng mã *(kèm Teardown DELETE)* | Thời gian hệ thống hiện tại | `"M3YESTERDAY"`: `400`<br>`"M3TODAY"`: xác định nhất quán theo `C2` | Mã ngày hôm qua bắt buộc bị từ chối; mã đúng ngày hiện tại tuân thủ nghiêm ngặt quy tắc `C2` (*"Ngày hiện tại phải trước `expired_at`"*), không bị sai lệch do múi giờ `UTC` vs `+07:00`. |
+| **TC-FR17-44** | Engine Edge (`SQLite Dynamic Type Affinity`) | Truyền số thực (`1.5`) vào trường nguyên `max_uses_per_user` và `discount_value` trên nền SQLite | `POST /api/admin/coupons` với `"code": "M3FLOAT"`, `"type": "percent"`, `"discount_value": 12.5`, `"max_uses_per_user": 1.5` *(kèm Teardown nếu lọt)* | Có `adminToken` hợp lệ | `400 Bad Request` | Tầng API kiểm tra `Number.isInteger()` và từ chối số thập phân `1.5` lượt dùng (không để `SQLite Type Affinity` âm thầm lưu số thực vào cột `INTEGER`). |
+
+---
+
+### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 6 Ca Kiểm thử Trên
+
+| Mã TC | Phân loại nguyên nhân | Giải thích chi tiết |
+| :--- | :--- | :--- |
+| **TC-FR17-39** | **Giới hạn phân vùng đơn tham số (`Single-Parameter EP`)** | Giai đoạn đầu kiểm tra từng trường riêng biệt (`discount_value > 0` và `min_order_amount >= 0` đều đúng), bỏ sót ràng buộc bất biến đa biến (`discount_value <= min_order_amount` khi `type == "fixed"`) dẫn tới nguy cơ hóa đơn âm tiền. |
+| **TC-FR17-40** | **Thiếu ngữ cảnh khóa ngoại bảng phụ (`coupon_usage`)** | Tài liệu `api_specification.md` không nhắc đến bảng `coupon_usage` (chỉ xuất hiện trong `database.js`), nên các ca xóa ban đầu chỉ xóa mã mới tạo chưa có bản ghi tham chiếu con. |
+| **TC-FR17-41** | **Giới hạn mô hình với Collation mặc định của `SQLite`** | Мо hình chỉ kiểm tra chuỗi trùng y hệt `"SAVE10"`, quên rằng ràng buộc `UNIQUE` trên cột `TEXT` của SQLite mặc định là `BINARY` (phân biệt `"SAVE10"` với `"save10"` và khoảng trắng thừa). |
+| **TC-FR17-42** | **Đặc tính thiết kế API nhạy cảm (`Client-Supplied user_id`)** | Do Mục 5.1 mô tả truyền `"user_id"` trong body, giai đoạn đầu tuân thủ mô tả tài liệu mà thiếu góc nhìn kiểm thử bảo mật đối chiếu sự mâu thuẫn giữa `body.user_id` và yêu cầu xác thực `JWT` tại `C4, C5` (`FR-09`). |
+| **TC-FR17-43** | **Độ thô của dữ liệu biên thời gian** | Các ca ban đầu chỉ lấy mốc quá khứ xa (`2020`) và tương lai xa (`2099`), bỏ qua điểm biên chính xác `T = Today` nơi phép so sánh chuỗi ngày trong SQLite dễ phát sinh lỗi múi giờ. |
+| **TC-FR17-44** | **Giới hạn mô hình về `SQLite Dynamic Typing`** | Không giống các RDBMS chặt kiểu khác, cột `INTEGER` của SQLite vẫn lưu nhận số thực `REAL` nếu ứng dụng Node.js không chặn trước; đây là đặc thù tầng lưu trữ mà việc đọc đặc tả thuần túy thường bỏ qua. |
