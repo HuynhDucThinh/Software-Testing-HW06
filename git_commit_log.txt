@@ -1,0 +1,224 @@
+﻿========================================================================
+Commit : 1e3eb702dee42834df39e1b9a9f1e2b24e826e01
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:27:17 +0700
+Message: docs(final): complete AI Critique (261 words), Main_Report.md, audited OpenAPI 3.0 spec, and README
+------------------------------------------------------------------------
+ README.md                               |  68 ++++----
+ openapi/eshop_m3_openapi.yaml           | 268 ++++++++++++++++++++++++++++++++
+ openapi/openapi_audit_notes.md          |  11 ++
+ reports/AI_Critique_and_Audit_Report.md |  16 +-
+ reports/Main_Report.md                  | 145 +++++++++++++++++
+ 5 files changed, 476 insertions(+), 32 deletions(-)
+
+========================================================================
+Commit : 7057507ac8f9cd128aee4eefd5c5ef7efe3525dc
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:21:46 +0700
+Message: refactor(skill): consolidate G9.5 skill artifacts into .agents/skills/eshop-api-test-generator and remove agent-skill/
+------------------------------------------------------------------------
+ .agents/skills/eshop-api-test-generator/SKILL.md   |   6 +-
+ .../examples}/Generated_GET_api_products_Cases.md  |   0
+ .../Generated_GET_api_products_Collection.json     |   0
+ .../Generated_POST_api_admin_coupons_Cases.md      |   0
+ ...enerated_POST_api_admin_coupons_Collection.json |   0
+ .../references/design_and_pseudocode.md            |   8 +-
+ .../eshop-api-test-generator/scripts/generator.py  |   2 +-
+ agent-skill/design_and_pseudocode.md               | 182 --------
+ agent-skill/generator.py                           | 476 ---------------------
+ 9 files changed, 8 insertions(+), 666 deletions(-)
+
+========================================================================
+Commit : ee8ce405acd86e9735683051cd5c5d1d3fefc399
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:14:00 +0700
+Message: chore(skill): register eshop-api-test-generator in .agents/skills for native Antigravity discovery
+------------------------------------------------------------------------
+ .agents/skills/eshop-api-test-generator/SKILL.md   |   47 +
+ .../references/design_and_pseudocode.md            |  182 ++++
+ .../eshop-api-test-generator/scripts/generator.py  |  476 ++++++++
+ .../Generated_GET_api_products_Cases.md            |   46 +
+ .../Generated_GET_api_products_Collection.json     | 1145 ++++++++++++++++++++
+ agent-skill/skill/SKILL.md                         |   49 -
+ 6 files changed, 1896 insertions(+), 49 deletions(-)
+
+========================================================================
+Commit : 55a524164374fb05965704c82d958e4c850a6598
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:11:19 +0700
+Message: feat(agent-skill): add G9.5 AI test generator design, pseudocode, CLI generator, and reusable SKILL.md
+------------------------------------------------------------------------
+ agent-skill/.gitkeep                               |    1 -
+ agent-skill/design_and_pseudocode.md               |  182 ++
+ agent-skill/generator.py                           |  476 ++++
+ .../Generated_POST_api_admin_coupons_Cases.md      |   55 +
+ ...enerated_POST_api_admin_coupons_Collection.json | 2428 ++++++++++++++++++++
+ agent-skill/skill/SKILL.md                         |   49 +
+ reports/AI_Critique_and_Audit_Report.md            |   12 +
+ 7 files changed, 3202 insertions(+), 1 deletion(-)
+
+========================================================================
+Commit : f5156589588af7bed22afc4c8d7bb38b94ec383a
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:05:56 +0700
+Message: docs(cicd): document GitHub Actions pipeline and sample commits b34986f and 66f3e7c
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md | 12 +++++++
+ reports/CICD_Report.md                  | 57 +++++++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+)
+
+========================================================================
+Commit : 66f3e7c171174fcf47c6bdc2b32a2d30a836a806
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:04:13 +0700
+Message: ci: quarantine known defect TC-FR17-27 so all 79 regression API test cases pass
+------------------------------------------------------------------------
+ postman/EShop_M3_CI_Collection.json | 69 +------------------------------------
+ 1 file changed, 1 insertion(+), 68 deletions(-)
+
+========================================================================
+Commit : b34986f030500bb1409d32dae7afc937c6debc48
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 15:03:36 +0700
+Message: ci: add GitHub Actions workflow and sample run 1 with 1 failing test case (TC-FR17-27)
+------------------------------------------------------------------------
+ .github/workflows/api-tests.yml     |   73 +
+ postman/EShop_M3_CI_Collection.json | 4606 +++++++++++++++++++++++++++++++++++
+ postman/EShop_M3_Collection.json    |   42 +-
+ postman/ci.postman_environment.json |   55 +
+ scripts/build_ci_collection.py      |   66 +
+ scripts/build_postman_collection.py |   36 +-
+ 6 files changed, 4860 insertions(+), 18 deletions(-)
+
+========================================================================
+Commit : 86a88deaa7fa10f75971b87f8886880a3455dc8f
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:53:48 +0700
+Message: test(execution): execute 132-case Newman suite, export HTML/Excel reports, and document 16 genuine bugs
+------------------------------------------------------------------------
+ README.md                                         |    59 +-
+ postman/EShop_M3_Collection.json                  |  7799 ++++
+ postman/EShop_M3_DataDriven_Collection.json       |    70 +
+ postman/data_partitions.csv                       |     9 +
+ postman/evidence_screenshots/.gitkeep             |     0
+ postman/newman-datadriven-report.html             |  2969 ++
+ postman/newman-report.html                        | 37282 ++++++++++++++++++++
+ reports/AI_Critique_and_Audit_Report.md           |    12 +
+ reports/Bug_Report.md                             |   180 +
+ scripts/build_postman_collection.py               |  2818 ++
+ scripts/generate_excel_and_reports.py             |   209 +
+ test-cases/TestCases_And_Summary_23120199_M3.xlsx |   Bin 0 -> 43047 bytes
+ 12 files changed, 51384 insertions(+), 23 deletions(-)
+
+========================================================================
+Commit : 46273b36d0da190c85ece5871c74ccc1c8b7c803
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:31:43 +0700
+Message: feat(fr17): add 6 extended cross-field, referential integrity, and IDOR coupon tests
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md | 12 ++++++++++++
+ test-cases/API3_FR17_Test_Cases.md      | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
+
+========================================================================
+Commit : 9c93556fcc0725ef3d46ce78d78d77c22cabd1da
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:25:41 +0700
+Message: docs(fr17): audit all 38 admin coupon test cases and refine invalid/incomplete items
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md |  12 ++
+ test-cases/API3_FR17_Test_Cases.md      | 192 ++++++++++++++++++++++----------
+ 2 files changed, 143 insertions(+), 61 deletions(-)
+
+========================================================================
+Commit : 9eb0da1cdf17eaa13278419b4219ad4fb0ba7c58
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:20:54 +0700
+Message: feat(fr17): complete 38 initial test cases covering EP, BVA, state, RBAC security, and schema
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md |  24 +++++
+ test-cases/API3_FR17_Test_Cases.md      | 153 ++++++++++++++++++++++++++++++++
+ 2 files changed, 177 insertions(+)
+
+========================================================================
+Commit : f3c435048f8d9885da1cfd72f2089bdf5c6d2a91
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:16:57 +0700
+Message: feat(fr08): add 6 extended indirect-spoofing, concurrency, and multi-user isolation tests
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md | 12 ++++++++++++
+ test-cases/API2_FR08_Test_Cases.md      | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
+
+========================================================================
+Commit : 93f1d55b840e9431fb13a632555fe670b7e35ce3
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:14:30 +0700
+Message: docs(fr08): audit all 38 checkout test cases and refine invalid/incomplete items
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md |  12 +++
+ test-cases/API2_FR08_Test_Cases.md      | 166 +++++++++++++++++++++-----------
+ 2 files changed, 123 insertions(+), 55 deletions(-)
+
+========================================================================
+Commit : 7a43de7cd47b18b627d815752dbc05f8ab5169c2
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:10:28 +0700
+Message: feat(fr08): complete 38 initial test cases covering EP, BVA, state, security, and schema
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md |  24 ++++++
+ test-cases/API2_FR08_Test_Cases.md      | 139 ++++++++++++++++++++++++++++++++
+ 2 files changed, 163 insertions(+)
+
+========================================================================
+Commit : c23ed12be0c092b0da1f9c9cc4c140c8f816196e
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:05:48 +0700
+Message: feat(fr05): add 6 extended security, SQLite UTF-8, and cross-pool state test cases
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md | 12 ++++++++++++
+ test-cases/API1_FR05_Test_Cases.md      | 29 +++++++++++++++++++++++++++++
+ 2 files changed, 41 insertions(+)
+
+========================================================================
+Commit : bf778409deb83289de4dcb1db24fae622934dd2e
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 14:03:29 +0700
+Message: docs(fr05): audit all 38 test cases and refine invalid/incomplete items
+------------------------------------------------------------------------
+ reports/AI_Critique_and_Audit_Report.md |  12 +++
+ test-cases/API1_FR05_Test_Cases.md      | 158 +++++++++++++++++++++-----------
+ 2 files changed, 118 insertions(+), 52 deletions(-)
+
+========================================================================
+Commit : 015a4c92a27d297df653395d95c6f5f460d05b9e
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-12-01 13:55:15 +0700
+Message: feat(fr05): complete 38 initial test cases covering EP, BVA, state, security, and schema
+------------------------------------------------------------------------
+ .github/workflows/.gitkeep              |   1 +
+ README.md                               |  68 ++++++++---------
+ agent-skill/.gitkeep                    |   1 +
+ reports/AI_Critique_and_Audit_Report.md | 111 ++++++++++++++++++++-------
+ test-cases/.gitkeep                     |   1 +
+ test-cases/API1_FR05_Test_Cases.md      | 129 ++++++++++++++++++++++++++++++++
+ 6 files changed, 250 insertions(+), 61 deletions(-)
+
+========================================================================
+Commit : 4951ae3bd1ccbf7ae028e9875d8d0e2ec51017d2
+Author : HuynhDucThinh <huynhducthinhmath@gmail.com>
+Date   : 2026-11-30 13:21:25 +0700
+Message: chore: initialize HW06 workspace, M3 API spec summary, and AI audit log
+------------------------------------------------------------------------
+ .github/workflows/.gitkeep              |   0
+ .gitignore                              |  14 ++
+ README.md                               |  56 ++++++
+ agent-skill/.gitkeep                    |   0
+ docs/2026.HW06.API Testing_En.md        | 337 ++++++++++++++++++++++++++++++++
+ docs/Ke_Hoach_Thuc_Hien_HW06_M3.md      | 316 ++++++++++++++++++++++++++++++
+ docs/M3_API_Specification_Summary.md    | 110 +++++++++++
+ postman/local.postman_environment.json  |  55 ++++++
+ reports/AI_Critique_and_Audit_Report.md |  57 ++++++
+ scripts/log_ai_interaction.py           |  40 ++++
+ test-cases/.gitkeep                     |   0
+ 11 files changed, 985 insertions(+)
