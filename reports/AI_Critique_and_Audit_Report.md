@@ -160,3 +160,15 @@
   ```
 - **AI Output:**
   Bổ sung Mục 3 (Security), Mục 4 (JSON Schema Validation) và 14 ca kiểm thử (TC-FR08-25 đến TC-FR08-38) vào test-cases/API2_FR08_Test_Cases.md, hoàn tất 38 ca kiểm thử ban đầu cho POST /api/checkout.
+
+---
+
+### Interaction #12 — API 2 (FR-08): Rà soát Audit 38 ca kiểm thử và hiệu chỉnh các ca INVALID/INCOMPLETE
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-01 14:14:30 +07:00`
+- **Prompt:**
+  ```text
+  Thực hiện bước rà soát và hiệu chỉnh (Audit) cho 38 ca kiểm thử của API 2 (FR-08: POST /api/checkout) trong file test-cases/API2_FR08_Test_Cases.md: bổ sung Mục 6 Audit Log (26 VALID, 3 INVALID gồm TC-FR08-10/15/16, 9 INCOMPLETE gồm TC-FR08-01/02/04/05/06/07/12/28/33), chỉnh sửa trực tiếp các ca lỗi và thực hiện Git Commit.
+  ```
+- **AI Output:**
+  Cập nhật Mục 6 Audit Log (26 VALID, 3 INVALID, 9 INCOMPLETE) kèm lý do chi tiết và hiệu chỉnh hoàn chỉnh toàn bộ 38 ca kiểm thử trong test-cases/API2_FR08_Test_Cases.md.
