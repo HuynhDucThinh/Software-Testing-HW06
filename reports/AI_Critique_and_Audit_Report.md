@@ -280,3 +280,15 @@ Trong quá trình cộng tác sinh 114 ca kiểm thử cho ba API của EShop (`
   ```
 - **AI Output:**
   Hoàn thành đoạn văn AI Critique chính xác 261 từ trong reports/AI_Critique_and_Audit_Report.md, biên soạn reports/Main_Report.md, tạo openapi/eshop_m3_openapi.yaml + openapi_audit_notes.md, cập nhật README.md và xuất git_commit_log.txt.
+
+---
+
+### Interaction #22 — Đánh giá codebase so với đề bài & kế hoạch, gợi ý hoàn thiện
+- **AI Tool:** Google Antigravity (Claude Opus 5.5)
+- **Date & Time:** `2026-12-03 09:10:48 +07:00`
+- **Prompt:**
+  ```text
+  Đọc đề bài và cách kế hoạch thực hiện cho phần này, tiến hành đánh giá codebase hiện tại và viết thêm gợi ý chỉnh sửa các nội dung đã có và hoàn thiện các phần nội dung còn lại
+  ```
+- **AI Output:**
+  Tạo docs/Danh_Gia_Codebase_HW06_M3.md: bảng đối chiếu 14 yêu cầu đề bài; 6 vấn đề nghiêm trọng (nhãn Human Extended/Audit do AI đề xuất mâu thuẫn với log, AI Critique do AI viết, khai Mock/Monitor chưa làm, thiếu ảnh/Issues/sơ đồ/PDF, AI output trong Audit chỉ là tóm tắt, quyết định thiết kế Agent Skill cần là của sinh viên); 10 lỗi kỹ thuật/nhất quán (TC-FR17-19..21 lệch collection, TC-FR08-44 assertion yếu, TC-FR17-43 thiếu Today, kết luận race condition TC-FR08-40 chưa chứng minh...); checklist 10 bước hoàn thiện.
