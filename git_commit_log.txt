@@ -1,4 +1,31 @@
-﻿31ae4dc - HuynhDucThinh, Fri Dec 4 14:39:38 2026 +0700 : chore(cleanup): remove redundant files and eliminate all emoji characters across repository
+﻿5a75a41 - HuynhDucThinh, Fri Dec 4 15:01:56 2026 +0700 : feat(evidence): publish 19 GitHub Issues (#1-#19) and embed live Issues & Actions screenshots
+ EVIDENCE_INDEX.md                                  |   4 +-
+ README.md                                          |   7 +-
+ postman/evidence_screenshots/.gitkeep              |   1 -
+ .../evidence_screenshots/cicd_actions_overview.png | Bin 0 -> 259269 bytes
+ postman/evidence_screenshots/cicd_run1_failing.png | Bin 0 -> 144721 bytes
+ postman/evidence_screenshots/cicd_run2_passing.png | Bin 0 -> 123818 bytes
+ .../evidence_screenshots/github_issue_bug01.png    | Bin 0 -> 226429 bytes
+ .../evidence_screenshots/github_issue_bug06.png    | Bin 0 -> 219066 bytes
+ .../evidence_screenshots/github_issue_bug12.png    | Bin 0 -> 206378 bytes
+ .../evidence_screenshots/github_issues_list.png    | Bin 0 -> 284691 bytes
+ reports/AI_Critique_and_Audit_Report.md            |  10 +-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 531196 -> 542307 bytes
+ reports/AI_Full_Transcript.md                      | 120 ++++++-
+ reports/Bug_Report.md                              |  21 +-
+ reports/CICD_Report.md                             |  19 +-
+ reports/GITHUB_ISSUES_TEMPLATES.md                 | 158 ---------
+ reports/Main_Report.md                             |  10 +-
+ reports/Main_Report.pdf                            | Bin 631932 -> 970452 bytes
+ scripts/create_github_issues.py                    | 368 +++++++++++++++++++++
+ scripts/validate_submission.py                     |   9 +-
+ 20 files changed, 534 insertions(+), 193 deletions(-)
+
+d184fb6 - HuynhDucThinh, Fri Dec 4 14:39:39 2026 +0700 : docs: refresh git_commit_log.txt after repository cleanup
+ git_commit_log.txt | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
+
+31ae4dc - HuynhDucThinh, Fri Dec 4 14:39:38 2026 +0700 : chore(cleanup): remove redundant files and eliminate all emoji characters across repository
  EVIDENCE_INDEX.md                        |  22 +-
  docs/Danh_Gia_Codebase_HW06_M3.md        | 109 ----------
  docs/Ke_Hoach_Thuc_Hien_HW06_M3.md       |  28 +--
