@@ -1,4 +1,37 @@
-﻿2c0b8dc - HuynhDucThinh, Fri Dec 4 13:35:19 2026 +0700 : fix(audit-align): wrap async Postman callbacks, sync test specs, verify X-Student-Id logs, and export full AI transcript
+﻿7676e85 - HuynhDucThinh, Fri Dec 4 14:07:58 2026 +0700 : feat(complete-suite): add 15 extended cases (147 total, 19 bugs), PDF exports, bug reproducer, Issue templates, and validator
+ EVIDENCE_INDEX.md                                 |    18 +
+ README.md                                         |    34 +-
+ postman/EShop_M3_CI_Collection.json               |   294 +-
+ postman/EShop_M3_Collection.json                  |  2817 ++--
+ postman/header_verification_evidence.md           |     8 +-
+ postman/newman-datadriven-report.html             |   390 +-
+ postman/newman-report.html                        | 16647 +++++++++++++-------
+ reports/AI_Critique_and_Audit_Report.md           |    16 +-
+ reports/AI_Critique_and_Audit_Report.pdf          |   Bin 0 -> 643633 bytes
+ reports/AI_Full_Transcript.md                     |   182 +-
+ reports/Bug_Report.md                             |    88 +-
+ reports/GITHUB_ISSUES_TEMPLATES.md                |   158 +
+ reports/Main_Report.md                            |    66 +-
+ reports/Main_Report.pdf                           |   Bin 0 -> 656658 bytes
+ scripts/build_ci_collection.py                    |     3 +
+ scripts/build_postman_collection.py               |   394 +-
+ scripts/export_ai_transcript.py                   |    41 +-
+ scripts/export_pdf.py                             |   289 +
+ scripts/generate_excel_and_reports.py             |    42 +-
+ scripts/reproduce_bugs.py                         |   188 +
+ scripts/validate_submission.py                    |   175 +
+ scripts/verify_header.py                          |     2 +-
+ test-cases/API1_FR05_Test_Cases.md                |    20 +-
+ test-cases/API2_FR08_Test_Cases.md                |    20 +-
+ test-cases/API3_FR17_Test_Cases.md                |    22 +-
+ test-cases/TestCases_And_Summary_23120199_M3.xlsx |   Bin 43566 -> 47421 bytes
+ 26 files changed, 14571 insertions(+), 7343 deletions(-)
+
+ebbcd95 - HuynhDucThinh, Fri Dec 4 13:35:20 2026 +0700 : docs: refresh git_commit_log.txt after Part 1 codebase alignment
+ git_commit_log.txt | 165 ++++++++++++++++++-----------------------------------
+ 1 file changed, 57 insertions(+), 108 deletions(-)
+
+2c0b8dc - HuynhDucThinh, Fri Dec 4 13:35:19 2026 +0700 : fix(audit-align): wrap async Postman callbacks, sync test specs, verify X-Student-Id logs, and export full AI transcript
  .github/workflows/.gitkeep                        |     1 -
  .github/workflows/api-tests.yml                   |     2 +
  README.md                                         |    24 +-
