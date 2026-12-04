@@ -10,7 +10,7 @@
 
 ## 1. Thống kê Tổng quan Lỗi Phát hiện
 
-Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), quá trình phân tích nguyên nhân gốc rễ (*Root Cause Analysis*) xác định được **16 lỗi phần mềm thực sự (`Genuine Bugs`: `BUG-M3-01` → `BUG-M3-16`)**, trong đó **8/16 lỗi có đóng góp phát hiện trực tiếp hoặc độc quyền từ 18 ca kiểm thử tự mở rộng (Human-Extended)** mà bước sinh tự động theo từng API đơn lẻ ban đầu đã bỏ sót:
+Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), quá trình phân tích nguyên nhân gốc rễ (*Root Cause Analysis*) xác định được **16 lỗi phần mềm thực sự (`Genuine Bugs`: `BUG-M3-01` → `BUG-M3-16`)**, trong đó **8/16 lỗi được phát hiện trực tiếp hoặc bổ sung nhờ 18 ca kiểm thử mở rộng nâng cao (`TC-*-39..44` — đợt 1 do AI đề xuất và sinh viên rà soát chuẩn hóa; đợt mở rộng thủ công độc lập từ `TC-*-45` sẽ tiếp tục bổ sung ở Phần 2)** mà bước sinh tự động theo từng API đơn lẻ ban đầu đã bỏ sót:
 
 | Mức độ nghiêm trọng (Severity) | Số lượng Bug | Danh sách Mã Bug |
 | :--- | :---: | :--- |
@@ -44,14 +44,14 @@ Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), qu
 
 #### `BUG-M3-02` [Medium] — Không `ESCAPE` ký tự đại diện `%` trong mệnh đề `SQL LIKE` *(Phát hiện nhờ ca Mở rộng)*
 - **Yêu cầu vi phạm:** `SEC-05`, `FR-05`
-- **Ca kiểm thử phát hiện:** `TC-FR05-39` *(Human-Extended)*
+- **Ca kiểm thử phát hiện:** `TC-FR05-39` *(Extended — Đợt 1)*
 - **Các bước tái hiện:** Gửi `GET http://localhost:3000/api/products?search=%25` (ký tự `%`).
 - **Kết quả kỳ vọng:** Trả về `[]` vì không có sản phẩm nào trong 5 sản phẩm mẫu có tên chứa dấu `%`.
 - **Kết quả thực tế:** Trả về `200 OK` gồm tất cả 5 sản phẩm do `%` hoạt động như ký tự đại diện không được escape.
 
 #### `BUG-M3-03` [Medium] — Tìm kiếm tiếng Việt viết HOA có dấu (`"BÀN PHÍM"`) không khớp sản phẩm `"Bàn phím cơ Keychron Q1"` *(Phát hiện nhờ ca Mở rộng)*
 - **Yêu cầu vi phạm:** `FR-05`
-- **Ca kiểm thử phát hiện:** `TC-FR05-41` *(Human-Extended)*
+- **Ca kiểm thử phát hiện:** `TC-FR05-41` *(Extended — Đợt 1)*
 - **Các bước tái hiện:** Gửi `GET http://localhost:3000/api/products?search=B%C3%80N%20PH%C3%8DM`.
 - **Kết quả kỳ vọng:** Tìm kiếm không phân biệt hoa/thường trả về `"Bàn phím cơ Keychron Q1"` (tương tự như `"IPHONE"` khớp `"iPhone 15 Pro Max"`).
 - **Kết quả thực tế:** Trả về mảng rỗng `[]` vì toán tử `LIKE` mặc định của SQLite chỉ không phân biệt hoa/thường với ký tự `ASCII`.
@@ -65,10 +65,10 @@ Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), qu
 
 #### `BUG-M3-05` [Critical] — Thiếu hoàn toàn xác thực & phân quyền Admin trên `POST/PUT/DELETE /api/products` *(Phát hiện nhờ ca Mở rộng)*
 - **Yêu cầu vi phạm:** `FR-12`, `SEC-02`, `SEC-03`
-- **Ca kiểm thử phát hiện:** `TC-FR05-44` *(Human-Extended)*
-- **Các bước tái hiện:** Dùng tài khoản User thường (`test@eshop.com`, `role = 'user'`) hoặc không cần Token gọi `DELETE http://localhost:3000/api/products/:id`.
+- **Ca kiểm thử phát hiện:** `TC-FR05-44` *(Extended — Đợt 1)*
+- **Các bước tái hiện:** Dùng tài khoản User thường (`test@eshop.com`, `role = 'user'`) hoặc không cần Token gọi `POST http://localhost:3000/api/products` và `DELETE http://localhost:3000/api/products/:id`.
 - **Kết quả kỳ vọng:** Bị chặn với `401 Unauthorized` / `403 Forbidden`.
-- **Kết quả thực tế:** Trả về `200 OK {"message": "Product deleted"}` — bất kỳ ai cũng có thể xóa sạch hoặc sửa giá sản phẩm trên hệ thống!
+- **Kết quả thực tế:** Cả `POST` lẫn `DELETE` đều trả về `200 OK` — bất kỳ ai cũng có thể tự chèn sản phẩm giả, sửa giá hoặc xóa sản phẩm trên hệ thống!
 
 ---
 
@@ -84,15 +84,15 @@ Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), qu
 - **Kết quả kỳ vọng:** Backend tự động truy xuất đơn giá gốc từ bảng `products`, từ chối `quantity <= 0`, và lưu `total_amount = 45000000` theo `FR-08`.
 - **Kết quả thực tế:** Server lưu trực tiếp `total_amount = null`, `0`, `-500000`, `1`, `1000` vào bảng `orders` (`200 OK`).
 
-#### `BUG-M3-07` [High] — Cho phép đặt hàng khi giỏ trống, không xóa giỏ hàng sau `Checkout`, bị `Race Condition` nhân đôi đơn & cho mua sản phẩm đã bị xóa *(Bao gồm 2 ca Mở rộng)*
+#### `BUG-M3-07` [High] — Cho phép đặt hàng khi giỏ trống, không xóa giỏ hàng sau `Checkout` (dẫn tới nhân đôi đơn khi gửi trùng) & cho mua sản phẩm đã bị xóa *(Bao gồm 2 ca Mở rộng)*
 - **Yêu cầu vi phạm:** `FR-08`
 - **Ca kiểm thử phát hiện:** `TC-FR08-03`, `TC-FR08-17`, `TC-FR08-18`, `TC-FR08-38`, và **2 ca Mở rộng `TC-FR08-40`, `TC-FR08-41`**
 - **Các bước tái hiện:**
   1. Tài khoản mới có giỏ hàng rỗng gọi `POST /api/checkout` (`TC-FR08-03`).
-  2. Đặt hàng xong gọi lại `GET /api/cart` (`TC-FR08-17`) và bắn 2 request `POST /api/checkout` song song (`TC-FR08-40`).
+  2. Đặt hàng xong gọi lại `GET /api/cart` (`TC-FR08-17`), gọi tiếp `POST /api/checkout` (`TC-FR08-18`) và bắn 2 request `POST /api/checkout` song song (`TC-FR08-40`).
   3. Thêm SP tạm vào giỏ, Admin xóa SP đó khỏi DB, rồi User gọi `POST /api/checkout` (`TC-FR08-41`).
-- **Kết quả kỳ vọng:** Giỏ trống bị chặn `400`; sau khi đặt thành công giỏ hàng được xóa rỗng (`[]`); gửi song song chỉ tạo tối đa 1 đơn; sản phẩm đã bị xóa không được thanh toán.
-- **Kết quả thực tế:** Giỏ rỗng vẫn tạo đơn `200 OK`; `userCarts[userId]` không bao giờ được làm rỗng sau `Checkout`; gửi song song sinh 2 đơn hàng trùng lặp; sản phẩm đã xóa vẫn tạo đơn thành công.
+- **Kết quả kỳ vọng:** Giỏ trống bị chặn `400`; sau khi đặt thành công giỏ hàng được xóa rỗng (`[]`) nên gửi liên tiếp hoặc đồng thời chỉ tạo tối đa 1 đơn; sản phẩm đã bị xóa không được thanh toán.
+- **Kết quả thực tế:** Giỏ rỗng vẫn tạo đơn `200 OK`; hàm `POST /api/checkout` trong `server.js` không đọc và không bao giờ xóa `userCarts[userId]`, dẫn đến việc gửi đúp/đồng thời ở `TC-FR08-40` tạo ra 2 đơn hàng trùng lặp *(lưu ý kỹ thuật: do bước xóa giỏ hàng đang hoàn toàn vắng mặt, giả thuyết tranh chấp `TOCTOU Race Condition` thực sự chưa thể tách biệt kiểm chứng cho tới khi logic xóa giỏ được bổ sung)*; sản phẩm đã xóa vẫn tạo đơn thành công.
 
 #### `BUG-M3-08` [Medium] — Thiếu toàn bộ kiểm tra hợp lệ trường bắt buộc `shipping_address` trên `POST /api/checkout`
 - **Yêu cầu vi phạm:** `FR-08`
@@ -119,7 +119,7 @@ Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), qu
 
 #### `BUG-M3-11` [Critical] — Lỗ hổng `Unauthenticated IDOR` trên `GET /api/orders/:id` làm lộ thông tin đơn hàng cá nhân của khách hàng khác *(Phát hiện ĐỘC QUYỀN nhờ ca Mở rộng)*
 - **Yêu cầu vi phạm:** `FR-11`, `SEC-02`
-- **Ca kiểm thử phát hiện:** `TC-FR08-42` *(Human-Extended)*
+- **Ca kiểm thử phát hiện:** `TC-FR08-42` *(Extended — Đợt 1)*
 - **Các bước tái hiện:** User A đặt hàng qua `POST /api/checkout` tạo đơn `orderId = X`. Dùng tài khoản User B (hoặc không cần đăng nhập) gọi `GET http://localhost:3000/api/orders/X`.
 - **Kết quả kỳ vọng:** Bị chặn `401` / `403` / `404` vì người dùng chỉ được phép xem đơn hàng của chính mình (`FR-11`).
 - **Kết quả thực tế:** Trả về `200 OK` phơi bày toàn bộ `user_id`, `total_amount`, `shipping_address`, `status` của User A do endpoint thiếu cả `authenticateToken` lẫn kiểm tra `order.user_id === req.user.id`.
@@ -164,7 +164,7 @@ Từ **132 ca kiểm thử** thực thi tự động (`79 PASS` / `53 FAIL`), qu
 
 #### `BUG-M3-16` [Critical] — `POST /api/apply-coupon` bỏ qua xác thực `JWT` (`C4`) & bị lách giới hạn `max_uses_per_user` (`C5`) qua lỗ hổng `IDOR` trường `user_id` *(Phát hiện ĐỘC QUYỀN nhờ ca Mở rộng)*
 - **Yêu cầu vi phạm:** `FR-09` (`C4`, `C5`), `SEC-02`
-- **Ca kiểm thử phát hiện:** `TC-FR17-42` *(Human-Extended)*
+- **Ca kiểm thử phát hiện:** `TC-FR17-42` *(Extended — Đợt 1)*
 - **Các bước tái hiện:** Gọi `POST /api/apply-coupon` mà **không gửi kèm Header `Authorization`** và truyền `"user_id": 999` (hoặc bỏ trống `user_id`) trong JSON body.
 - **Kết quả kỳ vọng:** Bị chặn `401 Unauthorized` theo điều kiện `C4` (`FR-09`), và `user_id` kiểm tra lượt dùng `C5` phải trích từ `JWT Token` hợp lệ.
 - **Kết quả thực tế:** Trả về `200 OK` tính giảm giá thành công không cần đăng nhập và cho phép đổi `user_id` tùy ý để xài mã giới hạn 1 lần thành vô hạn lần!

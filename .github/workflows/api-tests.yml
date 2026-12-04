@@ -53,6 +53,7 @@ jobs:
           newman run postman/EShop_M3_CI_Collection.json \
             -e postman/ci.postman_environment.json \
             -r cli,htmlextra \
+            --reporter-htmlextra-logs \
             --reporter-htmlextra-export ci-artifacts/newman-ci-report.html
 
       - name: 7. Execute Data-Driven Partition Suite (CSV Runner)
@@ -62,6 +63,7 @@ jobs:
             -e postman/ci.postman_environment.json \
             -d postman/data_partitions.csv \
             -r cli,htmlextra \
+            --reporter-htmlextra-logs \
             --reporter-htmlextra-export ci-artifacts/newman-datadriven-ci-report.html
 
       - name: 8. Upload Newman HTML Reports as Build Artifacts

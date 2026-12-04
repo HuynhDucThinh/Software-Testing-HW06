@@ -14,19 +14,21 @@
 
 ## 2. Bảng Tự Đánh Giá Điểm (Self-Assessment Table)
 
+> *Lưu ý: Điểm tự đánh giá chính thức (`000`–`100`) sẽ được chốt sau khi hoàn tất bổ sung đầy đủ ảnh chụp màn hình GUI, GitHub Issues, sơ đồ kiến trúc tự vẽ, các ca mở rộng thủ công độc lập và bản xuất PDF ở Phần 2.*
+
 | No. | Criteria (Tiêu chí đánh giá) | Max Grade | Self-Assessed Grade |
 | :-- | :--- | :---: | :---: |
-| 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 |
-| 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | 30 |
-| 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | 30 |
-| 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + reusable skill) | 10 | 10 |
-| | **Total (Tổng cộng)** | **100** | **100** |
+| 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | *Chờ chốt cuối* |
+| 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | *Chờ chốt cuối* |
+| 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | *Chờ chốt cuối* |
+| 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + reusable skill) | 10 | *Chờ chốt cuối* |
+| | **Total (Tổng cộng)** | **100** | ***Chờ tự đánh giá cuối cùng*** |
 
 ---
 
 ## 3. Báo cáo Tổng hợp Kiểm thử (Test Summary Report)
 
-| API | Endpoint(s) | AI Generated (Audited) | Human Extended | Total Executed | Passed | Failed (Bugs Found) | Genuine Bugs Reported |
+| API | Endpoint(s) | AI Generated (Audited) | Extended (Batch 1) | Total Executed | Passed | Failed (Bugs Found) | Genuine Bugs Reported |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 (`25V / 4I / 9INC`) | 6 | 44 | 36 | 8 | 5 (`BUG-M3-01`..`05`) |
 | **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 (`26V / 3I / 9INC`) | 6 | 44 | 21 | 23 | 6 (`BUG-M3-06`..`11`) |
@@ -53,7 +55,8 @@
 │   ├── Main_Report.md                                         # Báo cáo kiểm thử API chính thức
 │   ├── CICD_Report.md                                         # Báo cáo tích hợp CI/CD & 2 commit mẫu (b34986f, 66f3e7c)
 │   ├── Bug_Report.md                                          # Báo cáo chi tiết 16 Genuine Bugs liên kết GitHub Issues
-│   └── AI_Critique_and_Audit_Report.md                        # Bài phê bình AI (261 từ) & Nhật ký AI Audit đầy đủ
+│   ├── AI_Critique_and_Audit_Report.md                        # Bài phê bình AI & Nhật ký AI Audit đầy đủ
+│   └── AI_Full_Transcript.md                                  # Phụ lục nguyên văn toàn bộ Prompts & AI Outputs trích xuất tự động
 ├── test-cases/
 │   ├── API1_FR05_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-05
 │   ├── API2_FR08_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-08
@@ -66,9 +69,10 @@
 │   ├── local.postman_environment.json                         # Environment chạy local (http://localhost:3000)
 │   ├── ci.postman_environment.json                            # Environment chạy CI (http://127.0.0.1:3000)
 │   ├── data_partitions.csv                                    # Dữ liệu kiểm thử hướng dữ liệu (Data-Driven CSV)
-│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman (132 ca)
-│   ├── newman-datadriven-report.html                          # Báo cáo HTML lượt chạy Data-Driven CSV
-│   └── evidence_screenshots/                                  # Thư mục lưu ảnh chụp Console, Mock, Monitor, Issues, CI/CD
+│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman kèm Console Logs (132 ca)
+│   ├── newman-datadriven-report.html                          # Báo cáo HTML lượt chạy Data-Driven CSV kèm Logs
+│   ├── header_verification_evidence.md                        # Bằng chứng xác thực tự động 100% X-Student-Id: 23120199
+│   └── evidence_screenshots/                                  # Thư mục lưu ảnh chụp Console, Issues, CI/CD
 ├── openapi/
 │   ├── eshop_m3_openapi.yaml                                  # Đặc tả chuyển đổi chuẩn OpenAPI 3.0.3
 │   └── openapi_audit_notes.md                                 # Biên bản kiểm duyệt thủ công file OpenAPI

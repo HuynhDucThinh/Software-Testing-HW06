@@ -185,9 +185,11 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 
 ---
 
-## 7. Danh sách Ca Kiểm thử Mở rộng Bổ sung (6 Ca — `TC-FR05-39` → `TC-FR05-44`)
+## 7. Danh sách Ca Kiểm thử Mở rộng Đợt 1 — Đề xuất bởi AI, Sinh viên Rà soát & Chuẩn hóa (6 Ca — `TC-FR05-39` → `TC-FR05-44`)
 
-### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng
+> **Ghi chú minh bạch nguồn gốc (Mục 4 & Mục 10):** 6 ca kiểm thử `TC-FR05-39..44` dưới đây thuộc nhóm *Extended (AI-Suggested, Student-Reviewed)*. Phần ca kiểm thử mở rộng do chính sinh viên tự thiết kế độc lập hoàn toàn bằng tay (tối thiểu $\ge 5$ ca mới) sẽ được bổ sung nối tiếp từ `TC-FR05-45` trở đi.
+
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng Đợt 1
 
 | Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -196,7 +198,7 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 | **TC-FR05-41** | EP / Engine Edge (`UTF-8 Case Sensitivity`) | Tìm kiếm từ khóa tiếng Việt viết HOA có dấu (`"BÀN PHÍM"`) trên nền SQLite | `GET /api/products?search=B%C3%80N%20PH%C3%8DM` | Sản phẩm `"Bàn phím cơ Keychron Q1"` (`id=5`) tồn tại | `200 OK` | Kiểm chứng khả năng tìm kiếm không phân biệt hoa/thường với tiếng Việt Unicode (`FR-05` thân thiện người dùng trả về `"Bàn phím cơ Keychron Q1"` thay vì bị giới hạn ASCII mặc định của SQLite `LIKE`). |
 | **TC-FR05-42** | State + Security (`Stored XSS` — `SEC-04`) | Lan truyền dữ liệu chứa chuỗi HTML/Script từ luồng tạo sản phẩm sang kết quả tìm kiếm | 1. Admin gọi `POST /api/products` tạo SP có `name = "CapSac <img src=x onerror=alert(1)>"` (`id = Z`)<br>2. `GET /api/products?search=CapSac`<br>3. *Teardown:* Admin gọi `DELETE /api/products/Z` | Có `adminToken` hợp lệ | `200 OK` | Phản hồi ở Bước 2 giữ nguyên định dạng `application/json` hợp lệ, tuân thủ `Product JSON Schema` và không gây lỗi parse JSON; Bước 3 xóa sạch SP `Z`. |
 | **TC-FR05-43** | Cross-Pool State (`Pool B` $\leftrightarrow$ `Pool A`) | Bảo toàn thông tin sản phẩm trên kết quả `search` xuyên suốt chu trình Đặt hàng (`FR-08`) & Hủy đơn (`FR-10`) | 1. `GET /api/products?search=Keychron` (lưu `price` ban đầu)<br>2. User gọi `POST /api/cart` thêm SP `id=5` $\rightarrow$ `POST /api/checkout` (tạo đơn `pending`) $\rightarrow$ `PUT /api/orders/:id/cancel` (`canceled`)<br>3. `GET /api/products?search=Keychron` | Có `userToken` hợp lệ (`test@eshop.com`) | `200 OK` | Sản phẩm `"Bàn phím cơ Keychron Q1"` ở Bước 3 giữ nguyên `id = 5`, `name`, `price = 4000000` và `category_id = 3`, không bị biến đổi ngoài ý muốn bởi giao dịch đơn hàng. |
-| **TC-FR05-44** | Security + State (`HTTP Verb Tampering` — `FR-12`, `SEC-03`) | Kiểm tra ranh giới phân quyền giữa đọc công khai và ghi quản trị trên cùng URI `/api/products` | 1. User thường (`role='user'`) gọi `DELETE /api/products/5` và `POST /api/products`<br>2. Gọi `GET /api/products?search=Keychron` để kiểm chứng trạng thái | Có `userToken` của tài khoản thường | `403` (Bước 1) & `200 OK` (Bước 2) | Bước 1 bị từ chối truy cập theo `FR-12` & `SEC-03` (`403 Forbidden`); Bước 2 xác nhận sản phẩm `id = 5` vẫn tồn tại nguyên vẹn trên kết quả tìm kiếm. |
+| **TC-FR05-44** | Security + State (`HTTP Verb Tampering` — `FR-12`, `SEC-03`) | Kiểm tra ranh giới phân quyền giữa đọc công khai và ghi quản trị trên cùng URI `/api/products` | 1. Admin tạo SP tạm `ProtectedProdM3` (`id = T`) để bảo toàn dữ liệu gốc<br>2. User thường (`role='user'`) gọi `POST /api/products` và `DELETE /api/products/T`<br>3. Gọi `GET /api/products?search=Keychron` kiểm chứng dữ liệu đọc công khai *(kèm Teardown dọn SP tạm)* | Có `adminToken` và `userToken` của tài khoản thường | `403` (Bước 2) & `200 OK` (Bước 3) | Bước 2 bị từ chối truy cập trên cả `POST` lẫn `DELETE` theo `FR-12` & `SEC-03` (`403 Forbidden`); Bước 3 xác nhận sản phẩm gốc `"Bàn phím cơ Keychron Q1"` (`id = 5`) vẫn hiển thị bình thường. |
 
 ---
 

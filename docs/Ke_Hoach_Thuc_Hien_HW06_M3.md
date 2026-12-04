@@ -227,8 +227,8 @@ Thiết kế Postman Collection chuyên nghiệp sử dụng ít nhất **7–8 
 2. **Tự vẽ Sơ đồ kiến trúc (BẮT BUỘC TỰ VẼ – Mục 7 & 11):**
    - Mở **Draw.io (diagrams.net)** hoặc **Excalidraw**, tự tay bố cục các khối, mũi tên luồng dữ liệu, cổng kiểm duyệt và xuất ra ảnh `generator_architecture.png` (kèm file gốc `.drawio` / `.excalidraw` để chứng minh chính chủ khi vấn đáp, có thể đính kèm thêm phiên bản Mermaid trong `.md`).
 3. **Viết Mã giả (Pseudocode) & Hiện thực Agent Skill (Khuyến khích mạnh):**
-   - Viết mã giả rõ ràng trong `agent-skill/design_and_pseudocode.md` và script mẫu `agent-skill/generator.py`.
-   - Đóng gói thành một **Agent Skill** hoàn chỉnh (thư mục `.agent/skills/eshop-api-test-generator/SKILL.md` + script hỗ trợ) và **quay 1 video ngắn (2–3 phút) đăng lên YouTube (Unlisted/Public)** trình diễn cảnh gọi Skill tự động sinh bộ test từ `api_specification.md` cho 1 API $\rightarrow$ Chèn link YouTube vào báo cáo để lấy trọn điểm tuyệt đối phần 4!
+   - Viết mã giả rõ ràng trong `.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md` và script mẫu `.agents/skills/eshop-api-test-generator/scripts/generator.py`.
+   - Đóng gói thành một **Agent Skill** hoàn chỉnh (thư mục `.agents/skills/eshop-api-test-generator/SKILL.md` + script hỗ trợ) và **quay 1 video ngắn (2–3 phút) đăng lên YouTube (Unlisted/Public)** trình diễn cảnh gọi Skill tự động sinh bộ test từ `api_specification.md` cho 1 API $\rightarrow$ Chèn link YouTube vào báo cáo để lấy trọn điểm tuyệt đối phần 4!
 - 📌 **Git Commit #15:** `feat(agent-skill): add self-drawn architecture diagram, pseudocode, and reusable test generator skill`
 
 ---
@@ -280,12 +280,14 @@ Theo Mục 17: **"Thiếu bất kỳ tài liệu bắt buộc nào sẽ bị 0 �
 │   ├── data_partitions.csv                    # File dữ liệu cho Data-Driven Collection Runner
 │   ├── newman-report.html                     # [Bắt buộc] Báo cáo HTML xuất từ Newman (khớp localhost/127.0.0.1)
 │   └── evidence_screenshots/                  # [Bắt buộc] Ảnh chụp Console chứng minh X-Student-Id, Mock Server, Monitor...
-├── agent-skill/
-│   ├── generator_architecture.png             # [Bắt buộc] Sơ đồ AI Test Generator TỰ VẼ (không dùng AI vẽ)
-│   ├── generator_architecture.drawio          # File gốc sơ đồ tự vẽ
-│   ├── design_and_pseudocode.md               # [Bắt buộc] Thiết kế chi tiết, Mermaid & Mã giả + Link video YouTube demo
-│   ├── generator.py                           # [Bắt buộc/Khuyến khích] Code/Pseudocode bộ sinh test
-│   └── skill/SKILL.md                         # [Khuyến khích] Reusable Agent Skill hoàn chỉnh
+├── .agents/skills/eshop-api-test-generator/                   # [Bắt buộc] Agent Skill mức G9.5
+│   ├── SKILL.md                                               # Quy trình kích hoạt & hướng dẫn Agent Skill
+│   ├── scripts/generator.py                                   # Code bộ sinh test tự động
+│   ├── references/
+│   │   ├── generator_architecture.png                         # [Bắt buộc] Sơ đồ AI Test Generator TỰ VẼ (không dùng AI vẽ)
+│   │   ├── generator_architecture.drawio                      # File gốc sơ đồ tự vẽ
+│   │   └── design_and_pseudocode.md                           # [Bắt buộc] Thiết kế chi tiết, Mermaid & Mã giả + Link video YouTube demo
+│   └── examples/                                              # Bộ test mẫu sinh tự động từ generator.py
 ├── openapi/                                   # [Tùy chọn cộng điểm]
 │   ├── eshop_m3_openapi.yaml                  # Đặc tả chuyển sang OpenAPI
 │   └── openapi_audit_notes.md                 # Ghi chú kiểm duyệt file OpenAPI

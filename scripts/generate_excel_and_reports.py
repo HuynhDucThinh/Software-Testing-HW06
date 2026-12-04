@@ -52,7 +52,13 @@ def parse_md_cases(md_path: Path) -> tuple[list[dict], dict[str, tuple[str, str]
         tc_id = re.sub(r"\*+", "", cols[0]).strip()
         # Distinguish main/extended test table (6 cols after TC ID) vs Audit table (3 cols after TC ID)
         if len(cols) == 7:
-            origin = "Human Extended" if int(tc_id.split("-")[-1]) >= 39 else "AI Generated (Audited)"
+            seq_num = int(tc_id.split("-")[-1])
+            if seq_num >= 45:
+                origin = "Human Extended (Student-Authored)"
+            elif seq_num >= 39:
+                origin = "Extended (AI-Suggested, Reviewed)"
+            else:
+                origin = "AI Generated (Audited)"
             cases.append({
                 "id": tc_id,
                 "origin": origin,
@@ -72,37 +78,37 @@ def parse_md_cases(md_path: Path) -> tuple[list[dict], dict[str, tuple[str, str]
 
 
 BUGS = [
-    ("BUG-M3-01", "API 1 (FR-05)", "GET /api/products?search=", "Critical", "SEC-01, SEC-04, SEC-05", "AI + Audit", "TC-FR05-25, 26, 27, 30",
+    ("BUG-M3-01", "API 1 (FR-05)", "GET /api/products?search=", "Critical", "SEC-01, SEC-04, SEC-05", "Initial (Audited)", "TC-FR05-25, 26, 27, 30",
      "SQL Injection nối chuỗi trực tiếp trên tham số search cho phép trích xuất toàn bộ email & mật khẩu plaintext bảng users qua UNION SELECT và trả HTML lỗi SQLITE_ERROR."),
-    ("BUG-M3-02", "API 1 (FR-05)", "GET /api/products?search=%25", "Medium", "SEC-05, FR-05", "Human Extended", "TC-FR05-39",
+    ("BUG-M3-02", "API 1 (FR-05)", "GET /api/products?search=%25", "Medium", "SEC-05, FR-05", "Extended (TC-39)", "TC-FR05-39",
      "Thiếu ESCAPE ký tự đại diện '%' trong toán tử SQL LIKE khiến truy vấn '?search=%25' trả về toàn bộ sản phẩm dù không tên nào chứa dấu %."),
-    ("BUG-M3-03", "API 1 (FR-05)", "GET /api/products?search=", "Medium", "FR-05", "Human Extended", "TC-FR05-41",
+    ("BUG-M3-03", "API 1 (FR-05)", "GET /api/products?search=", "Medium", "FR-05", "Extended (TC-41)", "TC-FR05-41",
      "Tìm kiếm từ khóa tiếng Việt viết HOA có dấu ('BÀN PHÍM') trả về mảng rỗng [] do giới hạn mặc định ASCII-only case-insensitive của SQLite LIKE."),
-    ("BUG-M3-04", "API 1 (FR-05)", "POST /api/admin/import-products -> GET /api/products", "High", "FR-16, FR-05", "AI + Audit", "TC-FR05-23",
+    ("BUG-M3-04", "API 1 (FR-05)", "POST /api/admin/import-products -> GET /api/products", "High", "FR-16, FR-05", "Initial (Audited)", "TC-FR05-23",
      "Vi phạm giao dịch nguyên tử (Atomic Rollback): khi batch import CSV có dòng lỗi, các dòng hợp lệ trước đó vẫn bị chèn vào DB và xuất hiện trên kết quả tìm kiếm."),
-    ("BUG-M3-05", "API 1 (FR-05)", "POST/PUT/DELETE /api/products", "Critical", "FR-12, SEC-02, SEC-03", "Human Extended", "TC-FR05-44",
-     "Broken Access Control trên /api/products: thiếu hoàn toàn middleware xác thực JWT và kiểm tra role='admin', cho phép User thường hoặc khách chưa đăng nhập xóa/sửa sản phẩm."),
-    ("BUG-M3-06", "API 2 (FR-08)", "POST /api/checkout (+ POST /api/cart)", "Critical", "FR-08, SEC-06", "AI + Human Extended", "TC-FR08-11, 12, 13, 28, 39, 43",
+    ("BUG-M3-05", "API 1 (FR-05)", "POST/PUT/DELETE /api/products", "Critical", "FR-12, SEC-02, SEC-03", "Extended (TC-44)", "TC-FR05-44",
+     "Broken Access Control trên /api/products: thiếu hoàn toàn middleware xác thực JWT và kiểm tra role='admin', cho phép User thường gọi POST thêm mới hoặc DELETE xóa sản phẩm."),
+    ("BUG-M3-06", "API 2 (FR-08)", "POST /api/checkout (+ POST /api/cart)", "Critical", "FR-08, SEC-06", "Initial + Extended", "TC-FR08-11, 12, 13, 28, 39, 43",
      "Lỗ hổng Price Tampering trực tiếp & gián tiếp: Backend không tự tính lại total_amount từ bảng products mà lưu thẳng giá trị từ client (null, 0đ, -500.000đ, 1đ cho MacBook 45M, giá giả 1.000đ từ giỏ, và quantity âm -1)."),
-    ("BUG-M3-07", "API 2 (FR-08)", "POST /api/checkout & GET /api/cart", "High", "FR-08", "AI + Human Extended", "TC-FR08-03, 17, 18, 38, 40, 41",
-     "Quản lý trạng thái giỏ hàng lỗi toàn diện: cho phép Checkout khi giỏ trống, không xóa giỏ hàng sau Checkout, bị Race Condition nhân đôi đơn hàng và cho phép thanh toán cả sản phẩm đã bị Admin xóa."),
-    ("BUG-M3-08", "API 2 (FR-08)", "POST /api/checkout", "Medium", "FR-08", "AI + Audit", "TC-FR08-04..08, 14, 36",
+    ("BUG-M3-07", "API 2 (FR-08)", "POST /api/checkout & GET /api/cart", "High", "FR-08", "Initial + Extended", "TC-FR08-03, 17, 18, 38, 40, 41",
+     "Quản lý trạng thái giỏ hàng lỗi toàn diện: cho phép Checkout khi giỏ trống, không xóa giỏ hàng sau Checkout (dẫn đến gửi đồng thời 2 request tạo 2 đơn trùng lặp; TOCTOU chưa thể tách biệt khi thiếu xóa giỏ) và cho phép thanh toán cả sản phẩm đã bị Admin xóa."),
+    ("BUG-M3-08", "API 2 (FR-08)", "POST /api/checkout", "Medium", "FR-08", "Initial (Audited)", "TC-FR08-04..08, 14, 36",
      "Thiếu hoàn toàn kiểm tra hợp lệ trường bắt buộc shipping_address: chấp nhận chuỗi rỗng '', khoảng trắng, null, kiểu mảng Array và body {} tạo đơn rác trong DB."),
-    ("BUG-M3-09", "API 2 (FR-08)", "POST /api/cart -> POST /api/checkout", "Medium", "FR-07, FR-08", "AI + Audit", "TC-FR08-19",
+    ("BUG-M3-09", "API 2 (FR-08)", "POST /api/cart -> POST /api/checkout", "Medium", "FR-07, FR-08", "Initial (Audited)", "TC-FR08-19",
      "Thêm trùng một sản phẩm nhiều lần vào giỏ hàng đẩy thành nhiều phần tử rời rạc thay vì gộp dòng và cộng dồn quantity theo FR-07."),
-    ("BUG-M3-10", "API 2 (FR-08)", "PUT /api/orders/:id/cancel & /api/admin/orders/:id/status", "High", "FR-10", "AI + Audit", "TC-FR08-21, 23",
+    ("BUG-M3-10", "API 2 (FR-08)", "PUT /api/orders/:id/cancel & /api/admin/orders/:id/status", "High", "FR-10", "Initial (Audited)", "TC-FR08-21, 23",
      "Vi phạm máy trạng thái đơn hàng FR-10: cho phép User tự hủy đơn đang ở trạng thái 'shipping' và cho phép Admin chuyển ngược từ trạng thái kết thúc 'canceled' sang 'delivered'."),
-    ("BUG-M3-11", "API 2 (FR-08)", "GET /api/orders/:id", "Critical", "FR-11, SEC-02", "Human Extended", "TC-FR08-42",
+    ("BUG-M3-11", "API 2 (FR-08)", "GET /api/orders/:id", "Critical", "FR-11, SEC-02", "Extended (TC-42)", "TC-FR08-42",
      "Lỗ hổng Unauthenticated IDOR nghiêm trọng: GET /api/orders/:id không kiểm tra JWT lẫn quyền sở hữu user_id, cho phép User B xem toàn bộ địa chỉ và tổng tiền đơn hàng của User A."),
-    ("BUG-M3-12", "API 3 (FR-17)", "POST/DELETE /api/admin/coupons & GET /api/coupons", "Critical", "FR-12, SEC-03", "AI + Audit", "TC-FR17-27, 28, 29",
+    ("BUG-M3-12", "API 3 (FR-17)", "POST/DELETE /api/admin/coupons & GET /api/coupons", "Critical", "FR-12, SEC-03", "Initial (Audited)", "TC-FR17-27, 28, 29",
      "Lỗ hổng leo thang đặc quyền (Broken Function Level Authorization): cả 3 API quản trị mã giảm giá chỉ kiểm tra có JWT mà bỏ quên kiểm tra role === 'admin', cho phép User thường tạo mã giảm 100%, xem toàn bộ mã và xóa mã hệ thống."),
-    ("BUG-M3-13", "API 3 (FR-17)", "POST /api/admin/coupons", "Medium", "FR-17", "AI + Human Extended", "TC-FR17-03..07, 09, 11..13, 38, 41, 44",
+    ("BUG-M3-13", "API 3 (FR-17)", "POST /api/admin/coupons", "Medium", "FR-17", "Initial + Extended", "TC-FR17-03..07, 09, 11..13, 38, 41, 44",
      "Thiếu toàn bộ validation đầu vào khi tạo coupon (nhận code rỗng, sai enum type, discount <= 0 hoặc 101%, min_order < 0, ngày sai, đổi max_uses=0 thành 1, cho trùng mã thường 'save10', nhận số thực 1.5) và trả 500 lộ SQLITE_CONSTRAINT khi trùng SAVE10."),
-    ("BUG-M3-14", "API 3 (FR-17)", "DELETE /api/admin/coupons/:id", "Low", "FR-17", "AI + Audit", "TC-FR17-16, 17, 23",
+    ("BUG-M3-14", "API 3 (FR-17)", "DELETE /api/admin/coupons/:id", "Low", "FR-17", "Initial (Audited)", "TC-FR17-16, 17, 23",
      "DELETE /api/admin/coupons/:id không kiểm tra this.changes === 0, luôn trả 200 OK giả tạo ngay cả khi xóa ID không tồn tại (99999), ID chữ ('abc'), hoặc xóa lặp lần 2."),
-    ("BUG-M3-15", "API 3 (FR-17)", "POST /api/apply-coupon", "High", "FR-09, FR-17", "AI + Human Extended", "TC-FR17-19, 20, 39",
+    ("BUG-M3-15", "API 3 (FR-17)", "POST /api/apply-coupon", "High", "FR-09, FR-17", "Initial + Extended", "TC-FR17-19, 20, 39",
      "Sai công thức tính giảm giá & biên ngưỡng: (1) Loại percent tính total*(1 - discount_value) làm mã 20% biến đơn 500k thành 10 triệu; (2) Dùng '>' thay vì '>=' từ chối đơn bằng đúng min_order_amount; (3) Loại fixed lớn hơn tổng đơn gây âm tiền thanh toán (-350.000đ)."),
-    ("BUG-M3-16", "API 3 (FR-17)", "POST /api/apply-coupon", "Critical", "FR-09 (C4, C5), SEC-02", "Human Extended", "TC-FR17-42",
+    ("BUG-M3-16", "API 3 (FR-17)", "POST /api/apply-coupon", "Critical", "FR-09 (C4, C5), SEC-02", "Extended (TC-42)", "TC-FR17-42",
      "Lỗ hổng bỏ qua xác thực JWT (C4) và IDOR qua req.body.user_id trên POST /api/apply-coupon cho phép khách không đăng nhập hoặc sửa user_id=999 để vượt giới hạn max_uses_per_user (C5) vô hạn lần."),
 ]
 
@@ -146,7 +152,7 @@ def main() -> None:
     ws_sum.title = "Test_Summary"
     ws_sum.append([
         "API", "Endpoint chính", "AI Generated", "Audit: VALID", "Audit: INVALID (Fixed)",
-        "Audit: INCOMPLETE (Fixed)", "Human Extended", "Total Executed", "Passed", "Failed (Bugs Hit)", "Genuine Bugs Reported"
+        "Audit: INCOMPLETE (Fixed)", "Extended Cases", "Total Executed", "Passed", "Failed (Bugs Hit)", "Genuine Bugs Reported"
     ])
 
     api_configs = [
@@ -158,8 +164,8 @@ def main() -> None:
     totals = [0] * 9
     for sheet_name, api_label, endpoint, md_file, bug_cnt in api_configs:
         cases, audit_map = parse_md_cases(md_file)
-        ai_cnt = sum(1 for c in cases if c["origin"].startswith("AI"))
-        ext_cnt = sum(1 for c in cases if c["origin"] == "Human Extended")
+        ai_cnt = sum(1 for c in cases if c["origin"] == "AI Generated (Audited)")
+        ext_cnt = sum(1 for c in cases if "Extended" in c["origin"])
         valid_cnt = sum(1 for v in audit_map.values() if v[0] == "VALID")
         inv_cnt = sum(1 for v in audit_map.values() if v[0] == "INVALID")
         inc_cnt = sum(1 for v in audit_map.values() if v[0] == "INCOMPLETE")
@@ -177,7 +183,7 @@ def main() -> None:
             "Ghi chú Kiểm duyệt (Audit)", "Kết quả Thực thi (Newman)", "Chi tiết Thực tế (localhost:3000)"
         ])
         for c in cases:
-            aud_label, aud_note = audit_map.get(c["id"], ("N/A (Human Extended)", "Ca kiểm thử mở rộng bổ sung ở Bước 3"))
+            aud_label, aud_note = audit_map.get(c["id"], ("N/A (Extended)", "Ca kiểm thử mở rộng bổ sung ngoài 38 ca ban đầu"))
             status_exec, actual_detail = newman_res.get(c["id"], ("NOT RUN", ""))
             ws.append([
                 c["id"], c["origin"], c["technique"], c["title"], c["steps"],
