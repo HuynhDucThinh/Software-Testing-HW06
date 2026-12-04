@@ -54,10 +54,9 @@
 │   └── examples/                                              # Các bộ test mẫu sinh tự động từ generator.py
 ├── reports/
 │   ├── Main_Report.md / Main_Report.pdf                       # Báo cáo kiểm thử API chính thức (Markdown & PDF)
-│   ├── CICD_Report.md                                         # Báo cáo tích hợp CI/CD & 2 commit mẫu (b34986f, 66f3e7c)
-│   ├── Bug_Report.md                                          # Báo cáo chi tiết 19 Genuine Bugs liên kết GitHub Issues
-│   ├── GITHUB_ISSUES_TEMPLATES.md                             # Bộ mẫu tạo nhanh 19 GitHub Issues chuẩn hóa
-│   ├── AI_Critique_and_Audit_Report.md / .pdf                 # Bài phê bình AI (258 từ) & Nhật ký AI Audit (MD & PDF)
+│   ├── CICD_Report.md                                         # Báo cáo tích hợp CI/CD & 2 commit mẫu kèm ảnh chụp Actions
+│   ├── Bug_Report.md                                          # Báo cáo chi tiết 19 Genuine Bugs & ảnh chụp GitHub Issues (#1..#19)
+│   ├── AI_Critique_and_Audit_Report.md / .pdf                 # Bài phê bình AI (272 từ) & Nhật ký AI Audit (MD & PDF)
 │   └── AI_Full_Transcript.md                                  # Phụ lục nguyên văn toàn bộ Prompts & AI Outputs
 ├── test-cases/
 │   ├── API1_FR05_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-05

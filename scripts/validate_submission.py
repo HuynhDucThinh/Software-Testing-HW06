@@ -27,7 +27,6 @@ REQUIRED_FILES = [
     "reports/Main_Report.pdf",
     "reports/CICD_Report.md",
     "reports/Bug_Report.md",
-    "reports/GITHUB_ISSUES_TEMPLATES.md",
     "reports/AI_Critique_and_Audit_Report.md",
     "reports/AI_Critique_and_Audit_Report.pdf",
     "reports/AI_Full_Transcript.md",
@@ -134,9 +133,11 @@ def run_audit() -> tuple[list[str], list[str]]:
         pending_manual.append("Self-drawn diagram missing: .agents/skills/eshop-api-test-generator/references/generator_architecture.png")
 
     shots_dir = ROOT / "postman" / "evidence_screenshots"
-    pngs = list(shots_dir.glob("*.png")) + list(shots_dir.glob("*.jpg"))
-    if len(pngs) == 0:
-        pending_manual.append("Screenshots missing in postman/evidence_screenshots/ (Postman Console X-Student-Id, GitHub Issues, CI/CD runs)")
+    for req_shot in ("github_issues_list.png", "cicd_actions_overview.png", "cicd_run1_failing.png", "cicd_run2_passing.png"):
+        if not (shots_dir / req_shot).exists():
+            errors.append(f"Missing GitHub/CI screenshot: postman/evidence_screenshots/{req_shot}")
+    if not (shots_dir / "postman_console_student_id.png").exists():
+        pending_manual.append("Postman Console GUI screenshot missing: postman/evidence_screenshots/postman_console_student_id.png")
 
     return errors, pending_manual
 

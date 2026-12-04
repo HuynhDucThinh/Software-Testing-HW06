@@ -30,7 +30,7 @@ Theo đúng yêu cầu tại Mục 6 và Mục 14 của đề bài, hai commit m
 
 | Tiêu chí đối chiếu | Lần chạy mẫu #1 (1 Test Case Failing) | Lần chạy mẫu #2 (All Test Cases Passing) |
 | :--- | :--- | :--- |
-| **Commit Hash** | [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) | [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) |
+| **Commit Hash & Run Link** | [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) ([Run `46603572347`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603572347)) | [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) ([Run `46603650297`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603650297)) |
 | **Thông điệp Commit** | `ci: add GitHub Actions workflow and sample run 1 with 1 failing test case (TC-FR17-27)` | `ci: quarantine known defect TC-FR17-27 so all 79 regression API test cases pass` |
 | **Số lượng Request thực thi** | `83` requests (`3 Setup` + `80 API Test Cases`) | `82` requests (`3 Setup` + `79 API Test Cases`) + `8 Data-Driven Iterations` |
 | **Kết quả Assertions** | `165` Pass / **`1` Fail** (`script_errors: 0`) | **`164` Pass / `0` Fail** + **`8/8` Data-Driven Pass** |
@@ -46,12 +46,13 @@ Theo đúng yêu cầu tại Mục 6 và Mục 14 của đề bài, hai commit m
 
 ---
 
-## 3. Minh chứng Ảnh chụp Màn hình GitHub Actions
+## 3. Minh chứng Ảnh chụp Màn hình Thực tế trên GitHub Actions
 
-> *Lưu ảnh chụp màn hình từ trang `https://github.com/HuynhDucThinh/Software-Testing-HW06/actions` vào thư mục `postman/evidence_screenshots/` để hiển thị trực tiếp tại đây:*
-> 1. **Tổng quan 2 lần chạy trên tab GitHub Actions (Commit mẫu #1 Failed `b34986f` & Commit mẫu #2 Passed `66f3e7c`):**  
->    `![GitHub Actions Overview](../postman/evidence_screenshots/cicd_actions_overview.png)`
-> 2. **Chi tiết log Newman của Commit mẫu #1 (`b34986f` — hiển thị 1 test case `TC-FR17-27` failing):**  
->    `![CI Run 1 Failing](../postman/evidence_screenshots/cicd_run1_failing.png)`
-> 3. **Chi tiết log Newman & Artifacts của Commit mẫu #2 (`66f3e7c` — hiển thị 100% test cases passing):**  
->    `![CI Run 2 Passing](../postman/evidence_screenshots/cicd_run2_passing.png)`
+### 3.1 Tổng quan lịch sử các lần chạy trên tab GitHub Actions (bao gồm Commit mẫu #1 Failed `b34986f` và Commit mẫu #2 Passed `66f3e7c`)
+![Tổng quan lịch sử chạy GitHub Actions](../postman/evidence_screenshots/cicd_actions_overview.png)
+
+### 3.2 Chi tiết log Newman của Commit mẫu #1 (`b34986f` — Run `46603572347`: 1 test case `TC-FR17-27` failing)
+![Chi tiết lần chạy CI mẫu 1 có 1 ca thất bại](../postman/evidence_screenshots/cicd_run1_failing.png)
+
+### 3.3 Chi tiết kết quả & Build Artifact của Commit mẫu #2 (`66f3e7c` — Run `46603650297`: 100% test cases passing)
+![Chi tiết lần chạy CI mẫu 2 đạt 100%](../postman/evidence_screenshots/cicd_run2_passing.png)

@@ -129,8 +129,12 @@
 
 ### 5.1 Tích hợp CI/CD với 2 Commit Mẫu (Chi tiết tại [`reports/CICD_Report.md`](./CICD_Report.md))
 - File cấu hình [`.github/workflows/api-tests.yml`](../.github/workflows/api-tests.yml) tự động dựng server `eshop-sut` trên `http://127.0.0.1:3000`, chạy Newman kèm `X-Student-Id: 23120199` và xuất HTML Artifact:
-  - **Commit mẫu #1 (`b34986f` — 1 Test Case Failing):** Giữ cổng kiểm tra bảo mật `TC-FR17-27` kích hoạt trên CI $\rightarrow$ Pipeline bắt trúng lỗi thiếu kiểm tra quyền Admin (`1 assertion failed`, exit code `1`).
-  - **Commit mẫu #2 (`66f3e7c` — All Test Cases Passing):** Cách ly lỗi SUT đã ghi nhận sang Issue Tracker $\rightarrow$ Toàn bộ **79 ca hồi quy (`164 assertions`) + 8 lượt Data-Driven CSV** chạy đạt **100% (`0 failed`)** *(phiên bản mở rộng hiện tại trên nhánh `main` chạy đạt 100% với 83 ca hồi quy / 172 assertions)*.
+  - **Commit mẫu #1 (`b34986f` — [Run `46603572347`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603572347) — 1 Test Case Failing):** Giữ cổng kiểm tra bảo mật `TC-FR17-27` kích hoạt trên CI $\rightarrow$ Pipeline bắt trúng lỗi thiếu kiểm tra quyền Admin (`1 assertion failed`, exit code `1`).
+  - **Commit mẫu #2 (`66f3e7c` — [Run `46603650297`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603650297) — All Test Cases Passing):** Cách ly lỗi SUT đã ghi nhận sang Issue Tracker $\rightarrow$ Toàn bộ **79 ca hồi quy (`164 assertions`) + 8 lượt Data-Driven CSV** chạy đạt **100% (`0 failed`)** *(phiên bản mở rộng hiện tại trên nhánh `main` chạy đạt 100% với 83 ca hồi quy / 172 assertions)*.
+
+![Minh chứng 19 GitHub Issues đã đăng tải](../postman/evidence_screenshots/github_issues_list.png)
+
+![Minh chứng lịch sử chạy CI/CD trên GitHub Actions](../postman/evidence_screenshots/cicd_actions_overview.png)
 
 ### 5.2 Thiết kế & Hiện thực Agent Skill (`G9.5 — Create`)
 - Đóng gói chuẩn tự động nhận diện tại [`.agents/skills/eshop-api-test-generator/`](../.agents/skills/eshop-api-test-generator/):
@@ -142,7 +146,7 @@
 ## 6. Liên kết Hồ sơ Đính kèm & Tài liệu Tham khảo
 
 ### Danh mục Hồ sơ Đính kèm
-- **Báo cáo Lỗi & GitHub Issues (19 Genuine Bugs):** [`reports/Bug_Report.md`](./Bug_Report.md) | [`scripts/reproduce_bugs.py`](../scripts/reproduce_bugs.py) | [`reports/GITHUB_ISSUES_TEMPLATES.md`](./GITHUB_ISSUES_TEMPLATES.md)
+- **Báo cáo Lỗi & GitHub Issues (19 Genuine Bugs — Issues `#1..#19`):** [`reports/Bug_Report.md`](./Bug_Report.md) | [`scripts/reproduce_bugs.py`](../scripts/reproduce_bugs.py) | `https://github.com/HuynhDucThinh/Software-Testing-HW06/issues`
 - **Bảng Đối chiếu Minh chứng Đánh giá:** [`EVIDENCE_INDEX.md`](../EVIDENCE_INDEX.md)
 - **Báo cáo CI/CD GitHub Actions:** [`reports/CICD_Report.md`](./CICD_Report.md) | `https://github.com/HuynhDucThinh/Software-Testing-HW06/actions`
 - **Phụ lục Bắt buộc — AI Critique & AI Audit Report:** [`reports/AI_Critique_and_Audit_Report.md`](./AI_Critique_and_Audit_Report.md) *(kèm nguyên văn lịch sử hội thoại tại [`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md))*

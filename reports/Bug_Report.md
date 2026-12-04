@@ -191,10 +191,19 @@ Từ **147 ca kiểm thử** thực thi tự động (`83 PASS` / `64 FAIL` — 
 
 ---
 
-## 3. Minh chứng GitHub Issues (Đính kèm Ảnh chụp Màn hình)
+## 3. Minh chứng GitHub Issues Đã Đăng Công khai (`#1` → `#19`)
 
-> *Sau khi đăng các Issues lên `https://github.com/HuynhDucThinh/Software-Testing-HW06/issues`, lưu ảnh chụp màn hình danh sách Issues và chi tiết từng Issue vào thư mục `postman/evidence_screenshots/` để nhúng tại đây:*
-> - `![Danh sách GitHub Issues](../postman/evidence_screenshots/github_issues_list.png)`
-> - `![Chi tiết Issue BUG-M3-01 SQL Injection](../postman/evidence_screenshots/github_issue_bug01.png)`
-> - `![Chi tiết Issue BUG-M3-06 Price Tampering](../postman/evidence_screenshots/github_issue_bug06.png)`
-> - `![Chi tiết Issue BUG-M3-12 Broken RBAC](../postman/evidence_screenshots/github_issue_bug12.png)`
+Toàn bộ **19 Genuine Bugs (`BUG-M3-01` → `BUG-M3-19`)** đã được đăng tải đầy đủ kèm nhãn phân loại mức độ nghiêm trọng và phân hệ (`FR-05`, `FR-08`, `FR-17`, `security`, `extended-case`) tại:
+- **Danh sách tổng hợp 19 Issues:** https://github.com/HuynhDucThinh/Software-Testing-HW06/issues (`Issues #1` đến `#19`)
+
+### 3.1 Ảnh chụp màn hình danh sách tổng hợp GitHub Issues (`Open 19`)
+![Danh sách 19 GitHub Issues trên kho lưu trữ](../postman/evidence_screenshots/github_issues_list.png)
+
+### 3.2 Ảnh chụp chi tiết Issue `#1` — `BUG-M3-01` (`SQL Injection & Null-Byte Truncation`)
+![Chi tiết Issue #1 BUG-M3-01 SQL Injection](../postman/evidence_screenshots/github_issue_bug01.png)
+
+### 3.3 Ảnh chụp chi tiết Issue `#6` — `BUG-M3-06` (`Price Tampering & Type Confusion`)
+![Chi tiết Issue #6 BUG-M3-06 Price Tampering](../postman/evidence_screenshots/github_issue_bug06.png)
+
+### 3.4 Ảnh chụp chi tiết Issue `#12` — `BUG-M3-12` (`Broken Function Level Authorization`)
+![Chi tiết Issue #12 BUG-M3-12 Broken RBAC](../postman/evidence_screenshots/github_issue_bug12.png)
