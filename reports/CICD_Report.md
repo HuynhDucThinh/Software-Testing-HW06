@@ -28,28 +28,28 @@ Pipeline tự động hóa kiểm thử API được thiết kế trên nền t�
 
 Theo đúng yêu cầu tại Mục 6 và Mục 14 của đề bài, hai commit mẫu độc lập đã được thực thi trên GitHub Actions:
 
-| Tiêu chí đối chiếu | Lần chạy mẫu #1 (1 Test Case Failing ❌) | Lần chạy mẫu #2 (All Test Cases Passing ✅) |
+| Tiêu chí đối chiếu | Lần chạy mẫu #1 (1 Test Case Failing) | Lần chạy mẫu #2 (All Test Cases Passing) |
 | :--- | :--- | :--- |
 | **Commit Hash** | [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) | [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) |
 | **Thông điệp Commit** | `ci: add GitHub Actions workflow and sample run 1 with 1 failing test case (TC-FR17-27)` | `ci: quarantine known defect TC-FR17-27 so all 79 regression API test cases pass` |
 | **Số lượng Request thực thi** | `83` requests (`3 Setup` + `80 API Test Cases`) | `82` requests (`3 Setup` + `79 API Test Cases`) + `8 Data-Driven Iterations` |
 | **Kết quả Assertions** | `165` Pass / **`1` Fail** (`script_errors: 0`) | **`164` Pass / `0` Fail** + **`8/8` Data-Driven Pass** |
-| **Trạng thái Pipeline** | **Failed (Đỏ ❌ — Exit code `1`)** | **Success (Xanh ✅ — Exit code `0`)** |
+| **Trạng thái Pipeline** | **Failed (Exit code `1`)** | **Success (Exit code `0`)** |
 
 ### 2.1 Giải thích Lần chạy mẫu #1 — Có 1 Ca Kiểm thử Thất bại (`b34986f`)
 - **Nội dung:** Bộ kiểm thử CI bao gồm toàn bộ 79 ca hồi quy hợp chuẩn trên cả 3 API (`FR-05`, `FR-08`, `FR-17`) cộng thêm cổng kiểm tra bảo mật **`TC-FR17-27`** (*Chặn tài khoản User thường `role='user'` gọi `POST /api/admin/coupons`*).
-- **Kết quả trên CI:** Do Backend `eshop-sut` thiếu kiểm tra `req.user.role === 'admin'` (`BUG-M3-12` vi phạm `FR-12` & `SEC-03`), server trả về `200 OK` thay vì `403 Forbidden`. Newman lập tức bắt trúng lỗi duy nhất này (`1 assertion failed`), trả mã thoát `1` làm dừng bước CI và đánh dấu đỏ ❌, đồng thời vẫn tải lên báo cáo `newman-ci-report.html` trong phần Artifacts.
+- **Kết quả trên CI:** Do Backend `eshop-sut` thiếu kiểm tra `req.user.role === 'admin'` (`BUG-M3-12` vi phạm `FR-12` & `SEC-03`), server trả về `200 OK` thay vì `403 Forbidden`. Newman lập tức bắt trúng lỗi duy nhất này (`1 assertion failed`), trả mã thoát `1` làm dừng bước CI ở trạng thái Failed, đồng thời vẫn tải lên báo cáo `newman-ci-report.html` trong phần Artifacts.
 
 ### 2.2 Giải thích Lần chạy mẫu #2 — Toàn bộ Ca Kiểm thử Đạt 100% (`66f3e7c`)
 - **Nội dung:** Sau khi lỗi bảo mật ở `TC-FR17-27` đã được ghi nhận chính thức sang hệ thống theo dõi lỗi (`GitHub Issues — BUG-M3-12`) và lưu giữ trong bộ kiểm toán đầy đủ `EShop_M3_Collection.json`, ca lỗi đã biết của SUT được cách ly (*quarantine*) khỏi cổng hồi quy CI (`--mode all-pass`).
-- **Kết quả trên CI:** Toàn bộ **79 ca kiểm thử API hồi quy** trải đều trên `FR-05`, `FR-08`, `FR-17` (`164 assertions`, bao gồm cả xác thực `X-Student-Id: 23120199` và `JSON Schema Validation`) cùng **8 lượt chạy Data-Driven CSV** đều vượt qua **100% (`0 failed`)**, toàn bộ 8 bước trên GitHub Actions chuyển sang trạng thái xanh ✅.
+- **Kết quả trên CI:** Toàn bộ **79 ca kiểm thử API hồi quy** trải đều trên `FR-05`, `FR-08`, `FR-17` (`164 assertions`, bao gồm cả xác thực `X-Student-Id: 23120199` và `JSON Schema Validation`) cùng **8 lượt chạy Data-Driven CSV** đều vượt qua **100% (`0 failed`)**, toàn bộ 8 bước trên GitHub Actions hoàn tất ở trạng thái Passed.
 
 ---
 
 ## 3. Minh chứng Ảnh chụp Màn hình GitHub Actions
 
 > *Lưu ảnh chụp màn hình từ trang `https://github.com/HuynhDucThinh/Software-Testing-HW06/actions` vào thư mục `postman/evidence_screenshots/` để hiển thị trực tiếp tại đây:*
-> 1. **Tổng quan 2 lần chạy trên tab GitHub Actions (1 Đỏ ❌ `b34986f` & 1 Xanh ✅ `66f3e7c`):**  
+> 1. **Tổng quan 2 lần chạy trên tab GitHub Actions (Commit mẫu #1 Failed `b34986f` & Commit mẫu #2 Passed `66f3e7c`):**  
 >    `![GitHub Actions Overview](../postman/evidence_screenshots/cicd_actions_overview.png)`
 > 2. **Chi tiết log Newman của Commit mẫu #1 (`b34986f` — hiển thị 1 test case `TC-FR17-27` failing):**  
 >    `![CI Run 1 Failing](../postman/evidence_screenshots/cicd_run1_failing.png)`

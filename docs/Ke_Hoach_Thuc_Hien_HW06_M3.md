@@ -48,7 +48,7 @@ Trước khi bắt tay vào làm, cần thiết lập ngay quy trình để khô
 4. **Cài đặt công cụ kiểm thử:**
    - Cài đặt **Postman Desktop**, **Node.js**, **Newman** và gói xuất báo cáo HTML đẹp: `npm install -g newman newman-reporter-htmlextra`.
 5. **Tạo công cụ/quy tắc lưu nhật ký AI tự động** (phục vụ AI Audit Report).
-6. 📌 **Git Commit #1:** `chore: initialize repository structure, local SUT config, and AI audit template`
+6. **Git Commit #1:** `chore: initialize repository structure, local SUT config, and AI audit template`
 
 ---
 
@@ -70,7 +70,7 @@ Thực hiện chuỗi **5 lượt Prompt riêng biệt** (không gộp chung):
   - Rò rỉ thông tin nhạy cảm trong response hoặc stack trace khi truyền tham số dị dạng (`SEC`).
   - Tấn công cạn kiệt tài nguyên / DoS qua phân trang (`limit=1000000` hoặc chuỗi regex phức tạp).
 - **Prompt 5 (Schema Validation – khoảng 5–6 cases):** Yêu cầu AI sinh các ca kiểm thử xác thực JSON Schema nghiêm ngặt cho phản hồi `200 OK` (có kết quả & rỗng) và `400 Bad Request` (kiểu dữ liệu `id`, `name`, `price > 0`, cấu trúc `pagination`, không dư thừa trường ẩn).
-- 📌 **Git Commit #2:** `feat(api1-fr05): generate raw AI test cases step-by-step for GET /api/products`
+- **Git Commit #2:** `feat(api1-fr05): generate raw AI test cases step-by-step for GET /api/products`
 
 #### Bước 1.2 – Kiểm duyệt thủ công (Human Audit)
 - Mở bảng Excel và file Markdown, chấm từng test case do AI sinh ra theo 3 nhãn:
@@ -78,7 +78,7 @@ Thực hiện chuỗi **5 lượt Prompt riêng biệt** (không gộp chung):
   - `INVALID`: AI bịa đặt tham số không có trong `api_specification.md`, đoán sai status code (ví dụ tìm không thấy sản phẩm nhưng AI kỳ vọng `404` thay vì `200` kèm mảng rỗng `[]`), sai endpoint.
   - `INCOMPLETE`: Thiếu dữ liệu tiền điều kiện (precondition), thiếu kiểm tra chi tiết body/schema, hoặc chỉ kiểm tra status code chung chung.
 - Viết lý do cụ thể cho từng dòng và **chỉnh sửa toàn bộ** các ca `INVALID` / `INCOMPLETE` thành bản chuẩn để thực thi.
-- 📌 **Git Commit #3:** `docs(api1-fr05): audit and refine AI-generated test cases`
+- **Git Commit #3:** `docs(api1-fr05): audit and refine AI-generated test cases`
 
 #### Bước 1.3 – Tự mở rộng thêm $\ge 5$ Test Cases mà AI bỏ sót (Extend)
 Thiết kế ít nhất **5–7 test cases nâng cao** kèm giải thích lý do AI bỏ sót (do AI thiên lệch về luồng đơn lẻ, thiếu ngữ cảnh cơ sở dữ liệu thực tế hoặc tiếng Việt):
@@ -87,7 +87,7 @@ Thiết kế ít nhất **5–7 test cases nâng cao** kèm giải thích lý do
 3. **SQL Injection qua tham số `sort` / `order`:** AI thường chỉ nhồi SQLi vào `search` (nơi hay dùng prepared statement) mà quên `ORDER BY` (nơi lập trình viên hay nối chuỗi trực tiếp gây lỗi `500` hoặc blind SQLi).
 4. **Trạng thái chuyển tiếp đồng thời:** Sản phẩm nằm ở trang 1 vừa bị Admin xóa trước khi User chuyển sang trang 2 (kiểm tra tính nhất quán phân trang và trạng thái).
 5. **Kiểm tra HTTP Method tampering & Header/Query pollution:** Gửi trùng lặp tham số `?search=a&search=b` (HTTP Parameter Pollution) để xem hệ thống xử lý mảng bất ngờ hay văng lỗi `500 Internal Server Error`.
-- 📌 **Git Commit #4:** `feat(api1-fr05): add human-extended security and edge test cases`
+- **Git Commit #4:** `feat(api1-fr05): add human-extended security and edge test cases`
 
 ---
 
@@ -110,12 +110,12 @@ Tiếp tục dùng chuỗi **5 lượt Prompt riêng biệt**:
   - IDOR: Cố tình truyền `userId` hoặc `cartId` của người dùng khác trong body/query khi checkout.
   - Stored XSS & SQLi trong `shippingAddress`, `recipientName`, `note`, `couponCode`.
 - **Prompt 5 (Schema Validation – khoảng 5 cases):** Kiểm tra cấu trúc JSON phản hồi đơn hàng (`201 Created` / `200 OK`) và phản hồi lỗi (`400`, `401`, `409`/`422`), đảm bảo các trường tiền tệ không âm, đúng kiểu số, đúng danh sách `items`.
-- 📌 **Git Commit #5:** `feat(api2-fr08): generate raw AI test cases step-by-step for POST /api/checkout`
+- **Git Commit #5:** `feat(api2-fr08): generate raw AI test cases step-by-step for POST /api/checkout`
 
 #### Bước 2.2 – Kiểm duyệt thủ công (Human Audit)
 - Gán nhãn `VALID` / `INVALID` / `INCOMPLETE` cho toàn bộ $\ge 35$ ca kiểm thử của AI.
 - Chú ý sửa các lỗi phổ biến của AI ở API Checkout: AI quên bước thiết lập Precondition (phải thêm hàng vào giỏ `POST /api/cart` trước mỗi lần test checkout), AI tính sai công thức giảm giá tối đa hoặc nhầm mã lỗi khi giỏ hàng rỗng.
-- 📌 **Git Commit #6:** `docs(api2-fr08): audit and refine AI-generated test cases`
+- **Git Commit #6:** `docs(api2-fr08): audit and refine AI-generated test cases`
 
 #### Bước 2.3 – Tự mở rộng thêm $\ge 5$ Test Cases mà AI bỏ sót (Extend)
 1. **Race Condition (Double Checkout / Overselling):** Khi sản phẩm chỉ còn `stock = 1` (hoặc coupon chỉ còn `1` lượt dùng cuối), gửi đồng thời 2 request `POST /api/checkout` từ 2 tài khoản (hoặc 2 phiên của cùng 1 tài khoản) để phát hiện lỗi bán âm kho (`stock = -1`) hoặc dùng lố lượt coupon.
@@ -123,7 +123,7 @@ Tiếp tục dùng chuỗi **5 lượt Prompt riêng biệt**:
 3. **State Transition với Coupon vừa bị Admin xóa (`FR-17` $\leftrightarrow$ `FR-08`):** User áp mã giảm giá hợp lệ, nhưng ngay trước khi gọi `POST /api/checkout`, Admin gọi `DELETE /api/admin/coupons/:id` xóa mã đó.
 4. **Tổng tiền bị âm khi áp Coupon giảm tiền cố định (`Fixed Discount > Subtotal`):** Đơn hàng 50.000đ áp mã giảm 100.000đ (nếu `minOrderAmount` cho phép) $\rightarrow$ Kiểm tra hệ thống chặn ở `0đ` hay sinh ra đơn hàng âm `-50.000đ`.
 5. **Kiểm tra Idempotency / Replay Request:** Gửi lại chính xác gói tin checkout vừa thành công để xem hệ thống có chống tạo đơn trùng lặp hay không.
-- 📌 **Git Commit #7:** `feat(api2-fr08): add human-extended concurrency, state, and business logic tests`
+- **Git Commit #7:** `feat(api2-fr08): add human-extended concurrency, state, and business logic tests`
 
 ---
 
@@ -146,11 +146,11 @@ Thực hiện chuỗi **5 lượt Prompt riêng biệt** bao phủ cả thao tá
   - SQL Injection trong `code` khi `POST` và trong `:id` khi `DELETE` (ví dụ `DELETE /api/admin/coupons/1 OR 1=1` – nguy cơ xóa sạch bảng coupons!).
   - Stored XSS trong trường `code` hoặc `description` của coupon.
 - **Prompt 5 (Schema Validation – khoảng 5 cases):** Xác thực JSON Schema phản hồi khi tạo coupon (`201`/`200`), xóa coupon (`200`/`204`), lỗi trùng mã (`409`/`400`) và lỗi phân quyền (`401`/`403`).
-- 📌 **Git Commit #8:** `feat(api3-fr17): generate raw AI test cases step-by-step for admin coupons API`
+- **Git Commit #8:** `feat(api3-fr17): generate raw AI test cases step-by-step for admin coupons API`
 
 #### Bước 3.2 – Kiểm duyệt thủ công (Human Audit)
 - Gán nhãn `VALID` / `INVALID` / `INCOMPLETE`, ghi rõ lý do và hiệu chỉnh lại đúng chuẩn đặc tả `api_specification.md`.
-- 📌 **Git Commit #9:** `docs(api3-fr17): audit and refine AI-generated test cases`
+- **Git Commit #9:** `docs(api3-fr17): audit and refine AI-generated test cases`
 
 #### Bước 3.3 – Tự mở rộng thêm $\ge 5$ Test Cases mà AI bỏ sót (Extend)
 1. **Ràng buộc toàn vẹn khóa ngoại khi xóa (`Referential Integrity State Bug`):** Tạo coupon $\rightarrow$ User đặt thành công 1 đơn hàng có dùng coupon đó $\rightarrow$ Admin gọi `DELETE /api/admin/coupons/:id`. Kiểm tra xem server có bị sập `500 Internal Server Error` (do lỗi khóa ngoại SQL) hoặc làm hỏng dữ liệu lịch sử đơn hàng của User hay không.
@@ -158,7 +158,7 @@ Thực hiện chuỗi **5 lượt Prompt riêng biệt** bao phủ cả thao tá
 3. **Mâu thuẫn logic nghiệp vụ chéo giữa các trường:** Tạo coupon loại giảm tiền cố định `discountValue = 500000` nhưng `minOrderAmount = 100000` (cho phép giảm nhiều hơn cả giá trị tối thiểu của đơn hàng).
 4. **Xóa hàng loạt qua Path Traversal / Wildcard ID:** Gửi `DELETE /api/admin/coupons/%20` hoặc `DELETE /api/admin/coupons/` (thiếu `:id`) hoặc `X-HTTP-Method-Override` từ tài khoản User thường.
 5. **Token Admin bị thu hồi / tài khoản Admin vừa bị hạ quyền hoặc khóa:** Kiểm tra hiệu lực tức thời của cơ chế kiểm soát truy cập (`FR-12`).
-- 📌 **Git Commit #10:** `feat(api3-fr17): add human-extended referential integrity and RBAC security tests`
+- **Git Commit #10:** `feat(api3-fr17): add human-extended referential integrity and RBAC security tests`
 
 ---
 
@@ -184,7 +184,7 @@ Thiết kế Postman Collection chuyên nghiệp sử dụng ít nhất **7–8 
 6. **Post-response Test Scripts & JSON Schema Validation (`Ajv` / `pm.response.to.have.jsonSchema`):** Mọi test case đều có assertions kiểm tra Status Code, Response Time, Business Logic và JSON Schema.
 7. **Data-Driven Testing (Collection Runner + CSV/JSON Data File):** Tạo file `data/search_and_coupon_partitions.csv` để chạy tự động hàng loạt phân vùng biên trên Collection Runner.
 8. **Postman Mock Server & Postman Monitor:** Tạo 1 Mock Server từ collection (để mô phỏng phản hồi chuẩn theo spec) và cấu hình 1 Monitor kiểm tra sức khỏe API định kỳ, chụp ảnh màn hình đưa vào danh sách tính năng Postman đã dùng.
-- 📌 **Git Commit #11:** `test(postman): build complete Postman collection, environments, and data-driven files`
+- **Git Commit #11:** `test(postman): build complete Postman collection, environments, and data-driven files`
 
 #### Bước 4.2 – Thực thi Newman & Ghi nhận Bug Reports
 1. Xuất file Collection (`.json`) và Environment (`.json`), chạy lệnh Newman trên máy local chống lại `localhost` / `127.0.0.1`:
@@ -199,7 +199,7 @@ Thiết kế Postman Collection chuyên nghiệp sử dụng ít nhất **7–8 
    - Với mọi lỗi thực tế phát hiện được trên SUT (nhấn mạnh rõ lỗi nào do test case AI phát hiện, lỗi nào do **test case tự mở rộng của bạn** phát hiện mà AI bỏ sót):
      - Tạo Issue trực tiếp trên tab **GitHub Issues** của repo công khai của bạn (Tiêu đề rõ ràng, Steps to Reproduce, Request/Response thực tế, Expected vs Actual, Severity, nhãn `bug` / `security` / `missed-by-ai`, **đính kèm ảnh chụp màn hình bằng chứng vào từng Issue**).
      - Chụp ảnh trang tổng hợp GitHub Issues và chi tiết từng Issue đưa vào file `Bug_Report.md`.
-- 📌 **Git Commit #12:** `test(execution): execute Newman suite against localhost and record bug reports`
+- **Git Commit #12:** `test(execution): execute Newman suite against localhost and record bug reports`
 
 #### Bước 4.3 – Tích hợp CI/CD với GitHub Actions (2 lần chạy mẫu bắt buộc)
 1. Tạo file `.github/workflows/api-tests.yml` thực hiện tự động:
@@ -210,7 +210,7 @@ Thiết kế Postman Collection chuyên nghiệp sử dụng ít nhất **7–8 
    - **Commit mẫu A (Pipeline FAIL 1 test case):** Giữ 1 assertion chuẩn đặc tả bắt trúng 1 bug thực tế của SUT (hoặc 1 ca kiểm thử thất bại có chủ đích minh họa lỗi) $\rightarrow$ Push lên GitHub $\rightarrow$ Pipeline báo đỏ (1 test case failed) $\rightarrow$ Chụp màn hình & lưu link URL của lần chạy Actions này.
    - **Commit mẫu B (Pipeline PASS 100% test cases):** Tinh chỉnh suite hồi quy (ví dụ tách riêng ca tái hiện bug đã biết hoặc cấu hình bộ regression suite kỳ vọng hành vi đã xác minh) sao cho toàn bộ test cases trong pipeline chạy **xanh 100% (all passing)** $\rightarrow$ Push lên GitHub $\rightarrow$ Chụp màn hình & lưu link URL của lần chạy Actions này.
 3. Viết báo cáo ngắn `CICD_Report.md` mô tả cấu hình `.yml`, giải thích 2 commit mẫu kèm ảnh chụp màn hình và đường dẫn trực tiếp.
-- 📌 **Git Commit #13 & #14:** Hai commit minh chứng CI/CD (`ci: trigger pipeline run with 1 failing test case` và `ci: verify pipeline run with all API tests passing`)
+- **Git Commit #13 & #14:** Hai commit minh chứng CI/CD (`ci: trigger pipeline run with 1 failing test case` và `ci: verify pipeline run with all API tests passing`)
 
 ---
 
@@ -229,7 +229,7 @@ Thiết kế Postman Collection chuyên nghiệp sử dụng ít nhất **7–8 
 3. **Viết Mã giả (Pseudocode) & Hiện thực Agent Skill (Khuyến khích mạnh):**
    - Viết mã giả rõ ràng trong `.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md` và script mẫu `.agents/skills/eshop-api-test-generator/scripts/generator.py`.
    - Đóng gói thành một **Agent Skill** hoàn chỉnh (thư mục `.agents/skills/eshop-api-test-generator/SKILL.md` + script hỗ trợ) và **quay 1 video ngắn (2–3 phút) đăng lên YouTube (Unlisted/Public)** trình diễn cảnh gọi Skill tự động sinh bộ test từ `api_specification.md` cho 1 API $\rightarrow$ Chèn link YouTube vào báo cáo để lấy trọn điểm tuyệt đối phần 4!
-- 📌 **Git Commit #15:** `feat(agent-skill): add self-drawn architecture diagram, pseudocode, and reusable test generator skill`
+- **Git Commit #15:** `feat(agent-skill): add self-drawn architecture diagram, pseudocode, and reusable test generator skill`
 
 ---
 

@@ -104,17 +104,29 @@ def run_audit() -> tuple[list[str], list[str]]:
     if STUDENT_ID not in html_raw or "localhost:3000" not in html_raw:
         errors.append("newman-report.html missing 23120199 or localhost:3000 evidence")
 
-    # 5. Scan for any foreign student IDs
+    # 5. Scan for any foreign student IDs and ANY emoji characters across all project files
+    emoji_re = re.compile(
+        "["
+        "\U0001F1E6-\U0001F1FF"
+        "\U0001F300-\U0001FAFF"
+        "\U00002600-\U000027BF"
+        "\U00002300-\U000023FF"
+        "\U00002B50-\U00002B55"
+        "\U0000FE0F"
+        "]+"
+    )
     for p in ROOT.rglob("*"):
         if any(part in p.parts for part in EXCLUDED_DIRS):
             continue
-        if p.is_file() and p.suffix in {".md", ".py", ".json", ".yaml", ".yml", ".csv"}:
-            if p.name == "2026.HW06.API Testing_En.md" or p.name == "2026.HW06.API Testing_Vi.md":
-                continue
+        if p.is_file() and p.suffix in {".md", ".py", ".json", ".yaml", ".yml", ".csv", ".txt"}:
             t = p.read_text(encoding="utf-8", errors="ignore")
-            for m in re.finditer(r"\b(2[0-6]12\d{4})\b", t):
-                if m.group(1) != STUDENT_ID:
-                    errors.append(f"Foreign 8-digit ID {m.group(1)} found in {p.relative_to(ROOT)}")
+            if p.name not in {"2026.HW06.API Testing_En.md", "2026.HW06.API Testing_Vi.md"}:
+                for m in re.finditer(r"\b(2[0-6]12\d{4})\b", t):
+                    if m.group(1) != STUDENT_ID:
+                        errors.append(f"Foreign 8-digit ID {m.group(1)} found in {p.relative_to(ROOT)}")
+            em = set(emoji_re.findall(t))
+            if em:
+                errors.append(f"Forbidden emoji character(s) {sorted(em)} found in {p.relative_to(ROOT)}")
 
     # 6. Check manual visual deliverables (Student-owned per Section 11)
     diag_png = ROOT / ".agents/skills/eshop-api-test-generator/references/generator_architecture.png"

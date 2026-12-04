@@ -129,8 +129,8 @@
 
 ### 5.1 Tích hợp CI/CD với 2 Commit Mẫu (Chi tiết tại [`reports/CICD_Report.md`](./CICD_Report.md))
 - File cấu hình [`.github/workflows/api-tests.yml`](../.github/workflows/api-tests.yml) tự động dựng server `eshop-sut` trên `http://127.0.0.1:3000`, chạy Newman kèm `X-Student-Id: 23120199` và xuất HTML Artifact:
-  - **Commit mẫu #1 (`b34986f` — 1 Test Case Failing ❌):** Giữ cổng kiểm tra bảo mật `TC-FR17-27` kích hoạt trên CI $\rightarrow$ Pipeline bắt trúng lỗi thiếu kiểm tra quyền Admin (`1 assertion failed`, exit code `1`).
-  - **Commit mẫu #2 (`66f3e7c` — All Test Cases Passing ✅):** Cách ly lỗi SUT đã ghi nhận sang Issue Tracker $\rightarrow$ Toàn bộ **79 ca hồi quy (`164 assertions`) + 8 lượt Data-Driven CSV** chạy đạt **100% (`0 failed`)**.
+  - **Commit mẫu #1 (`b34986f` — 1 Test Case Failing):** Giữ cổng kiểm tra bảo mật `TC-FR17-27` kích hoạt trên CI $\rightarrow$ Pipeline bắt trúng lỗi thiếu kiểm tra quyền Admin (`1 assertion failed`, exit code `1`).
+  - **Commit mẫu #2 (`66f3e7c` — All Test Cases Passing):** Cách ly lỗi SUT đã ghi nhận sang Issue Tracker $\rightarrow$ Toàn bộ **79 ca hồi quy (`164 assertions`) + 8 lượt Data-Driven CSV** chạy đạt **100% (`0 failed`)** *(phiên bản mở rộng hiện tại trên nhánh `main` chạy đạt 100% với 83 ca hồi quy / 172 assertions)*.
 
 ### 5.2 Thiết kế & Hiện thực Agent Skill (`G9.5 — Create`)
 - Đóng gói chuẩn tự động nhận diện tại [`.agents/skills/eshop-api-test-generator/`](../.agents/skills/eshop-api-test-generator/):

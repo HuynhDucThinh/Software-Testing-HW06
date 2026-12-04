@@ -30,6 +30,35 @@ def human_model_name(raw_model: str) -> str:
     return "Google Antigravity AI Assistant"
 
 
+EMOJI_MAP = {
+    "\u2705": "[PASS]",
+    "\u274c": "[FAIL]",
+    "\u26a0\ufe0f": "[LƯU Ý]",
+    "\u26a0": "[LƯU Ý]",
+    "\u23f3": "[CHỜ]",
+    "\U0001f464": "[Sinh viên]",
+    "\U0001f916": "[AI]",
+}
+EMOJI_STRIP_RE = re.compile(
+    "["
+    "\U0001F1E6-\U0001F1FF"
+    "\U0001F300-\U0001FAFF"
+    "\U00002600-\U000027BF"
+    "\U00002300-\U000023FF"
+    "\U00002B50-\U00002B55"
+    "\U0000FE0F"
+    "\U0000200D"
+    "]+"
+)
+
+
+def strip_emojis(text: str) -> str:
+    for k, v in EMOJI_MAP.items():
+        text = text.replace(k, v)
+    text = EMOJI_STRIP_RE.sub("", text)
+    return text
+
+
 def sanitize_text(text: str) -> str:
     if not text:
         return ""
@@ -42,6 +71,7 @@ def sanitize_text(text: str) -> str:
         lambda m: m.group(1) if m.group(1) == STUDENT_ID else "<EXAMPLE_STUDENT_ID>",
         text,
     )
+    text = strip_emojis(text)
     return text.strip()
 
 
@@ -199,7 +229,7 @@ def update_audit_report(turns: list[dict]) -> int:
         f"## Phần 3. Nhật ký Tương tác AI Đầy đủ Theo Trình tự Thời gian ({len(turns)} Phiên Tương tác)",
         "",
         f"> **Toàn văn 100% Prompts & AI Outputs không cắt lược:** Để đảm bảo tính minh bạch tuyệt đối theo Mục 9 (không chỉ tóm tắt đầu ra), toàn bộ nguyên văn câu lệnh của người dùng và toàn văn phản hồi của AI của tất cả **{len(turns)} lượt tương tác** được lưu trữ nguyên bản tại tệp đính kèm:  ",
-        "> 👉 **[`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md)** *(Phụ lục B — Complete Verbatim AI Transcript)*.",
+        "> - **[`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md)** *(Phụ lục B — Complete Verbatim AI Transcript)*.",
         "",
         f"### 3.1 Bảng Mục lục Tổng hợp Toàn bộ {len(turns)} Lượt Tương tác (`Turn #01` → `Turn #{len(turns):02d}`)",
         "",
