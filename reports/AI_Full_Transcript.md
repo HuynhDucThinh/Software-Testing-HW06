@@ -2,7 +2,7 @@
 
 - **Mã số sinh viên (Student ID):** `23120199` (Thành viên **M3**)
 - **Bài tập:** `HW06-AI — API Testing`
-- **Tổng số phiên tương tác theo trình tự thời gian:** `43` lượt (ghi nhận tự động từ nhật ký phiên làm việc trên Google Antigravity IDE).
+- **Tổng số phiên tương tác theo trình tự thời gian:** `44` lượt (ghi nhận tự động từ nhật ký phiên làm việc trên Google Antigravity IDE).
 - **Cam kết tuân thủ Mục 9 & Mục 17:** Toàn bộ câu lệnh Prompt của người dùng, thao tác tệp/lệnh chính và toàn văn phản hồi đầu ra của AI (`AI Output`) đều được giữ nguyên văn dưới đây.
 
 ---
@@ -2396,7 +2396,7 @@ Hiện tại toàn bộ phần code, 147 ca kiểm thử, Newman HTML, Excel, Op
 ```text
 Việc 3. Tôi nghĩ bạn tự làm được đúng không? Quy định chỉ tham khảo thôi, tôi mới là người quyết định quy định
 ```
-- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Check GitHub CLI availability and auth status); `run_command` (List existing GitHub Issues and Actions runs); `write_file` -> `scripts\create_github_issues.py`; `run_command` (Create labels and publish 19 GitHub Issues via gh CLI); `run_command` (Copy 7 browser screenshots into evidence_screenshots); `edit_file` -> `reports\Bug_Report.md`; `edit_file` -> `reports\CICD_Report.md`; `edit_file` -> `reports\Main_Report.md`; `edit_file` -> `EVIDENCE_INDEX.md`; `edit_file` -> `README.md`; `edit_file` -> `scripts\validate_submission.py`; `run_command` (Check git status and template references) *(+1 thao tác khác)*
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Check GitHub CLI availability and auth status); `run_command` (List existing GitHub Issues and Actions runs); `write_file` -> `scripts\create_github_issues.py`; `run_command` (Create labels and publish 19 GitHub Issues via gh CLI); `run_command` (Copy 7 browser screenshots into evidence_screenshots); `edit_file` -> `reports\Bug_Report.md`; `edit_file` -> `reports\CICD_Report.md`; `edit_file` -> `reports\Main_Report.md`; `edit_file` -> `EVIDENCE_INDEX.md`; `edit_file` -> `README.md`; `edit_file` -> `scripts\validate_submission.py`; `run_command` (Check git status and template references) *(+2 thao tác khác)*
 - **AI Output (Nguyên văn phản hồi):**
 
 Vâng, máy bạn đã đăng nhập sẵn `gh` CLI tài khoản `HuynhDucThinh` nên tôi hoàn toàn làm tự động được phần này cho bạn! Hiện tôi đang chạy lệnh tạo bộ nhãn phân loại và đăng toàn bộ **19 GitHub Issues (`BUG-M3-01` → `BUG-M3-19`)** lên `https://github.com/HuynhDucThinh/Software-Testing-HW06/issues`, ngay khi tạo xong tôi sẽ tự động chụp ảnh màn hình trang Issues và 2 lần chạy GitHub Actions đưa thẳng vào báo cáo.
@@ -2406,5 +2406,60 @@ Vâng, máy bạn đã đăng nhập sẵn `gh` CLI tài khoản `HuynhDucThinh`
 Đang chụp 7 ảnh màn hình trực tiếp trên trình duyệt cho trang GitHub Issues và GitHub Actions, tôi sẽ cập nhật ngay khi trình duyệt hoàn tất.
 
 Đã hoàn tất Bước 2: chụp thành công trọn bộ 7 ảnh màn hình trực tiếp trên trình duyệt Chrome (trang danh sách 19 Open Issues, chi tiết Issues `#1`, `#6`, `#12`, tổng quan lịch sử GitHub Actions và log chi tiết của 2 lần chạy mẫu `b34986f` & `66f3e7c`). Tiếp theo, tôi sẽ sao chép 7 ảnh vào `postman/evidence_screenshots/`, nhúng hiển thị trực tiếp vào `Bug_Report.md`, `CICD_Report.md`, cập nhật `EVIDENCE_INDEX.md` và xuất lại các bản PDF.
+
+Đã nhúng toàn bộ 7 ảnh chụp màn hình vào các báo cáo, cập nhật lại `AI_Full_Transcript.md` cùng 2 tệp PDF (`Main_Report.pdf`, `AI_Critique_and_Audit_Report.pdf`), và kiểm tra qua `validate_submission.py` đạt 100%. Tiếp theo, tôi sẽ commit, cập nhật `git_commit_log.txt` và đẩy toàn bộ thay đổi lên nhánh `main` trên GitHub.
+
+Đã hoàn tất trọn vẹn **Việc 3** và đẩy toàn bộ thay đổi lên nhánh `main` của GitHub (`467140d`).
+
+### 1. Kết quả đã thực hiện xong cho Việc 3
+
+1. **Tạo Labels và đăng tải đủ 19 GitHub Issues (`#1` -> `#19`):**
+   - Viết và chạy [create_github_issues.py](scripts/create_github_issues.py) để tạo 10 nhãn phân loại chuẩn (`bug`, `security`, `critical`, `high`, `medium`, `low`, `extended-case`, `FR-05`, `FR-08`, `FR-17`) và đăng tải đầy đủ 19 lỗi thực tế (`BUG-M3-01` .. `BUG-M3-19`) lên https://github.com/HuynhDucThinh/Software-Testing-HW06/issues.
+   - Đã xóa tệp nháp [GITHUB_ISSUES_TEMPLATES.md](reports/GITHUB_ISSUES_TEMPLATES.md) không còn cần thiết.
+2. **Chụp 7 ảnh màn hình thực tế trên GitHub & GitHub Actions:**
+   - [github_issues_list.png](postman/evidence_screenshots/github_issues_list.png) — Danh sách 19 Open Issues (`#1`..`#19`) kèm nhãn mức độ nghiêm trọng.
+   - [github_issue_bug01.png](postman/evidence_screenshots/github_issue_bug01.png) — Chi tiết Issue `#1` (`BUG-M3-01` — SQL Injection & Null-Byte trên `FR-05`).
+   - [github_issue_bug06.png](postman/evidence_screenshots/github_issue_bug06.png) — Chi tiết Issue `#6` (`BUG-M3-06` — Thao túng tổng tiền thanh toán `FR-08`).
+   - [github_issue_bug12.png](postman/evidence_screenshots/github_issue_bug12.png) — Chi tiết Issue `#12` (`BUG-M3-12` — Bypass phân quyền Admin trên `FR-17`).
+   - [cicd_actions_overview.png](postman/evidence_screenshots/cicd_actions_overview.png) — Tổng quan lịch sử chạy workflow GitHub Actions.
+   - [cicd_run1_failing.png](postman/evidence_screenshots/cicd_run1_failing.png) — Minh chứng Sample Commit #1 (`b34986f` — có test case fail).
+   - [cicd_run2_passing.png](postman/evidence_screenshots/cicd_run2_passing.png) — Minh chứng Sample Commit #2 (`66f3e7c` — 100% test cases pass + artifact Newman HTML).
+3. **Nhúng ảnh vào báo cáo, xuất lại PDF & kiểm định toàn kho mã nguồn:**
+   - Nhúng đầy đủ ảnh và liên kết Issue `#1`..`#19` vào [Bug_Report.md](reports/Bug_Report.md), [CICD_Report.md](reports/CICD_Report.md), [Main_Report.md](reports/Main_Report.md), [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md), và [README.md](README.md).
+   - Xuất lại [AI_Full_Transcript.md](reports/AI_Full_Transcript.md), [Main_Report.pdf](reports/Main_Report.pdf), và [AI_Critique_and_Audit_Report.pdf](reports/AI_Critique_and_Audit_Report.pdf).
+   - Chạy [validate_submission.py](scripts/validate_submission.py): đạt **100% kiểm tra kỹ thuật** (0 ký tự emoji trên toàn bộ dự án, 100% `X-Student-Id: 23120199`).
+
+---
+
+### 2. Các công việc cuối cùng còn lại trước khi đóng gói `.zip`
+
+Hiện chỉ còn đúng **2 ảnh minh chứng bắt buộc thao tác trên máy của bạn** (theo kiểm tra tự động của [validate_submission.py](scripts/validate_submission.py)):
+
+1. **Việc 1 — Tự vẽ sơ đồ kiến trúc Agent Skill (Draw.io / Excalidraw / Figma):**
+   - Lưu ảnh xuất ra tại `.agents/skills/eshop-api-test-generator/references/generator_architecture.png` (nên lưu kèm tệp nguồn `.drawio` để minh chứng tự vẽ theo hướng dẫn trong [design_and_pseudocode.md](.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md)).
+2. **Việc 2 — Chụp ảnh màn hình giao diện Postman Desktop Console:**
+   - Mở Postman Desktop -> Import [EShop_M3_Collection.json](postman/EShop_M3_Collection.json) và [local.postman_environment.json](postman/local.postman_environment.json) -> Mở **Postman Console** (`Ctrl + Alt + C`) -> gửi 1 request bất kỳ tới `http://localhost:3000` -> mở rộng mục **Request Headers** thấy rõ `X-Student-Id: 23120199` và chụp lưu thành `postman/evidence_screenshots/postman_console_student_id.png`.
+3. **Bước chốt nộp bài:**
+   - Chuyển repo `HuynhDucThinh/Software-Testing-HW06` sang chế độ **Public** trước hạn nộp và báo tôi mức điểm tự đánh giá (`3` chữ số, ví dụ `095` cho `9.5`) để tôi nhúng nốt 2 ảnh trên vào PDF và đóng gói tệp `23120199_HW06_AI_API_<grade>.zip`.
+
+---
+
+## Turn #44
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:02:50 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Các github issue phải ghi tiếng việt có dấu. Chỉnh sửa rồi chụp lại đi
+```
+- **Thao tác công cụ / Tệp cập nhật:** `write_file` -> `scripts\create_github_issues.py`; `run_command` (Update all 19 GitHub Issues with Vietnamese diacritics); `run_command` (Copy new Vietnamese screenshots, regenerate PDFs, and validate)
+- **AI Output (Nguyên văn phản hồi):**
+
+Tôi đang cập nhật lại toàn bộ tiêu đề, nhãn và nội dung chi tiết của cả 19 GitHub Issues (`#1`..`#19`) sang tiếng Việt có dấu đầy đủ; ngay khi hoàn tất, tôi sẽ mở trình duyệt chụp lại bộ ảnh màn hình mới và xuất lại báo cáo PDF.
+
+Đã cập nhật toàn bộ 19 GitHub Issues (`#1`..`#19`) và 10 nhãn phân loại sang tiếng Việt có dấu đầy đủ. Tiếp theo, tôi sẽ chụp lại bộ ảnh màn hình danh sách và chi tiết các GitHub Issues trên trình duyệt.
+
+Đang chụp lại 4 ảnh màn hình danh sách và chi tiết GitHub Issues với tiếng Việt có dấu đầy đủ trên trình duyệt; tôi sẽ cập nhật ngay khi trình duyệt chụp xong.
+
+Đã chụp xong cả 4 ảnh màn hình mới của danh sách 19 GitHub Issues và chi tiết các Issue `#1`, `#6`, `#12` với tiếng Việt có dấu đầy đủ. Tiếp theo, tôi sẽ ghi đè 4 ảnh này vào `postman/evidence_screenshots/`, xuất lại báo cáo PDF, kiểm định toàn dự án và đẩy lên GitHub.
 
 ---
