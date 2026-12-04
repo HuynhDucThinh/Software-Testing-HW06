@@ -1,4 +1,20 @@
-﻿5a75a41 - HuynhDucThinh, Fri Dec 4 15:01:56 2026 +0700 : feat(evidence): publish 19 GitHub Issues (#1-#19) and embed live Issues & Actions screenshots
+﻿306097f - HuynhDucThinh, Fri Dec 4 15:11:45 2026 +0700 : fix(issues): update all 19 GitHub Issues (#1-#19) to full Vietnamese diacritics and recapture screenshots
+ .../evidence_screenshots/github_issue_bug01.png    | Bin 226429 -> 246850 bytes
+ .../evidence_screenshots/github_issue_bug06.png    | Bin 219066 -> 226345 bytes
+ .../evidence_screenshots/github_issue_bug12.png    | Bin 206378 -> 219825 bytes
+ .../evidence_screenshots/github_issues_list.png    | Bin 284691 -> 566447 bytes
+ reports/AI_Critique_and_Audit_Report.md            |   9 +-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 542307 -> 553553 bytes
+ reports/AI_Full_Transcript.md                      |  59 +++-
+ reports/Main_Report.pdf                            | Bin 970452 -> 1140164 bytes
+ scripts/create_github_issues.py                    | 315 +++++++++++----------
+ 9 files changed, 230 insertions(+), 153 deletions(-)
+
+467140d - HuynhDucThinh, Fri Dec 4 15:01:57 2026 +0700 : docs: update git_commit_log.txt with GitHub Issues and CI screenshots
+ git_commit_log.txt | 29 ++++++++++++++++++++++++++++-
+ 1 file changed, 28 insertions(+), 1 deletion(-)
+
+5a75a41 - HuynhDucThinh, Fri Dec 4 15:01:56 2026 +0700 : feat(evidence): publish 19 GitHub Issues (#1-#19) and embed live Issues & Actions screenshots
  EVIDENCE_INDEX.md                                  |   4 +-
  README.md                                          |   7 +-
  postman/evidence_screenshots/.gitkeep              |   1 -
