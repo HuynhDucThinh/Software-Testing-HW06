@@ -118,10 +118,15 @@
 10. **Data-Driven Collection Runner (`data_partitions.csv`):** Tách dữ liệu phân vùng ra file CSV độc lập chạy tự động 8 vòng lặp trên `EShop_M3_DataDriven_Collection.json` (`pm.iterationData.get(...)`).
 11. **Newman CLI, `htmlextra` Logs (`--reporter-htmlextra-logs`) & Automated Header Verification:** Xuất báo cáo HTML trực quan lưu kèm nhật ký Console (`postman/newman-report.html`, `postman/newman-datadriven-report.html`), kết hợp script kiểm toán tự động [`postman/header_verification_evidence.md`](../postman/header_verification_evidence.md) xác nhận `318/318` request thực tế mang `X-Student-Id: 23120199`.
 
-### 4.2 Nhóm B — Tính năng Giao diện Postman Desktop GUI / Cloud (Sinh viên Thực hiện & Chụp Ảnh Minh chứng)
-1. **Postman Workspace & Postman Console Screenshot *(Bắt buộc theo Mục 6 & Mục 11)*:** Import Collection và `local.postman_environment.json` vào Workspace trên Postman Desktop, thực thi trên `http://localhost:3000` và chụp ảnh màn hình **Postman Console** hiển thị rõ Request Header `X-Student-Id: 23120199` lưu vào `postman/evidence_screenshots/`.
-2. **Postman Mock Server *(Tùy chọn mở rộng)*:** Có thể khởi tạo trên Postman GUI từ các ví dụ phản hồi chuẩn để đối chiếu hành vi mong đợi so với SUT lỗi.
-3. **Lưu ý kỹ thuật về Postman Cloud Monitor:** Do dịch vụ **Postman Monitor** thực thi từ hạ tầng đám mây của Postman nên **không thể kết nối trực tiếp tới máy chủ nội bộ `http://localhost:3000`** (trừ khi mở public tunnel); vì vậy trong dự án này, vai trò chạy kiểm thử định kỳ/tự động được triển khai thực chất qua **GitHub Actions CI/CD** (`.github/workflows/api-tests.yml`).
+### 4.2 Nhóm B — Tính năng Giao diện Postman Desktop GUI / Cloud (Đã Thực hiện & Chụp Ảnh Minh chứng)
+1. **Postman Workspace & Postman Console Screenshot *(Mục 6 & Mục 11)*:** Import Collection và `local.postman_environment.json` (`EShop_Local_23120199`) vào Workspace trên Postman Desktop, thực thi trên `http://localhost:3000` và chụp ảnh màn hình **Postman Console** hiển thị trực quan Request Header `X-Student-Id: "23120199"` ([`postman_console_student_id.png`](../postman/evidence_screenshots/postman_console_student_id.png)).
+2. **Postman Collection Runner GUI (`150/150` requests — `300 tests: 236 Passed, 64 Failed, 0 Errors`):** Thực thi trọn bộ `HW06_EShop_API_Testing_M3_23120199` trực tiếp trên giao diện Collection Runner của Postman Desktop, khớp 100% số liệu với Newman CLI ([`postman_collection_runner_setup.png`](../postman/evidence_screenshots/postman_collection_runner_setup.png), [`postman_collection_runner.png`](../postman/evidence_screenshots/postman_collection_runner.png)).
+3. **Postman Mock Server *(Tùy chọn mở rộng)*:** Có thể khởi tạo trên Postman GUI từ các ví dụ phản hồi chuẩn để đối chiếu hành vi mong đợi so với SUT lỗi.
+4. **Lưu ý kỹ thuật về Postman Cloud Monitor:** Do dịch vụ **Postman Monitor** thực thi từ hạ tầng đám mây của Postman nên **không thể kết nối trực tiếp tới máy chủ nội bộ `http://localhost:3000`** (trừ khi mở public tunnel); vì vậy trong dự án này, vai trò chạy kiểm thử định kỳ/tự động được triển khai thực chất qua **GitHub Actions CI/CD** (`.github/workflows/api-tests.yml`).
+
+![Minh chứng Postman Desktop Console hiển thị Request Header X-Student-Id: 23120199](../postman/evidence_screenshots/postman_console_student_id.png)
+
+![Minh chứng chạy trọn bộ 150 requests (300 assertions: 236 Passed, 64 Failed, 0 Errors) trên Postman Desktop Collection Runner](../postman/evidence_screenshots/postman_collection_runner.png)
 
 ---
 

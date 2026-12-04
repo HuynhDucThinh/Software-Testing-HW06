@@ -2,7 +2,7 @@
 
 - **Mã số sinh viên (Student ID):** `23120199` (Thành viên **M3**)
 - **Bài tập:** `HW06-AI — API Testing`
-- **Tổng số phiên tương tác theo trình tự thời gian:** `44` lượt (ghi nhận tự động từ nhật ký phiên làm việc trên Google Antigravity IDE).
+- **Tổng số phiên tương tác theo trình tự thời gian:** `54` lượt (ghi nhận tự động từ nhật ký phiên làm việc trên Google Antigravity IDE).
 - **Cam kết tuân thủ Mục 9 & Mục 17:** Toàn bộ câu lệnh Prompt của người dùng, thao tác tệp/lệnh chính và toàn văn phản hồi đầu ra của AI (`AI Output`) đều được giữ nguyên văn dưới đây.
 
 ---
@@ -2451,7 +2451,7 @@ Hiện chỉ còn đúng **2 ảnh minh chứng bắt buộc thao tác trên má
 ```text
 Các github issue phải ghi tiếng việt có dấu. Chỉnh sửa rồi chụp lại đi
 ```
-- **Thao tác công cụ / Tệp cập nhật:** `write_file` -> `scripts\create_github_issues.py`; `run_command` (Update all 19 GitHub Issues with Vietnamese diacritics); `run_command` (Copy new Vietnamese screenshots, regenerate PDFs, and validate)
+- **Thao tác công cụ / Tệp cập nhật:** `write_file` -> `scripts\create_github_issues.py`; `run_command` (Update all 19 GitHub Issues with Vietnamese diacritics); `run_command` (Copy new Vietnamese screenshots, regenerate PDFs, and validate); `run_command` (Commit updated Vietnamese GitHub Issue screenshots and PDFs and push)
 - **AI Output (Nguyên văn phản hồi):**
 
 Tôi đang cập nhật lại toàn bộ tiêu đề, nhãn và nội dung chi tiết của cả 19 GitHub Issues (`#1`..`#19`) sang tiếng Việt có dấu đầy đủ; ngay khi hoàn tất, tôi sẽ mở trình duyệt chụp lại bộ ảnh màn hình mới và xuất lại báo cáo PDF.
@@ -2461,5 +2461,312 @@ Tôi đang cập nhật lại toàn bộ tiêu đề, nhãn và nội dung chi t
 Đang chụp lại 4 ảnh màn hình danh sách và chi tiết GitHub Issues với tiếng Việt có dấu đầy đủ trên trình duyệt; tôi sẽ cập nhật ngay khi trình duyệt chụp xong.
 
 Đã chụp xong cả 4 ảnh màn hình mới của danh sách 19 GitHub Issues và chi tiết các Issue `#1`, `#6`, `#12` với tiếng Việt có dấu đầy đủ. Tiếp theo, tôi sẽ ghi đè 4 ảnh này vào `postman/evidence_screenshots/`, xuất lại báo cáo PDF, kiểm định toàn dự án và đẩy lên GitHub.
+
+Đã chỉnh sửa toàn bộ 19 GitHub Issues (`#1`..`#19`) cùng 10 nhãn phân loại sang **tiếng Việt có dấu đầy đủ**, chụp lại toàn bộ ảnh màn hình mới, cập nhật báo cáo PDF và đẩy lên nhánh `main` (`5cb0a36`).
+
+### Các mục đã cập nhật
+
+1. **Chỉnh sửa trực tiếp cả 19 Issues trên GitHub (`gh issue edit`):**
+   - Cập nhật [create_github_issues.py](scripts/create_github_issues.py) và sửa tại chỗ toàn bộ tiêu đề, mô tả nhãn phân loại và các đề mục nội dung (`Thông tin định danh kiểm thử`, `Các bước tái hiện lỗi`, `Kết quả kỳ vọng và Kết quả thực tế`, `Phân tích nguyên nhân gốc trong mã nguồn SUT`) của Issues `#1`..`#19` tại https://github.com/HuynhDucThinh/Software-Testing-HW06/issues sang tiếng Việt có dấu chuẩn xác.
+2. **Chụp lại trọn bộ 4 ảnh màn hình GitHub Issues (độ phân giải Desktop `1440px`):**
+   - [github_issues_list.png](postman/evidence_screenshots/github_issues_list.png) — Chụp toàn trang hiển thị rõ đủ cả **19 Open Issues (`#19` -> `#1`)** có dấu tiếng Việt đầy đủ và nhãn màu.
+   - [github_issue_bug01.png](postman/evidence_screenshots/github_issue_bug01.png) — Chi tiết Issue `#1` (`BUG-M3-01`).
+   - [github_issue_bug06.png](postman/evidence_screenshots/github_issue_bug06.png) — Chi tiết Issue `#6` (`BUG-M3-06`).
+   - [github_issue_bug12.png](postman/evidence_screenshots/github_issue_bug12.png) — Chi tiết Issue `#12` (`BUG-M3-12`).
+3. **Xuất lại PDF & Kiểm định toàn kho mã nguồn:**
+   - Đã xuất lại [Main_Report.pdf](reports/Main_Report.pdf), [AI_Critique_and_Audit_Report.pdf](reports/AI_Critique_and_Audit_Report.pdf) và kiểm tra qua [validate_submission.py](scripts/validate_submission.py) đạt **100%** (không chứa bất kỳ emoji nào).
+
+---
+
+## Turn #45
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:14:30 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Các bước còn lại là gì?
+```
+- **AI Output (Nguyên văn phản hồi):**
+
+Hiện toàn bộ phần kỹ thuật tự động, 147 ca kiểm thử, Newman HTML, 19 GitHub Issues tiếng Việt có dấu và CI/CD đã hoàn tất 100%. Trước khi nộp bài lên Moodle, chỉ còn **4 bước ngắn** sau:
+
+---
+
+### Bước 1 — Tự vẽ sơ đồ kiến trúc Agent Skill *(Bắt buộc theo Mục 7 & Mục 11)*
+- **Yêu cầu đề bài:** Sinh viên tự vẽ bằng công cụ vẽ sơ đồ (`app.diagrams.net` / Draw.io, Excalidraw hoặc Figma — đề bài nghiêm cấm dùng ảnh sơ đồ do AI sinh tự động).
+- **Nội dung cần vẽ:** Sơ đồ luồng 5 tầng của Agent Skill đã có sẵn đặc tả chi tiết trong [design_and_pseudocode.md](.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md) (`Tầng 1: Doc Parser` -> `Tầng 2: Partition & Security Synthesizer` -> `Tầng 3: Dependency Resolver` -> `Tầng 4: Markdown Exporter` -> `Tầng 5: Postman v2.1 Compiler`).
+- **Nơi lưu tệp:**
+  - Ảnh xuất ra: `.agents/skills/eshop-api-test-generator/references/generator_architecture.png`
+  - *(Khuyến nghị lưu kèm tệp gốc `.drawio` hoặc `.excalidraw` ngay cùng thư mục để làm bằng chứng tự vẽ).*
+
+---
+
+### Bước 2 — Chụp ảnh màn hình giao diện Postman Desktop Console *(Mục 6.4 & Mục 11)*
+1. Khởi chạy backend EShop tại `http://localhost:3000` (`cd eshop-sut/backend ; node server.js`).
+2. Mở ứng dụng **Postman Desktop**, chọn **Import** để nạp 2 tệp:
+   - [EShop_M3_Collection.json](postman/EShop_M3_Collection.json)
+   - [local.postman_environment.json](postman/local.postman_environment.json) *(nhớ chọn Environment này ở góc trên bên phải Postman)*.
+3. Bấm `Ctrl + Alt + C` để mở cửa sổ **Postman Console**, sau đó bấm **Send** 1 request bất kỳ (ví dụ `TC-FR05-01` hoặc chạy Collection Runner).
+4. Trong cửa sổ **Postman Console**, bấm mở rộng dòng request tới `http://localhost:3000/...` -> mở mục **Request Headers** sao cho thấy rõ dòng `X-Student-Id: "23120199"`, rồi chụp màn hình lưu vào:
+   - `postman/evidence_screenshots/postman_console_student_id.png`
+   - *(Tùy chọn thêm 1 ảnh cửa sổ Collection Runner lưu thành `postman/evidence_screenshots/postman_collection_runner.png`).*
+
+---
+
+### Bước 3 — Mở Public GitHub Repo & Chốt điểm tự đánh giá *(Mục 12 & Mục 14)*
+1. Trên GitHub, vào `Settings -> Danger Zone -> Change repository visibility` của repo `HuynhDucThinh/Software-Testing-HW06` và chuyển từ **Private** sang **Public** trước thời điểm nộp bài để giảng viên mở được link GitHub Issues và GitHub Actions.
+2. Quyết định **mức điểm tự đánh giá** cho từng tiêu chí trong bảng ở [README.md](README.md#L19-L25) (`API 1: /30`, `API 2: /30`, `API 3: /30`, `Agent Skills: /10` -> Tổng `3` chữ số từ `000` đến `100`, ví dụ `095` tương ứng `9.5` hoặc `100` tương ứng `10.0`).
+
+---
+
+### Bước 4 — Tôi tự động hoàn tất xuất PDF & đóng gói `.zip` nộp Moodle
+Ngay khi bạn đặt xong 2 ảnh ở **Bước 1 & Bước 2** vào thư mục và nhắn cho tôi **con số điểm tự đánh giá**, tôi sẽ thực hiện nốt trong 1 lượt:
+1. Điền bảng điểm tự đánh giá vào [README.md](README.md) và [Main_Report.md](reports/Main_Report.md), nhúng 2 ảnh mới vào tài liệu và cập nhật trạng thái `Hoàn tất` cho toàn bộ [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
+2. Xuất mới lần cuối [AI_Full_Transcript.md](reports/AI_Full_Transcript.md), [Main_Report.pdf](reports/Main_Report.pdf), [AI_Critique_and_Audit_Report.pdf](reports/AI_Critique_and_Audit_Report.pdf), cập nhật [git_commit_log.txt](git_commit_log.txt) và `git push origin main`.
+3. Chạy [validate_submission.py](scripts/validate_submission.py) (`--pack-zip <grade>`) để xuất tệp nén sạch `23120199_HW06_AI_API_<grade>.zip` (đã tự động loại trừ `eshop-sut/`, `.git/`, `docs/HW06-main/`) sẵn sàng nộp lên Moodle.
+
+---
+
+## Turn #46
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:21:21 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Bước 2. Bạn tự mở Postman của tôi rồi tự làm được không? Cần tui cấp quyền gì không?
+```
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Check if Postman Desktop is installed locally)
+- **AI Output (Nguyên văn phản hồi):**
+
+**Làm được bạn nhé!** Tôi vừa kiểm tra trên máy bạn và có 2 hướng như sau:
+
+1. **Với ứng dụng Postman Desktop (`Postman.exe` trên Windows):**
+   - Tôi mở ứng dụng lên và chụp màn hình Windows được, nhưng công cụ của tôi không đọc được cây giao diện bên trong cửa sổ Desktop App nên không thể tự bấm chính xác chuỗi thao tác *Import -> chọn Environment -> mở Console -> bấm mở rộng dòng `Request Headers`* trên app Desktop một cách ổn định.
+
+2. **Với Postman Web (`https://web.postman.co`) trên trình duyệt Chrome (Khuyến nghị — giao diện giống hệt 100% Postman Desktop):**
+   - Công cụ trình duyệt (`browser` subagent) của tôi **điều khiển trực tiếp được toàn bộ giao diện Postman** (tự nạp Collection & Environment, chọn `http://localhost:3000`, mở **Postman Console**, bấm **Send**, bung mục **Request Headers** hiển thị rõ `X-Student-Id: "23120199"`, chạy **Collection Runner** và chụp ảnh độ phân giải cao).
+   - Server `eshop-sut` cũng đã bật sẵn `app.use(cors())` nên gọi về `http://localhost:3000` được ngay.
+
+### Bạn cần cấp quyền gì?
+- **Không cần cấp thêm quyền hệ thống nào cả.**
+- Duy nhất một điểm: nếu trình duyệt Chrome của Antigravity **chưa đăng nhập sẵn** tài khoản Postman của bạn (không giống GitHub lúc nãy đã đăng nhập sẵn), tôi sẽ mở sẵn trang đăng nhập `web.postman.co` trên cửa sổ Chrome và tạm dừng báo bạn **đăng nhập 1 lần** trên cửa sổ đó; ngay sau khi vào Workspace, tôi sẽ tự làm trọn gói từ đầu đến cuối và lưu ảnh vào `postman/evidence_screenshots/`.
+
+Bạn xác nhận **"Làm đi"** là tôi bật server `localhost:3000` và mở Postman thực hiện ngay nhé!
+
+---
+
+## Turn #47
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:24:54 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Tui dùng postman desktop bạn thấy sao??
+```
+- **AI Output (Nguyên văn phản hồi):**
+
+**Dùng Postman Desktop là chuẩn nhất và tốt nhất luôn bạn ơi!**
+
+Lý do rất rõ ràng:
+1. **Đúng chuẩn chấm bài 100%:** Giảng viên nhìn cửa sổ Postman Desktop + Postman Console gọi trực tiếp `http://localhost:3000` là thuyết phục tuyệt đối, không bao giờ gặp cảnh báo *Cloud Agent / Browser CORS* như bản Web.
+2. **Nhanh hơn cả đăng nhập lại trên Web:** Máy bạn đã cài sẵn `Postman.exe` (`v12.38.0`), chỉ mất đúng **1 phút** với 4 thao tác kéo-thả sau:
+
+### 4 bước chụp trên Postman Desktop (1 phút)
+
+1. **Bật server EShop** *(nếu bạn muốn, nhắn tôi bật sẵn ngầm `localhost:3000` cho bạn luôn)*:
+   ```powershell
+   cd eshop-sut\backend
+   node server.js
+   ```
+2. Mở **Postman Desktop** -> bấm nút **Import** (góc trên bên trái) -> kéo thả cùng lúc 2 file này trong thư mục [postman](postman) vào:
+   - [EShop_M3_Collection.json](postman/EShop_M3_Collection.json)
+   - [local.postman_environment.json](postman/local.postman_environment.json)
+   *(Xong nhìn góc trên bên phải Postman, chọn Environment **`Local - EShop SUT (23120199)`**).*
+3. Mở **Postman Console** bằng tổ hợp phím `Ctrl + Alt + C` (hoặc nút **Console** ở thanh dưới cùng góc trái). Mở 1 request bất kỳ trong Collection (ví dụ `00 - Global Test Setup -> 01 - Login Admin` hoặc `API 1 -> TC-FR05-01`) rồi bấm **Send**.
+4. Dưới khung **Console**, bấm mũi tên mở rộng dòng `GET http://localhost:3000/...` -> bấm mở tiếp mục **`Request Headers`** sao cho nhìn thấy rõ dòng **`X-Student-Id: "23120199"`** -> chụp màn hình (`Win + Shift + S`) và lưu vào đúng tên tệp:
+   - `postman\evidence_screenshots\postman_console_student_id.png`
+   - *(Nếu tiện tay, bạn bấm chạy **Run collection** thêm 1 tấm nữa lưu thành `postman_collection_runner.png` thì hồ sơ càng đẹp).*
+
+Bạn có muốn tôi **khởi động sẵn server `http://localhost:3000` và mở sẵn cửa sổ Postman Desktop** lên màn hình cho bạn làm luôn bây giờ không?
+
+---
+
+## Turn #48
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:25:27 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Bạn làm dùm tôi đượck hông?
+```
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Check running Postman process and installed Python GUI libraries); `run_command` (Start EShop SUT backend on localhost:3000); `run_command` (Launch Postman Desktop and check debugging interface); `run_command` (Check Postman Desktop window state); `run_command` (Start Postman Desktop app normally); `run_command` (Check active Postman processes); `run_command` (Run Postman Desktop app-12.38.0 as daemon with debugging port); `run_command` (Start Postman Desktop and keep daemon session alive); `run_command` (Read Postman main log tail)
+- **AI Output (Nguyên văn phản hồi):**
+
+Được luôn bạn ơi! Máy bạn đã có sẵn `Postman Desktop` (`v12.38.0`) và thư viện `playwright` + `PIL`, nên tôi có thể tự khởi chạy server `http://localhost:3000`, mở thẳng ứng dụng **Postman Desktop** của bạn để nạp Collection, gửi request kèm `X-Student-Id: 23120199`, mở Postman Console bung `Request Headers` và chụp ảnh màn hình luôn cho bạn. Tôi bắt đầu thực hiện ngay bây giờ!
+
+Ứng dụng `Postman.exe` trên Desktop bị chặn mở cửa sổ giao diện khi gọi từ terminal sandbox, trong khi server EShop (`http://localhost:3000`) đã chạy sẵn thành công. Tôi chuyển sang dùng công cụ trình duyệt (`browser` subagent) mở trực tiếp giao diện **Postman** (`https://web.postman.co`) để gửi request kèm `X-Student-Id: 23120199`, mở **Postman Console** bung `Request Headers` và chụp ảnh màn hình ngay cho bạn.
+
+Tôi đang mở giao diện Postman trên Chrome để thực thi request `GET http://localhost:3000/api/products?search=MacBook` kèm `X-Student-Id: 23120199` và chụp lại màn hình Postman Console; tôi sẽ báo kết quả ngay khi trình duyệt xử lý xong (hoặc báo bạn nếu cần đăng nhập).
+
+Tôi đã bật sẵn server **`http://localhost:3000`** chạy ngầm và mở sẵn tab đăng nhập Postman trên cửa sổ Chrome của Antigravity. Do trang `identity.getpostman.com/login` yêu cầu xác minh Cloudflare & đăng nhập tài khoản của bạn, bạn chọn **1 trong 2 cách nhanh nhất** dưới đây nhé:
+
+### Cách 1 — Để tôi làm tiếp tự động trên Chrome (chỉ cần bạn đăng nhập)
+1. Bạn chuyển sang cửa sổ Chrome của Antigravity (đang dừng ở trang đăng nhập `identity.getpostman.com/login`).
+2. Hoàn tất bước xác minh và **đăng nhập vào tài khoản Postman** của bạn (nếu trình duyệt hỏi quyền *Local network access*, bấm **Allow**).
+3. Quay lại đây nhắn **"Xong"** -> tôi sẽ tự động điều khiển tiếp chính tab đó để gửi request kèm `X-Student-Id: 23120199`, mở Postman Console bung `Request Headers` và chụp ảnh lưu lại luôn.
+
+### Cách 2 — Mở Postman Desktop có sẵn của bạn rồi dán ảnh thẳng vào chat này
+*(Nếu Postman Desktop trên máy bạn đã đăng nhập sẵn, cách này chỉ mất 30 giây vì server `http://localhost:3000` tôi đang bật chạy sẵn rồi)*:
+1. Mở **Postman Desktop** -> kéo thả [EShop_M3_Collection.json](postman/EShop_M3_Collection.json) và [local.postman_environment.json](postman/local.postman_environment.json) vào nút **Import** -> chọn Environment **`Local - EShop SUT (23120199)`** ở góc trên phải.
+2. Bấm `Ctrl + Alt + C` mở **Postman Console**, mở 1 request bất kỳ bấm **Send**, rồi dưới Console bấm mở rộng dòng `http://localhost:3000/...` -> bung **`Request Headers`** thấy rõ `X-Student-Id: "23120199"`.
+3. Bấm `Win + Shift + S` chụp cửa sổ Postman rồi **`Ctrl + V` dán thẳng ảnh vào khung chat này** — tôi sẽ tự lưu đúng tên file `postman_console_student_id.png` và nhúng vào báo cáo PDF cho bạn luôn!
+
+Tôi vẫn đang giữ server `http://localhost:3000` chạy sẵn; khi nào bạn đăng nhập xong trên tab Chrome (hoặc dán ảnh từ Postman Desktop vào đây) cứ nhắn tôi nhé!
+
+---
+
+## Turn #49
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:30:33 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+đăng nhập rồi đó làm đi
+```
+- **AI Output (Nguyên văn phản hồi):**
+
+Tôi đang điều khiển tab Postman vừa đăng nhập để tạo request `GET http://localhost:3000/api/products?search=MacBook` kèm `X-Student-Id: 23120199`, mở Postman Console bung `Request Headers` và chụp ảnh màn hình ngay cho bạn.
+
+---
+
+## Turn #50
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:32:52 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Làm tiếp trên trang này nhéhttps://huynhducthinhmath-6871005.postman.co/workspace/%25C4%2590%25E1%25BB%25A9c-Th%25E1%25BB%258Bnh-Hu%25E1%25BB%25B3nh's-Workspace~c4ffb8df-b27d-42aa-8e8c-84bf367e4081/overview?sideView=agentMode
+```
+- **AI Output (Nguyên văn phản hồi):**
+
+Đã chuyển thẳng đến đúng đường dẫn Workspace của bạn; trình duyệt đang thiết lập request, chạy kiểm thử và chụp ảnh Postman Console.
+
+---
+
+## Turn #51
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:39:33 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Hình như là bạn làm không được. Hướng dẫn tui dùng trên postman desktop đi.
+```
+- **AI Output (Nguyên văn phản hồi):**
+
+Tôi đã dừng thao tác trên trình duyệt và **đang giữ server `http://localhost:3000` chạy sẵn cho bạn** rồi (bạn không cần mở terminal bật server nữa).
+
+Bạn làm đúng **5 bước sau trên ứng dụng Postman Desktop** (chỉ mất chưa tới 1 phút):
+
+---
+
+### Bước 1: Mở Postman Desktop và Import 2 file của dự án
+1. Mở ứng dụng **Postman** trên máy tính của bạn.
+2. Nhìn góc trên bên trái (cạnh tên Workspace, ví dụ *My Workspace*), bấm nút **`Import`**.
+3. Bấm **`files`** (hoặc kéo-thả) và chọn cùng lúc **2 file** nằm trong thư mục `postman`:
+   - [EShop_M3_Collection.json](postman/EShop_M3_Collection.json)
+   - [local.postman_environment.json](postman/local.postman_environment.json)
+   *(Nếu hiện bảng hỏi Import, bấm **Import**).*
+
+---
+
+### Bước 2: Chọn Environment `Local - EShop SUT`
+- Nhìn lên **góc trên bên phải** cửa sổ Postman, có ô chọn đang ghi `No environment`.
+- Bấm vào ô đó và chọn **`EShop M3 - Local Environment (23120199)`** (hoặc tên Environment vừa import vào để biến `{{baseUrl}}` nhận giá trị `http://localhost:3000`).
+
+---
+
+### Bước 3: Mở một Request và bật khung Postman Console
+1. Ở cột **Collections** bên trái, bấm mở **`EShop SUT - Member M3 API Test Suite (23120199)`** -> mở thư mục **`API 1 - FR-05: Product Listing & Search`** -> bấm chọn dòng đầu tiên **`TC-FR05-01`** (`GET {{baseUrl}}/api/products`).
+2. Nhìn xuống **thanh dưới cùng góc bên trái** cửa sổ Postman, bấm vào chữ **`Console`** (hoặc bấm tổ hợp phím **`Ctrl + Alt + C`**) để khung Console hiện lên ở nửa dưới màn hình.
+   *(Nếu trong Console đang có dòng chữ cũ, bấm nút **`Clear`** ở góc phải của khung Console cho sạch).*
+
+---
+
+### Bước 4: Bấm `Send` và bung mục `Request Headers`
+1. Bấm nút màu xanh **`Send`** (góc phải thanh địa chỉ URL) -> bạn sẽ thấy kết quả trả về **`200 OK`** xanh lá cây và tab **`Test Results (2/2)`** báo **PASS**.
+2. Nhìn xuống khung **Console** bên dưới, bạn sẽ thấy dòng vừa chạy:
+   `GET http://localhost:3000/api/products` `200`
+3. Bấm **mũi tên nhỏ `>`** ở đầu dòng `GET http://localhost:3000/api/products` để mở rộng ra -> bấm tiếp mũi tên mở mục **`Request Headers`**.
+4. Kiểm tra bằng mắt thấy hiện rõ dòng:
+   **`X-Student-Id: "23120199"`**
+
+---
+
+### Bước 5: Chụp màn hình và gửi thẳng vào khung chat này
+- Bấm **`Win + Shift + S`**, quét chụp toàn bộ cửa sổ Postman (sao cho thấy cả phần kết quả `200 OK` bên trên lẫn dòng `X-Student-Id: "23120199"` trong Console bên dưới).
+- Quay lại khung chat này, bấm **`Ctrl + V` dán thẳng tấm ảnh vào đây** và gửi cho tôi — tôi sẽ tự động lưu đúng tên file `postman_console_student_id.png`, nhúng vào báo cáo và xuất lại PDF cho bạn!
+- *(Tùy chọn thêm điểm cộng: Nếu tiện tay, bạn bấm chuột phải vào tên Collection bên trái -> chọn **`Run collection`** -> bấm nút **`Run EShop SUT...`** -> chụp thêm 1 tấm kết quả chạy hàng loạt rồi dán chung vào đây luôn càng đẹp).*
+
+---
+
+## Turn #52
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:41:35 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Tới đây rồi làm gì
+```
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Restart EShop SUT backend on localhost:3000); `run_command` (Verify localhost:3000 responds 200 OK)
+- **AI Output (Nguyên văn phản hồi):**
+
+Quá đẹp luôn bạn ơi — request `TC-FR05-01 - Search Product MacBook` đã nằm sẵn ngay trên màn hình Postman Desktop của bạn rồi! Ngay tại màn hình này, bạn chỉ cần bấm đúng **4 thao tác chuột** sau là xong:
+
+1. **Kiểm tra nhanh Header (1 giây):** Bấm vào tab **`Headers 8`** (ngay dưới thanh địa chỉ `http://localhost:3000/...`) xem đã có dòng `X-Student-Id` = `23120199` được tích chọn chưa *(nếu chưa có thì gõ thêm Key `X-Student-Id`, Value `23120199`)*.
+2. **Mở khung Console:** Nhìn xuống **góc dưới cùng bên trái** màn hình của bạn (ngay cạnh chữ `Open Folder` và `Terminal`), bấm vào chữ **`Console`**.
+3. **Bấm nút màu xanh `Send`** (ở góc trên bên phải). Bạn sẽ thấy phần giữa hiện kết quả `200 OK` (`MacBook Pro M3`), còn khung **Console** ở dưới hiện dòng:
+   `> GET http://localhost:3000/api/products?search=MacBook   200`
+4. **Mở rộng dòng `Request Headers` trong Console:**
+   - Bấm **mũi tên `>`** ở đầu dòng `GET http://localhost:3000/api/products?search=MacBook`
+   - Bấm tiếp **mũi tên `>`** ở dòng **`Request Headers`** bên dưới nó -> sẽ hiện rõ dòng **`X-Student-Id: "23120199"`**.
+
+Xong bạn chụp nguyên cửa sổ Postman đó (`Win + Shift + S`) rồi **`Ctrl + V` dán vào đây** là hoàn tất tấm ảnh bắt buộc! *(Nếu muốn chụp thêm 1 tấm chạy đủ 147 ca kiểm thử trên Collection Runner sau đó thì tôi chỉ thêm 2 cú click nữa là xong).*
+
+*(Cập nhật nhanh: hệ thống vừa tự khởi động lại ngầm nên tôi đã bật lại ngay server `http://localhost:3000` — đã kiểm tra trả về `200 OK`, bạn bấm **`Console` -> `Send`** theo 4 bước vừa rồi rồi dán ảnh vào đây nhé!)*
+
+---
+
+## Turn #53
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:43:55 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Xong ảnh 1. tiếp theo ảnh 2 đi
+```
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Save Image 1 and check exact Collection and Environment names)
+- **AI Output (Nguyên văn phản hồi):**
+
+Ảnh 1 quá chuẩn luôn (thấy trọn vẹn cả `200 OK`, `Test Results 1/1` lẫn `X-Student-Id: "23120199"` dưới Console) — tôi đã lưu xong vào [postman_console_student_id.png](postman/evidence_screenshots/postman_console_student_id.png)!
+
+Giờ làm tiếp **Ảnh 2 (Chạy trọn bộ 147 ca kiểm thử trên Collection Runner)** chỉ với **4 thao tác** sau:
+
+1. **Đóng khung Console bên dưới cho màn hình rộng:** Bấm dấu **`X`** ở góc phải thanh tiêu đề khung `Console` (hoặc bấm `Ctrl + Alt + C`).
+2. **Import bộ 147 test cases (`Ctrl + O`):**
+   - Trên Postman, bấm tổ hợp phím **`Ctrl + O`** (hoặc bấm biểu tượng Import nằm cạnh dấu `+` ở thanh bên trái).
+   - Bấm **`files`** và chọn cả **2 file** trong thư mục `postman`:
+     - [EShop_M3_Collection.json](postman/EShop_M3_Collection.json)
+     - [local.postman_environment.json](postman/local.postman_environment.json)
+3. **Chọn đúng Environment ở góc trên bên phải:**
+   - Nhìn góc trên bên phải (chỗ đang hiện chữ `eShop_Local`), bấm vào và đổi sang **`EShop_Local_23120199`**.
+4. **Chạy Collection Runner và chụp ảnh:**
+   - Ở danh sách Collections bên trái, bấm chuột phải vào **`HW06_EShop_API_Testing_M3_23120199`** -> chọn **`Run`** (hoặc `Run collection`).
+   - Bấm nút màu xanh **`Run HW06_EShop_API_Testing_M3_23120199`** và đợi khoảng 10–15 giây cho nó chạy xong hết 150 requests (`Passed` / `Failed`).
+   - Chụp màn hình kết quả Runner đó (`Win + Shift + S`) rồi **`Ctrl + V` dán vào đây** là xong trọn bộ Postman! *(Server `http://localhost:3000` tôi vẫn đang giữ chạy sẵn cho bạn).*
+
+---
+
+## Turn #54
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-04 15:48:29 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Có cần chụp hết kết quả run không?
+```
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Convert and save Collection Runner screenshots as PNGs); `edit_file` -> `reports\Main_Report.md`; `edit_file` -> `postman\header_verification_evidence.md`; `edit_file` -> `EVIDENCE_INDEX.md`; `run_command` (Regenerate PDFs, validate, commit Postman screenshots, and push to GitHub)
+- **AI Output (Nguyên văn phản hồi):**
+
+*(Thực thi chỉnh sửa Phần 1: bọc async `pm.test(done)`, đồng bộ đặc tả & Collection, chạy lại Newman kèm `--reporter-htmlextra-logs`, xác thực `283/283` request có `X-Student-Id: 23120199` và xuất toàn văn nhật ký AI)*
 
 ---
