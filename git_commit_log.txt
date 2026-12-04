@@ -1,4 +1,21 @@
-﻿306097f - HuynhDucThinh, Fri Dec 4 15:11:45 2026 +0700 : fix(issues): update all 19 GitHub Issues (#1-#19) to full Vietnamese diacritics and recapture screenshots
+﻿ef4d032 - HuynhDucThinh, Fri Dec 4 15:50:04 2026 +0700 : feat(evidence): add Postman Desktop Console and Collection Runner screenshots and update PDFs
+ EVIDENCE_INDEX.md                                  |   2 +-
+ .../postman_collection_runner.png                  | Bin 0 -> 280189 bytes
+ .../postman_collection_runner_setup.png            | Bin 0 -> 365514 bytes
+ .../postman_console_student_id.png                 | Bin 0 -> 130965 bytes
+ postman/header_verification_evidence.md            |  10 +-
+ reports/AI_Critique_and_Audit_Report.md            |  18 +-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 553553 -> 616777 bytes
+ reports/AI_Full_Transcript.md                      | 311 ++++++++++++++++++++-
+ reports/Main_Report.md                             |  13 +-
+ reports/Main_Report.pdf                            | Bin 1140164 -> 1513306 bytes
+ 10 files changed, 342 insertions(+), 12 deletions(-)
+
+5cb0a36 - HuynhDucThinh, Fri Dec 4 15:11:46 2026 +0700 : docs: update git_commit_log.txt after Vietnamese GitHub Issues update
+ git_commit_log.txt | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+306097f - HuynhDucThinh, Fri Dec 4 15:11:45 2026 +0700 : fix(issues): update all 19 GitHub Issues (#1-#19) to full Vietnamese diacritics and recapture screenshots
  .../evidence_screenshots/github_issue_bug01.png    | Bin 226429 -> 246850 bytes
  .../evidence_screenshots/github_issue_bug06.png    | Bin 219066 -> 226345 bytes
  .../evidence_screenshots/github_issue_bug12.png    | Bin 206378 -> 219825 bytes
