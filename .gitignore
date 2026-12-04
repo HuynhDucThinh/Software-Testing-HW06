@@ -12,3 +12,6 @@ Thumbs.db
 .idea/
 __pycache__/
 *.pyc
+
+# Reference submissions from other students (never commit / never zip)
+docs/HW06-main/
