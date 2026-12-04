@@ -1,4 +1,24 @@
-﻿7676e85 - HuynhDucThinh, Fri Dec 4 14:07:58 2026 +0700 : feat(complete-suite): add 15 extended cases (147 total, 19 bugs), PDF exports, bug reproducer, Issue templates, and validator
+﻿31ae4dc - HuynhDucThinh, Fri Dec 4 14:39:38 2026 +0700 : chore(cleanup): remove redundant files and eliminate all emoji characters across repository
+ EVIDENCE_INDEX.md                        |  22 +-
+ docs/Danh_Gia_Codebase_HW06_M3.md        | 109 ----------
+ docs/Ke_Hoach_Thuc_Hien_HW06_M3.md       |  28 +--
+ reports/AI_Critique_and_Audit_Report.md  |  14 +-
+ reports/AI_Critique_and_Audit_Report.pdf | Bin 643633 -> 531196 bytes
+ reports/AI_Full_Transcript.md            | 350 ++++++++++++++++++++-----------
+ reports/CICD_Report.md                   |  10 +-
+ reports/Main_Report.md                   |   4 +-
+ reports/Main_Report.pdf                  | Bin 656658 -> 631932 bytes
+ scripts/export_ai_transcript.py          |  32 ++-
+ scripts/log_ai_interaction.py            |  40 ----
+ scripts/validate_submission.py           |  26 ++-
+ test-cases/.gitkeep                      |   1 -
+ 13 files changed, 322 insertions(+), 314 deletions(-)
+
+7c2c735 - HuynhDucThinh, Fri Dec 4 14:07:59 2026 +0700 : docs: update git_commit_log.txt after full 147-case suite completion
+ git_commit_log.txt | 35 ++++++++++++++++++++++++++++++++++-
+ 1 file changed, 34 insertions(+), 1 deletion(-)
+
+7676e85 - HuynhDucThinh, Fri Dec 4 14:07:58 2026 +0700 : feat(complete-suite): add 15 extended cases (147 total, 19 bugs), PDF exports, bug reproducer, Issue templates, and validator
  EVIDENCE_INDEX.md                                 |    18 +
  README.md                                         |    34 +-
  postman/EShop_M3_CI_Collection.json               |   294 +-
