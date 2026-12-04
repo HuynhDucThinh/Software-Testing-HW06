@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "23120199-hw06-m3-eshop-api-suite",
     "name": "HW06_EShop_CI_Suite_M3_23120199 (all-pass)",
-    "description": "Complete 132-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
+    "description": "Complete 147-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -1883,6 +1883,45 @@
             "description": "TC-FR05-43 [EXTEND]: Cross-Pool State — Bảo toàn thông tin sản phẩm qua chu trình Cart -> Checkout -> Cancel"
           },
           "response": []
+        },
+        {
+          "name": "TC-FR05-47 [EXTEND]: Domain Scope — Tìm kiếm chỉ lọc trên cột name, không khớp nhầm cột description ('Apple')",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR05-47 [EXTEND]: Keyword 'Apple' present only in description returns [] per FR-05 name-only scope\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/products?search=Apple",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Apple"
+                }
+              ]
+            },
+            "description": "TC-FR05-47 [EXTEND]: Domain Scope — Tìm kiếm chỉ lọc trên cột name, không khớp nhầm cột description ('Apple')"
+          },
+          "response": []
         }
       ]
     },
@@ -3260,6 +3299,176 @@
               ]
             },
             "description": "TC-FR08-44 [EXTEND]: Cross-Pool State FR-13 — Đơn hàng mới Checkout (pending & canceled) không cộng khống vào doanh thu delivered"
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-48 [EXTEND]: Protocol Robustness — Gửi chuỗi JSON gãy cú pháp (Malformed JSON) đến POST /api/checkout",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.sendRequest({",
+                  "    url: pm.environment.get(\"baseUrl\") + \"/api/orders/my-orders\",",
+                  "    method: \"GET\",",
+                  "    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "}, function (err, res) {",
+                  "    if (!err && res && res.code === 200) pm.environment.set(\"ordersBefore48\", res.json().length);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const status48 = pm.response.code;",
+                  "const before48 = Number(pm.environment.get(\"ordersBefore48\") || 0);",
+                  "pm.test(\"TC-FR08-48 [EXTEND]: Malformed JSON payload rejected with 400 Bad Request and creates zero orders\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/orders/my-orders\",",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, function (err, res) {",
+                  "        try {",
+                  "            pm.expect(err).to.be.null;",
+                  "            pm.expect(status48).to.eql(400);",
+                  "            pm.expect(res.json().length).to.eql(before48);",
+                  "            done();",
+                  "        } catch (e) {",
+                  "            done(e);",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout"
+              ]
+            },
+            "description": "TC-FR08-48 [EXTEND]: Protocol Robustness — Gửi chuỗi JSON gãy cú pháp (Malformed JSON) đến POST /api/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"total_amount\": 4000000, \"shipping_address\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR08-49 [EXTEND]: Cross-Pool Immutability — Giá đơn hàng lịch sử không bị biến đổi khi Admin tăng giá sản phẩm gốc",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const uToken = pm.environment.get(\"userToken\");",
+                  "const aToken = pm.environment.get(\"adminToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/cart\",",
+                  "    method: \"POST\",",
+                  "    header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "    body: { mode: \"raw\", raw: JSON.stringify({ id: 5, name: \"Bàn phím cơ Keychron Q1\", price: 4000000, quantity: 1 }) }",
+                  "}, function () {",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/checkout\",",
+                  "        method: \"POST\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + uToken, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ total_amount: 4000000, shipping_address: \"Historical Price Immutability 49\" }) }",
+                  "    }, function (eOut, rOut) {",
+                  "        pm.environment.set(\"histOrder49\", rOut.json().orderId);",
+                  "        pm.sendRequest({",
+                  "            url: baseUrl + \"/api/products/5\",",
+                  "            method: \"PUT\",",
+                  "            header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + aToken, \"X-Student-Id\": \"23120199\" },",
+                  "            body: { mode: \"raw\", raw: JSON.stringify({ name: \"Bàn phím cơ Keychron Q1\", price: 9000000, description: \"Gõ cực sướng, thiết kế kim loại\", imageUrl: \"https://placehold.co/300x300/png?text=Keychron+Q1\", category_id: 3 }) }",
+                  "        }, () => {});",
+                  "    });",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const aToken = pm.environment.get(\"adminToken\");",
+                  "const respCode49 = pm.response.code;",
+                  "const ordObj49 = pm.response.json();",
+                  "pm.test(\"TC-FR08-49 [EXTEND]: Historical order total_amount stays 4000000 after product price updated to 9000000\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/products/5\",",
+                  "        method: \"PUT\",",
+                  "        header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + aToken, \"X-Student-Id\": \"23120199\" },",
+                  "        body: { mode: \"raw\", raw: JSON.stringify({ name: \"Bàn phím cơ Keychron Q1\", price: 4000000, description: \"Gõ cực sướng, thiết kế kim loại\", imageUrl: \"https://placehold.co/300x300/png?text=Keychron+Q1\", category_id: 3 }) }",
+                  "    }, function () {",
+                  "        try {",
+                  "            pm.expect(respCode49).to.eql(200);",
+                  "            pm.expect(ordObj49.total_amount).to.eql(4000000);",
+                  "            done();",
+                  "        } catch (e) {",
+                  "            done(e);",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{histOrder49}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{histOrder49}}"
+              ]
+            },
+            "description": "TC-FR08-49 [EXTEND]: Cross-Pool Immutability — Giá đơn hàng lịch sử không bị biến đổi khi Admin tăng giá sản phẩm gốc"
           },
           "response": []
         }
@@ -4659,6 +4868,89 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"code\": \"M3YESTERDAY\",\n  \"total_amount\": 500000,\n  \"user_id\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-47 [EXTEND]: Security Mass Assignment — Chống ghi đè trường nội bộ is_active=0 khi tạo mã giảm giá",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const aToken = pm.environment.get(\"adminToken\");",
+                  "const createCode47 = pm.response.code;",
+                  "const cid47 = pm.response.json().id;",
+                  "pm.test(\"TC-FR17-47 [EXTEND]: Injected is_active=0 ignored and newly created coupon remains is_active=1\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + \"/api/coupons\",",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + aToken, \"X-Student-Id\": \"23120199\" }",
+                  "    }, function (err, resList) {",
+                  "        const finishDel = () => {",
+                  "            try {",
+                  "                pm.expect(err).to.be.null;",
+                  "                pm.expect(createCode47).to.be.oneOf([200, 201]);",
+                  "                const found = resList.json().find(c => c.code === \"M3MASS47\");",
+                  "                pm.expect(found).to.not.be.undefined;",
+                  "                pm.expect(found.is_active).to.eql(1);",
+                  "                done();",
+                  "            } catch (e) {",
+                  "                done(e);",
+                  "            }",
+                  "        };",
+                  "        if (cid47) {",
+                  "            pm.sendRequest({",
+                  "                url: baseUrl + \"/api/admin/coupons/\" + cid47,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + aToken, \"X-Student-Id\": \"23120199\" }",
+                  "            }, finishDel);",
+                  "        } else {",
+                  "            finishDel();",
+                  "        }",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/coupons",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "coupons"
+              ]
+            },
+            "description": "TC-FR17-47 [EXTEND]: Security Mass Assignment — Chống ghi đè trường nội bộ is_active=0 khi tạo mã giảm giá",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"M3MASS47\",\n  \"type\": \"fixed\",\n  \"discount_value\": 15000,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1,\n  \"is_active\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"

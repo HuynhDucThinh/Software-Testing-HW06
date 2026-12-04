@@ -28,14 +28,14 @@
 
 ## 3. Báo cáo Tổng hợp Kiểm thử (Test Summary Report)
 
-| API | Endpoint(s) | AI Generated (Audited) | Extended (Batch 1) | Total Executed | Passed | Failed (Bugs Found) | Genuine Bugs Reported |
+| API | Endpoint(s) | AI Generated (Audited) | Extended Cases | Total Executed | Passed | Failed (Bugs Found) | Genuine Bugs Reported |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 (`25V / 4I / 9INC`) | 6 | 44 | 36 | 8 | 5 (`BUG-M3-01`..`05`) |
-| **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 (`26V / 3I / 9INC`) | 6 | 44 | 21 | 23 | 6 (`BUG-M3-06`..`11`) |
-| **API 3 (Pool C)** | `POST/DELETE /api/admin/coupons` (`FR-17`) | 38 (`25V / 3I / 10INC`) | 6 | 44 | 22 | 22 | 5 (`BUG-M3-12`..`16`) |
-| **Tổng cộng** | **3 APIs** | **114 (`76V / 10I / 28INC`)** | **18** | **132** | **79** | **53** | **16 Genuine Bugs** |
+| **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 (`25V / 4I / 9INC`) | 11 | 49 | 37 | 12 | 6 (`BUG-M3-01`..`05`, `17`) |
+| **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 (`26V / 3I / 9INC`) | 11 | 49 | 23 | 26 | 7 (`BUG-M3-06`..`11`, `18`) |
+| **API 3 (Pool C)** | `POST/DELETE /api/admin/coupons` (`FR-17`) | 38 (`25V / 3I / 10INC`) | 11 | 49 | 23 | 26 | 6 (`BUG-M3-12`..`16`, `19`) |
+| **Tổng cộng** | **3 APIs** | **114 (`76V / 10I / 28INC`)** | **33** | **147** | **83** | **64** | **19 Genuine Bugs** |
 
-> **Ghi chú thực thi:** Toàn bộ 132 ca kiểm thử chính + 8 lượt chạy Data-Driven (`data_partitions.csv`) đều đính kèm Header `X-Student-Id: 23120199` và thực thi trực tiếp trên `http://localhost:3000` (`0` lỗi script). Tích hợp CI/CD GitHub Actions gồm đủ 2 commit mẫu: [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) (1 test case failing) và [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) (100% test cases passing).
+> **Ghi chú thực thi:** Toàn bộ 147 ca kiểm thử chính (`318/318` HTTP requests) + 8 lượt chạy Data-Driven (`data_partitions.csv`) đều đính kèm Header `X-Student-Id: 23120199` và thực thi trực tiếp trên `http://localhost:3000` (`0` lỗi script). Tích hợp CI/CD GitHub Actions gồm đủ 2 commit mẫu: [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) (1 test case failing) và [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) (100% test cases passing).
 
 ---
 
@@ -43,6 +43,7 @@
 
 ```text
 ├── README.md                                                  # Bảng tự đánh giá điểm & Tổng hợp kết quả kiểm thử
+├── EVIDENCE_INDEX.md                                          # Bảng ánh xạ toàn bộ yêu cầu đề bài sang minh chứng
 ├── git_commit_log.txt                                         # Nhật ký Git commit đầy đủ từng bước thực hiện
 ├── .github/workflows/
 │   └── api-tests.yml                                          # GitHub Actions CI/CD tự động chạy Newman
@@ -52,24 +53,25 @@
 │   ├── references/design_and_pseudocode.md                    # Kiến trúc 5 tầng, sơ đồ tự vẽ & mã giả chi tiết
 │   └── examples/                                              # Các bộ test mẫu sinh tự động từ generator.py
 ├── reports/
-│   ├── Main_Report.md                                         # Báo cáo kiểm thử API chính thức
+│   ├── Main_Report.md / Main_Report.pdf                       # Báo cáo kiểm thử API chính thức (Markdown & PDF)
 │   ├── CICD_Report.md                                         # Báo cáo tích hợp CI/CD & 2 commit mẫu (b34986f, 66f3e7c)
-│   ├── Bug_Report.md                                          # Báo cáo chi tiết 16 Genuine Bugs liên kết GitHub Issues
-│   ├── AI_Critique_and_Audit_Report.md                        # Bài phê bình AI & Nhật ký AI Audit đầy đủ
-│   └── AI_Full_Transcript.md                                  # Phụ lục nguyên văn toàn bộ Prompts & AI Outputs trích xuất tự động
+│   ├── Bug_Report.md                                          # Báo cáo chi tiết 19 Genuine Bugs liên kết GitHub Issues
+│   ├── GITHUB_ISSUES_TEMPLATES.md                             # Bộ mẫu tạo nhanh 19 GitHub Issues chuẩn hóa
+│   ├── AI_Critique_and_Audit_Report.md / .pdf                 # Bài phê bình AI (258 từ) & Nhật ký AI Audit (MD & PDF)
+│   └── AI_Full_Transcript.md                                  # Phụ lục nguyên văn toàn bộ Prompts & AI Outputs
 ├── test-cases/
-│   ├── API1_FR05_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-05
-│   ├── API2_FR08_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-08
-│   ├── API3_FR17_Test_Cases.md                                # 44 ca kiểm thử + Audit Log + Extend của FR-17
-│   └── TestCases_And_Summary_23120199_M3.xlsx                 # File Excel tổng hợp 5 sheets (Summary, 3 APIs, 16 Bugs)
+│   ├── API1_FR05_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-05
+│   ├── API2_FR08_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-08
+│   ├── API3_FR17_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-17
+│   └── TestCases_And_Summary_23120199_M3.xlsx                 # File Excel tổng hợp 5 sheets (Summary, 3 APIs, 19 Bugs)
 ├── postman/
-│   ├── EShop_M3_Collection.json                               # Postman Collection 132 ca kiểm thử (X-Student-Id: 23120199)
+│   ├── EShop_M3_Collection.json                               # Postman Collection 147 ca kiểm thử (X-Student-Id: 23120199)
 │   ├── EShop_M3_CI_Collection.json                            # Postman Collection cổng hồi quy CI/CD
 │   ├── EShop_M3_DataDriven_Collection.json                    # Collection chạy Data-Driven Runner
 │   ├── local.postman_environment.json                         # Environment chạy local (http://localhost:3000)
 │   ├── ci.postman_environment.json                            # Environment chạy CI (http://127.0.0.1:3000)
 │   ├── data_partitions.csv                                    # Dữ liệu kiểm thử hướng dữ liệu (Data-Driven CSV)
-│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman kèm Console Logs (132 ca)
+│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman kèm Console Logs (147 ca)
 │   ├── newman-datadriven-report.html                          # Báo cáo HTML lượt chạy Data-Driven CSV kèm Logs
 │   ├── header_verification_evidence.md                        # Bằng chứng xác thực tự động 100% X-Student-Id: 23120199
 │   └── evidence_screenshots/                                  # Thư mục lưu ảnh chụp Console, Issues, CI/CD

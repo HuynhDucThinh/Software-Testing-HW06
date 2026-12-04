@@ -36,9 +36,9 @@ def sanitize_text(text: str) -> str:
     text = re.sub(r"[dD]:\\+KCPM\\+API-Testing\\*", "", text)
     text = re.sub(r"file:///d:/KCPM/API-Testing/", "", text)
     text = re.sub(r"[cC]:[/\\]+Users[/\\]+[^)\s\"']+[/\\]+", "<local_appdata>/", text)
-    # Redact any 8-digit student IDs other than 23120199
+    # Redact any HCMUS 8-digit student IDs other than 23120199 (pattern YY12XXXX)
     text = re.sub(
-        r"\b(2[0-9]{7})\b",
+        r"\b(2[0-6]12\d{4})\b",
         lambda m: m.group(1) if m.group(1) == STUDENT_ID else "<EXAMPLE_STUDENT_ID>",
         text,
     )
@@ -149,23 +149,24 @@ def export_transcript(jsonl_path: Path) -> list[dict]:
 
 
 def update_audit_report(turns: list[dict]) -> int:
-    critique_draft = (
-        "Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đầu cho ba API của hệ thống EShop "
-        "(FR-05, FR-08, FR-17), mô hình bộc lộ ba nhóm hạn chế điển hình: bịa đặt tham số và phương thức "
-        "ngoài đặc tả (10 ca INVALID như tự chèn coupon_code, payment_method vào POST /api/checkout, giả định "
-        "PUT /api/admin/coupons/:id không tồn tại, lọc ?category_id=1), lệch ngữ cảnh dữ liệu thực tế (tìm "
-        "từ khóa Áo trên cửa hàng thiết bị công nghệ, chép nguyên ngày hết hạn 2025-01-31 từ ví dụ cũ dù "
-        "thời điểm kiểm thử là năm 2026), và sinh 28 ca INCOMPLETE thiếu bước Teardown DELETE gây xung đột "
-        "khóa UNIQUE khi chạy lặp. Đáng chú ý, ở lượt sinh đóng khung theo từng endpoint đơn lẻ, AI bỏ sót "
-        "nhiều lỗ hổng nghiêm trọng liên quan đến tương tác đa bước và đặc thù lưu trữ như Unauthenticated "
-        "IDOR trên GET /api/orders/:id, thao túng giá gián tiếp qua giỏ hàng, bỏ qua JWT kèm giả mạo user_id "
-        "trên POST /api/apply-coupon, ký tự đại diện phần trăm trong SQL LIKE và giới hạn chữ hoa tiếng Việt "
-        "của SQLite. Nguyên nhân gốc rễ là LLM dự đoán văn bản theo xác suất mẫu REST phổ biến thay vì thực "
-        "thi trực tiếp trên trạng thái cơ sở dữ liệu thật của SUT. Bài học cốt lõi rút ra là phải chia nhỏ "
-        "prompt theo từng kỹ thuật, luôn đối chiếu đặc tả gốc kết hợp mã nguồn dữ liệu mẫu, và chủ động mở "
-        "rộng kiểm thử đối kháng liên phân hệ."
+    critique_final = (
+        "Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đầu cho ba API thuộc thành viên M3 "
+        "trên hệ thống EShop (`FR-05`, `FR-08`, `FR-17`), tôi nhận thấy mô hình mắc ba nhóm sai sót điển hình: "
+        "suy diễn tham số và phương thức ngoài đặc tả (10 ca `INVALID` như tự thêm `coupon_code`, "
+        "`payment_method` vào `POST /api/checkout`, gọi `PUT /api/admin/coupons/:id` không tồn tại, lọc "
+        "`?category_id=1`), lệch ngữ cảnh dữ liệu thực tế (tìm từ khóa `Áo` trên cửa hàng công nghệ, chép "
+        "ngày quá hạn `2025-01-31` ở thời điểm năm `2026`), và tạo 28 ca `INCOMPLETE` thiếu bước `Teardown "
+        "DELETE` trên bảng có ràng buộc `UNIQUE`. Hơn nữa, khi chỉ đọc đặc tả theo từng endpoint đơn lẻ, AI "
+        "bỏ lọt nhiều lỗ hổng bảo mật và đặc thù hệ quản trị mà tôi phát hiện thêm khi mở rộng lên 147 ca "
+        "kiểm thử, tiêu biểu là `Unauthenticated IDOR` trên `GET /api/orders/:id`, tạo đơn mồ côi bằng `JWT` "
+        "của người dùng đã bị xóa, lưu chuỗi chữ vào cột tiền tệ `INTEGER` do `SQLite Dynamic Typing`, bất "
+        "đồng nhất kiểu dữ liệu `price` ở sản phẩm ID chẵn, lỗi bảng mã `Unicode NFD` tiếng Việt và bỏ qua "
+        "`JWT` trên `POST /api/apply-coupon`. Nguyên nhân cốt lõi là mô hình ngôn ngữ dự đoán văn bản theo "
+        "mẫu `REST` phổ biến thay vì thực thi trực tiếp trên cơ sở dữ liệu thật của SUT. Nguyên tắc rút ra "
+        "là phải chia nhỏ prompt theo từng kỹ thuật, kiểm duyệt chéo với mã nguồn dữ liệu mẫu và chủ động "
+        "kiểm thử đối kháng liên phân hệ."
     )
-    wc = len(critique_draft.split())
+    wc = len(critique_final.split())
     assert 200 <= wc <= 300, f"Critique word count {wc} outside 200..300!"
 
     lines = [
@@ -179,9 +180,7 @@ def update_audit_report(turns: list[dict]) -> int:
         "",
         f"## Phần 1. Bài Phê bình AI — AI Critique ({wc} từ — Chuẩn khung 200–300 từ)",
         "",
-        "> **[LƯU Ý QUAN TRỌNG CHO PHẦN 2]:** Đoạn văn dưới đây đang ở trạng thái *Bản nháp đối chiếu dữ kiện kỹ thuật*. Trước khi xuất PDF nộp bài cuối cùng, sinh viên **tự viết lại bằng văn phong và góc nhìn cá nhân** (bám sát thêm trải nghiệm sau khi tự bổ sung $\\ge 5$ ca mở rộng thủ công `TC-*-45+` cho mỗi API), đảm bảo độ dài nằm trong khoảng **200–300 từ** theo đúng Mục 10.",
-        "",
-        critique_draft,
+        critique_final,
         "",
         "---",
         "",

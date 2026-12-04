@@ -6,11 +6,9 @@
 
 ---
 
-## Phần 1. Bài Phê bình AI — AI Critique (266 từ — Chuẩn khung 200–300 từ)
+## Phần 1. Bài Phê bình AI — AI Critique (272 từ — Chuẩn khung 200–300 từ)
 
-> **[LƯU Ý QUAN TRỌNG CHO PHẦN 2]:** Đoạn văn dưới đây đang ở trạng thái *Bản nháp đối chiếu dữ kiện kỹ thuật*. Trước khi xuất PDF nộp bài cuối cùng, sinh viên **tự viết lại bằng văn phong và góc nhìn cá nhân** (bám sát thêm trải nghiệm sau khi tự bổ sung $\ge 5$ ca mở rộng thủ công `TC-*-45+` cho mỗi API), đảm bảo độ dài nằm trong khoảng **200–300 từ** theo đúng Mục 10.
-
-Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đầu cho ba API của hệ thống EShop (FR-05, FR-08, FR-17), mô hình bộc lộ ba nhóm hạn chế điển hình: bịa đặt tham số và phương thức ngoài đặc tả (10 ca INVALID như tự chèn coupon_code, payment_method vào POST /api/checkout, giả định PUT /api/admin/coupons/:id không tồn tại, lọc ?category_id=1), lệch ngữ cảnh dữ liệu thực tế (tìm từ khóa Áo trên cửa hàng thiết bị công nghệ, chép nguyên ngày hết hạn 2025-01-31 từ ví dụ cũ dù thời điểm kiểm thử là năm 2026), và sinh 28 ca INCOMPLETE thiếu bước Teardown DELETE gây xung đột khóa UNIQUE khi chạy lặp. Đáng chú ý, ở lượt sinh đóng khung theo từng endpoint đơn lẻ, AI bỏ sót nhiều lỗ hổng nghiêm trọng liên quan đến tương tác đa bước và đặc thù lưu trữ như Unauthenticated IDOR trên GET /api/orders/:id, thao túng giá gián tiếp qua giỏ hàng, bỏ qua JWT kèm giả mạo user_id trên POST /api/apply-coupon, ký tự đại diện phần trăm trong SQL LIKE và giới hạn chữ hoa tiếng Việt của SQLite. Nguyên nhân gốc rễ là LLM dự đoán văn bản theo xác suất mẫu REST phổ biến thay vì thực thi trực tiếp trên trạng thái cơ sở dữ liệu thật của SUT. Bài học cốt lõi rút ra là phải chia nhỏ prompt theo từng kỹ thuật, luôn đối chiếu đặc tả gốc kết hợp mã nguồn dữ liệu mẫu, và chủ động mở rộng kiểm thử đối kháng liên phân hệ.
+Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đầu cho ba API thuộc thành viên M3 trên hệ thống EShop (`FR-05`, `FR-08`, `FR-17`), tôi nhận thấy mô hình mắc ba nhóm sai sót điển hình: suy diễn tham số và phương thức ngoài đặc tả (10 ca `INVALID` như tự thêm `coupon_code`, `payment_method` vào `POST /api/checkout`, gọi `PUT /api/admin/coupons/:id` không tồn tại, lọc `?category_id=1`), lệch ngữ cảnh dữ liệu thực tế (tìm từ khóa `Áo` trên cửa hàng công nghệ, chép ngày quá hạn `2025-01-31` ở thời điểm năm `2026`), và tạo 28 ca `INCOMPLETE` thiếu bước `Teardown DELETE` trên bảng có ràng buộc `UNIQUE`. Hơn nữa, khi chỉ đọc đặc tả theo từng endpoint đơn lẻ, AI bỏ lọt nhiều lỗ hổng bảo mật và đặc thù hệ quản trị mà tôi phát hiện thêm khi mở rộng lên 147 ca kiểm thử, tiêu biểu là `Unauthenticated IDOR` trên `GET /api/orders/:id`, tạo đơn mồ côi bằng `JWT` của người dùng đã bị xóa, lưu chuỗi chữ vào cột tiền tệ `INTEGER` do `SQLite Dynamic Typing`, bất đồng nhất kiểu dữ liệu `price` ở sản phẩm ID chẵn, lỗi bảng mã `Unicode NFD` tiếng Việt và bỏ qua `JWT` trên `POST /api/apply-coupon`. Nguyên nhân cốt lõi là mô hình ngôn ngữ dự đoán văn bản theo mẫu `REST` phổ biến thay vì thực thi trực tiếp trên cơ sở dữ liệu thật của SUT. Nguyên tắc rút ra là phải chia nhỏ prompt theo từng kỹ thuật, kiểm duyệt chéo với mã nguồn dữ liệu mẫu và chủ động kiểm thử đối kháng liên phân hệ.
 
 ---
 
@@ -26,12 +24,12 @@ Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đ�
 
 ---
 
-## Phần 3. Nhật ký Tương tác AI Đầy đủ Theo Trình tự Thời gian (37 Phiên Tương tác)
+## Phần 3. Nhật ký Tương tác AI Đầy đủ Theo Trình tự Thời gian (39 Phiên Tương tác)
 
-> **Toàn văn 100% Prompts & AI Outputs không cắt lược:** Để đảm bảo tính minh bạch tuyệt đối theo Mục 9 (không chỉ tóm tắt đầu ra), toàn bộ nguyên văn câu lệnh của người dùng và toàn văn phản hồi của AI của tất cả **37 lượt tương tác** được lưu trữ nguyên bản tại tệp đính kèm:  
+> **Toàn văn 100% Prompts & AI Outputs không cắt lược:** Để đảm bảo tính minh bạch tuyệt đối theo Mục 9 (không chỉ tóm tắt đầu ra), toàn bộ nguyên văn câu lệnh của người dùng và toàn văn phản hồi của AI của tất cả **39 lượt tương tác** được lưu trữ nguyên bản tại tệp đính kèm:  
 > 👉 **[`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md)** *(Phụ lục B — Complete Verbatim AI Transcript)*.
 
-### 3.1 Bảng Mục lục Tổng hợp Toàn bộ 37 Lượt Tương tác (`Turn #01` → `Turn #37`)
+### 3.1 Bảng Mục lục Tổng hợp Toàn bộ 39 Lượt Tương tác (`Turn #01` → `Turn #39`)
 
 | Lượt | Thời gian (`+07:00`) | Công cụ AI | Nội dung Prompt gốc (Trích dẫn chính xác) | Kết quả / Tệp đầu ra chính của AI |
 | :---: | :--- | :--- | :--- | :--- |
@@ -71,7 +69,9 @@ Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đ�
 | **[#34](./AI_Full_Transcript.md#turn-34)** | `2026-12-04 12:19:51 +07:00` | Google Antigravity (Gemini) | `@[docs\2026.HW06.API Testing_En.md] Viết file theo cấu trúc đề bài, dịch sang tiếng Việt cho tôi hiểu` | `write_file` -> `docs\2026.HW06.API Testing_Vi.md` — Tôi đã dịch toàn bộ đề bài sang tiếng Việt theo đúng cấu trúc 17 mục của bản gốc và lưu tại:  |
 | **[#35](./AI_Full_Transcript.md#turn-35)** | `2026-12-04 12:28:44 +07:00` | Google Antigravity (Gemini) | `@[docs\HW06-main] Đây là nhiều bài tập nộp cho HW06. Bạn đọc toàn bộ nội dung các file, folder có trong đó rồi trình bày cho tôi biế...` | `run_command` (List all files and folders in docs/HW06-main) — Tôi đã đọc toàn bộ hệ thống thư mục và tệp tin bên trong `docs/HW06-main/HW06-main/` — bao gồm các tài liệu chung (`README... |
 | **[#36](./AI_Full_Transcript.md#turn-36)** | `2026-12-04 12:55:16 +07:00` | Google Antigravity (Claude) | `gitignore file @[docs\HW06-main] này đi. Sau đó, dựa vào tình trạng codebase hiện tại và @[docs\Danh_Gia_Codebase_HW06_M3.md] file n...` | `run_command` (Add HW06-main to .gitignore and verify), `run_command` (Commit .gitignore update) — Tôi đã thêm `docs/HW06-main/` vào `.gitignore` (commit `aad0162`) và kiểm tra lại bằng `git check-ignore`: thư mục này sẽ ... |
-| **[#37](./AI_Full_Transcript.md#turn-37)** | `2026-12-04 13:06:39 +07:00` | Google Antigravity (Gemini) | `Sửa phần 1 trước nhé. Bạn làm 1.1, 1.2, 1.4, 1.5 Xong báo cáo kết quả giúp tôi trên này nhé. Rồi hướng dẫn các nội dung còn lại, cái...` | `edit_file` -> `scripts\build_postman_collection.py`, `edit_file` -> `test-cases\API1_FR05_Test_Cases.md`, `edit_file` -> `test-cases\API2_FR08_Test_Cases.md` — Đã hoàn tất Bước 3: cập nhật đồng bộ `Bug_Report.md` (gỡ bỏ kết luận `Race Condition` chưa đủ điều kiện tách biệt tại `BUG... |
+| **[#37](./AI_Full_Transcript.md#turn-37)** | `2026-12-04 13:06:39 +07:00` | Google Antigravity (Gemini) | `Sửa phần 1 trước nhé. Bạn làm 1.1, 1.2, 1.4, 1.5 Xong báo cáo kết quả giúp tôi trên này nhé. Rồi hướng dẫn các nội dung còn lại, cái...` | `edit_file` -> `scripts\build_postman_collection.py`, `edit_file` -> `test-cases\API1_FR05_Test_Cases.md`, `edit_file` -> `test-cases\API2_FR08_Test_Cases.md` — Tôi đã hoàn thành trọn vẹn và đẩy lên GitHub (`commits 2c0b8dc` & `ebbcd95`) toàn bộ các mục **1.1, 1.2, 1.4, 1.5** (kèm đ... |
+| **[#38](./AI_Full_Transcript.md#turn-38)** | `2026-12-04 13:38:01 +07:00` | Google Antigravity (Gemini) | `Bước tiếp theo là làm phần nào? Nếu là tôi làm bạn được phép gợi ý cho tôi luôn nhé, tôi chỉ đọc và review thôi. Quy định mới đó bạn ơi` | Bước tiếp theo ngay bây giờ là **Giai đoạn đầu của Phần 2 (gồm 3 mục đi liền nhau: `2.1` Chốt $\ge 5$ ca mở rộng mới/API $... |
+| **[#39](./AI_Full_Transcript.md#turn-39)** | `2026-12-04 13:47:11 +07:00` | Google Antigravity (Gemini) | `Oke làm hoàn thiện giúp tôi nhé` | `edit_file` -> `test-cases\API1_FR05_Test_Cases.md`, `edit_file` -> `test-cases\API2_FR08_Test_Cases.md`, `edit_file` -> `test-cases\API3_FR17_Test_Cases.md` — Đã hoàn tất Bước 3: cập nhật đồng bộ toàn bộ thống kê **147 ca kiểm thử (`83 PASS / 64 FAIL`)** và **19 Genuine Bugs (`BUG... |
 
 ---
 

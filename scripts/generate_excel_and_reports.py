@@ -78,20 +78,22 @@ def parse_md_cases(md_path: Path) -> tuple[list[dict], dict[str, tuple[str, str]
 
 
 BUGS = [
-    ("BUG-M3-01", "API 1 (FR-05)", "GET /api/products?search=", "Critical", "SEC-01, SEC-04, SEC-05", "Initial (Audited)", "TC-FR05-25, 26, 27, 30",
-     "SQL Injection nối chuỗi trực tiếp trên tham số search cho phép trích xuất toàn bộ email & mật khẩu plaintext bảng users qua UNION SELECT và trả HTML lỗi SQLITE_ERROR."),
-    ("BUG-M3-02", "API 1 (FR-05)", "GET /api/products?search=%25", "Medium", "SEC-05, FR-05", "Extended (TC-39)", "TC-FR05-39",
-     "Thiếu ESCAPE ký tự đại diện '%' trong toán tử SQL LIKE khiến truy vấn '?search=%25' trả về toàn bộ sản phẩm dù không tên nào chứa dấu %."),
-    ("BUG-M3-03", "API 1 (FR-05)", "GET /api/products?search=", "Medium", "FR-05", "Extended (TC-41)", "TC-FR05-41",
-     "Tìm kiếm từ khóa tiếng Việt viết HOA có dấu ('BÀN PHÍM') trả về mảng rỗng [] do giới hạn mặc định ASCII-only case-insensitive của SQLite LIKE."),
+    ("BUG-M3-01", "API 1 (FR-05)", "GET /api/products?search=", "Critical", "SEC-01, SEC-04, SEC-05", "Initial + Extended", "TC-FR05-25, 26, 27, 30, 48",
+     "SQL Injection nối chuỗi trực tiếp & Null-Byte C-String Truncation trên tham số search cho phép trích xuất email/mật khẩu plaintext bảng users qua UNION SELECT và cắt cụt câu SQL tại %00 trả 500 HTML SQLITE_ERROR."),
+    ("BUG-M3-02", "API 1 (FR-05)", "GET /api/products?search=", "Medium", "SEC-05, FR-05", "Extended (TC-39, 45)", "TC-FR05-39, 45",
+     "Thiếu ESCAPE ký tự đại diện '%' và '_' trong toán tử SQL LIKE khiến '?search=%25' trả toàn bộ 5 sản phẩm và '?search=iPhone_15' khớp nhầm dấu cách trong 'iPhone 15 Pro Max'."),
+    ("BUG-M3-03", "API 1 (FR-05)", "GET /api/products?search=", "Medium", "FR-05", "Extended (TC-41, 46)", "TC-FR05-41, 46",
+     "Tìm kiếm tiếng Việt viết HOA có dấu ('BÀN PHÍM') và chuỗi tổ hợp Unicode NFD ('Ba\\u0300n phi\\u0301m') đều trả mảng rỗng [] do giới hạn ASCII của SQLite LIKE và thiếu chuẩn hóa .normalize('NFC')."),
     ("BUG-M3-04", "API 1 (FR-05)", "POST /api/admin/import-products -> GET /api/products", "High", "FR-16, FR-05", "Initial (Audited)", "TC-FR05-23",
      "Vi phạm giao dịch nguyên tử (Atomic Rollback): khi batch import CSV có dòng lỗi, các dòng hợp lệ trước đó vẫn bị chèn vào DB và xuất hiện trên kết quả tìm kiếm."),
     ("BUG-M3-05", "API 1 (FR-05)", "POST/PUT/DELETE /api/products", "Critical", "FR-12, SEC-02, SEC-03", "Extended (TC-44)", "TC-FR05-44",
      "Broken Access Control trên /api/products: thiếu hoàn toàn middleware xác thực JWT và kiểm tra role='admin', cho phép User thường gọi POST thêm mới hoặc DELETE xóa sản phẩm."),
-    ("BUG-M3-06", "API 2 (FR-08)", "POST /api/checkout (+ POST /api/cart)", "Critical", "FR-08, SEC-06", "Initial + Extended", "TC-FR08-11, 12, 13, 28, 39, 43",
-     "Lỗ hổng Price Tampering trực tiếp & gián tiếp: Backend không tự tính lại total_amount từ bảng products mà lưu thẳng giá trị từ client (null, 0đ, -500.000đ, 1đ cho MacBook 45M, giá giả 1.000đ từ giỏ, và quantity âm -1)."),
-    ("BUG-M3-07", "API 2 (FR-08)", "POST /api/checkout & GET /api/cart", "High", "FR-08", "Initial + Extended", "TC-FR08-03, 17, 18, 38, 40, 41",
-     "Quản lý trạng thái giỏ hàng lỗi toàn diện: cho phép Checkout khi giỏ trống, không xóa giỏ hàng sau Checkout (dẫn đến gửi đồng thời 2 request tạo 2 đơn trùng lặp; TOCTOU chưa thể tách biệt khi thiếu xóa giỏ) và cho phép thanh toán cả sản phẩm đã bị Admin xóa."),
+    ("BUG-M3-17", "API 1 (FR-05)", "GET /api/products/:id vs ?search=", "Medium", "FR-05 (Schema Contract)", "Extended (TC-49)", "TC-FR05-49",
+     "Bất đồng nhất kiểu dữ liệu liên endpoint: GET /api/products/:id tự ý ép kiểu price thành string đối với sản phẩm có ID chẵn (id % 2 === 0 tại server.js:162) trong khi danh sách search trả kiểu number."),
+    ("BUG-M3-06", "API 2 (FR-08)", "POST /api/checkout (+ POST /api/cart)", "Critical", "FR-08, SEC-06", "Initial + Extended", "TC-FR08-11, 12, 13, 28, 39, 43, 45",
+     "Lỗ hổng Price Tampering & Type Confusion: Backend không tự tính lại total_amount từ bảng products mà lưu thẳng giá trị từ client (null, 0đ, -500.000đ, 1đ, giá giả 1.000đ từ giỏ, quantity âm -1 và cả chuỗi chữ 'bon_trieu_dong' vào cột INTEGER)."),
+    ("BUG-M3-07", "API 2 (FR-08)", "POST /api/checkout & GET /api/cart", "High", "FR-08, FR-06", "Initial + Extended", "TC-FR08-03, 17, 18, 38, 40, 41, 46",
+     "Quản lý trạng thái giỏ hàng lỗi toàn diện: cho phép Checkout khi giỏ trống hoặc quantity=0, không xóa giỏ hàng sau Checkout (khiến gửi đồng thời tạo 2 đơn trùng lặp) và cho phép thanh toán cả sản phẩm đã bị Admin xóa."),
     ("BUG-M3-08", "API 2 (FR-08)", "POST /api/checkout", "Medium", "FR-08", "Initial (Audited)", "TC-FR08-04..08, 14, 36",
      "Thiếu hoàn toàn kiểm tra hợp lệ trường bắt buộc shipping_address: chấp nhận chuỗi rỗng '', khoảng trắng, null, kiểu mảng Array và body {} tạo đơn rác trong DB."),
     ("BUG-M3-09", "API 2 (FR-08)", "POST /api/cart -> POST /api/checkout", "Medium", "FR-07, FR-08", "Initial (Audited)", "TC-FR08-19",
@@ -100,16 +102,20 @@ BUGS = [
      "Vi phạm máy trạng thái đơn hàng FR-10: cho phép User tự hủy đơn đang ở trạng thái 'shipping' và cho phép Admin chuyển ngược từ trạng thái kết thúc 'canceled' sang 'delivered'."),
     ("BUG-M3-11", "API 2 (FR-08)", "GET /api/orders/:id", "Critical", "FR-11, SEC-02", "Extended (TC-42)", "TC-FR08-42",
      "Lỗ hổng Unauthenticated IDOR nghiêm trọng: GET /api/orders/:id không kiểm tra JWT lẫn quyền sở hữu user_id, cho phép User B xem toàn bộ địa chỉ và tổng tiền đơn hàng của User A."),
+    ("BUG-M3-18", "API 2 (FR-08)", "DELETE /api/admin/users/:id -> POST /api/checkout", "High", "FR-12, FR-08, SEC-02", "Extended (TC-47)", "TC-FR08-47",
+     "Deleted User Stale JWT & Orphan Order: Tài khoản vừa bị Admin xóa khỏi bảng users vẫn dùng lại được JWT cũ để gọi POST /api/checkout tạo đơn hàng mồ côi do thiếu kiểm tra thực thể user và tắt khóa ngoại SQLite."),
     ("BUG-M3-12", "API 3 (FR-17)", "POST/DELETE /api/admin/coupons & GET /api/coupons", "Critical", "FR-12, SEC-03", "Initial (Audited)", "TC-FR17-27, 28, 29",
      "Lỗ hổng leo thang đặc quyền (Broken Function Level Authorization): cả 3 API quản trị mã giảm giá chỉ kiểm tra có JWT mà bỏ quên kiểm tra role === 'admin', cho phép User thường tạo mã giảm 100%, xem toàn bộ mã và xóa mã hệ thống."),
-    ("BUG-M3-13", "API 3 (FR-17)", "POST /api/admin/coupons", "Medium", "FR-17", "Initial + Extended", "TC-FR17-03..07, 09, 11..13, 38, 41, 44",
-     "Thiếu toàn bộ validation đầu vào khi tạo coupon (nhận code rỗng, sai enum type, discount <= 0 hoặc 101%, min_order < 0, ngày sai, đổi max_uses=0 thành 1, cho trùng mã thường 'save10', nhận số thực 1.5) và trả 500 lộ SQLITE_CONSTRAINT khi trùng SAVE10."),
-    ("BUG-M3-14", "API 3 (FR-17)", "DELETE /api/admin/coupons/:id", "Low", "FR-17", "Initial (Audited)", "TC-FR17-16, 17, 23",
-     "DELETE /api/admin/coupons/:id không kiểm tra this.changes === 0, luôn trả 200 OK giả tạo ngay cả khi xóa ID không tồn tại (99999), ID chữ ('abc'), hoặc xóa lặp lần 2."),
+    ("BUG-M3-13", "API 3 (FR-17)", "POST /api/admin/coupons", "Medium", "FR-17", "Initial + Extended", "TC-FR17-03..07, 09, 11..13, 38, 41, 44, 45, 46",
+     "Thiếu toàn bộ validation đầu vào khi tạo coupon (nhận code rỗng, thiếu 4 trường bắt buộc, ngày lịch phi thực tế '2027-02-30', discount <= 0 / 101%, min_order < 0, đổi max_uses=0 thành 1, trùng mã thường 'save10', nhận số thực 1.5) và trả 500 lộ SQLITE_CONSTRAINT khi trùng SAVE10."),
+    ("BUG-M3-14", "API 3 (FR-17)", "DELETE /api/admin/coupons/:id", "Low", "FR-17", "Initial + Extended", "TC-FR17-16, 17, 23, 48",
+     "DELETE /api/admin/coupons/:id không kiểm tra this.changes === 0, luôn trả 200 OK giả tạo ngay cả khi xóa ID không tồn tại (99999), không dương (0, -1), ID chữ ('abc'), hoặc xóa lặp lần 2."),
     ("BUG-M3-15", "API 3 (FR-17)", "POST /api/apply-coupon", "High", "FR-09, FR-17", "Initial + Extended", "TC-FR17-19, 20, 39",
      "Sai công thức tính giảm giá & biên ngưỡng: (1) Loại percent tính total*(1 - discount_value) làm mã 20% biến đơn 500k thành 10 triệu; (2) Dùng '>' thay vì '>=' từ chối đơn bằng đúng min_order_amount; (3) Loại fixed lớn hơn tổng đơn gây âm tiền thanh toán (-350.000đ)."),
     ("BUG-M3-16", "API 3 (FR-17)", "POST /api/apply-coupon", "Critical", "FR-09 (C4, C5), SEC-02", "Extended (TC-42)", "TC-FR17-42",
      "Lỗ hổng bỏ qua xác thực JWT (C4) và IDOR qua req.body.user_id trên POST /api/apply-coupon cho phép khách không đăng nhập hoặc sửa user_id=999 để vượt giới hạn max_uses_per_user (C5) vô hạn lần."),
+    ("BUG-M3-19", "API 3 (FR-17)", "POST /api/coupon-usage", "Medium", "FR-09 (C5), FR-17", "Extended (TC-49)", "TC-FR17-49",
+     "Vi phạm toàn vẹn khóa ngoại bảng coupon_usage: POST /api/coupon-usage cho phép chèn bản ghi mồ côi với coupon_id=999999 không tồn tại trong bảng coupons (trả 200 OK)."),
 ]
 
 
@@ -156,9 +162,9 @@ def main() -> None:
     ])
 
     api_configs = [
-        ("API1_FR05_Products", "API 1 (Pool A — FR-05)", "GET /api/products?search=", TC_DIR / "API1_FR05_Test_Cases.md", 5),
-        ("API2_FR08_Checkout", "API 2 (Pool B — FR-08)", "POST /api/checkout", TC_DIR / "API2_FR08_Test_Cases.md", 6),
-        ("API3_FR17_Coupons", "API 3 (Pool C — FR-17)", "POST/DELETE /api/admin/coupons", TC_DIR / "API3_FR17_Test_Cases.md", 5),
+        ("API1_FR05_Products", "API 1 (Pool A — FR-05)", "GET /api/products?search=", TC_DIR / "API1_FR05_Test_Cases.md", 6),
+        ("API2_FR08_Checkout", "API 2 (Pool B — FR-08)", "POST /api/checkout", TC_DIR / "API2_FR08_Test_Cases.md", 7),
+        ("API3_FR17_Coupons", "API 3 (Pool C — FR-17)", "POST/DELETE /api/admin/coupons", TC_DIR / "API3_FR17_Test_Cases.md", 6),
     ]
 
     totals = [0] * 9
@@ -196,7 +202,7 @@ def main() -> None:
     style_sheet(ws_sum, [24, 30, 14, 14, 18, 20, 16, 15, 12, 16, 20])
 
     # Sheet 5: Genuine Bugs
-    ws_bugs = wb.create_sheet(title="Genuine_Bugs_16")
+    ws_bugs = wb.create_sheet(title="Genuine_Bugs_19")
     ws_bugs.append([
         "Mã Bug", "API", "Endpoint liên quan", "Mức độ (Severity)", "Yêu cầu Vi phạm",
         "Nguồn Phát hiện", "Các Test Cases Bắt Lỗi", "Mô tả Chi tiết Lỗi Thực tế trên SUT"

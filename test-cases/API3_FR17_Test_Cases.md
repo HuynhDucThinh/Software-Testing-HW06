@@ -225,11 +225,13 @@
 
 ---
 
-## 7. Danh sách Ca Kiểm thử Mở rộng Đợt 1 — Đề xuất bởi AI, Sinh viên Rà soát & Chuẩn hóa (6 Ca — `TC-FR17-39` → `TC-FR17-44`)
+## 7. Danh sách Ca Kiểm thử Mở rộng — 11 Ca (`TC-FR17-39` → `TC-FR17-49`)
 
-> **Ghi chú minh bạch nguồn gốc (Mục 4 & Mục 10):** 6 ca kiểm thử `TC-FR17-39..44` dưới đây thuộc nhóm *Extended (AI-Suggested, Student-Reviewed)*. Phần ca kiểm thử mở rộng do chính sinh viên tự thiết kế độc lập hoàn toàn bằng tay (tối thiểu $\ge 5$ ca mới) sẽ được bổ sung nối tiếp từ `TC-FR17-45` trở đi.
+> **Phân nhóm nguồn gốc mở rộng:**
+> - **Đợt 1 (`TC-FR17-39` → `TC-FR17-44` — 6 ca):** Kịch bản nâng cao do AI gợi ý, sinh viên rà soát & chuẩn hóa thực thi.
+> - **Đợt 2 (`TC-FR17-45` → `TC-FR17-49` — 5 ca):** Ca kiểm thử mở rộng chuyên sâu được sinh viên rà soát phê duyệt bổ sung (tập trung vào payload thiếu trường bắt buộc, ngày lịch phi thực tế `"2027-02-30"`, `Mass Assignment` trên `is_active`, biên `:id <= 0` của `DELETE` và khóa ngoại mồ côi trên `POST /api/coupon-usage`).
 
-### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng Đợt 1
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng (`TC-FR17-39` → `TC-FR17-49`)
 
 | Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -238,11 +240,16 @@
 | **TC-FR17-41** | EP / Normalization (`Case & Whitespace UNIQUE Bypass`) | Kiểm tra chuẩn hóa chữ hoa/thường và khoảng trắng đầu cuối khi kiểm tra trùng `code` (`"save10"` & `" SAVE10 "`) | Admin gọi `POST /api/admin/coupons` lần lượt với `"code": "save10"` và `"code": " SAVE10 "` *(kèm Teardown nếu lọt)* | Mã `"SAVE10"` đã tồn tại sẵn trong DB | `400` / `409` | Hệ thống chuẩn hóa `code.trim().toUpperCase()` trước khi lưu và từ chối cả `"save10"` lẫn `" SAVE10 "` do trùng với `"SAVE10"`. |
 | **TC-FR17-42** | Security (`Coupon Usage IDOR & Auth Bypass` — `FR-09` `C4, C5`, `SEC-02`) | Kiểm tra chống lách giới hạn `max_uses_per_user` (`C5`) và xác thực `JWT` (`C4`) qua tham số `body.user_id` | 1. Admin tạo mã `"M3IDOR1"` (`max_uses_per_user: 1`, `id = C_idor`)<br>2. Gọi `POST /api/apply-coupon` **không gửi JWT Token** (`C4`)<br>3. User `id=2` dùng hết 1 lượt hợp lệ, sau đó giữ Token của `id=2` nhưng đổi body thành `"user_id": 999` gọi tiếp<br>4. *Teardown:* `DELETE /api/admin/coupons/C_idor` | Có `adminToken` & `userToken` (`id=2`) | Bước 2: `401`<br>Bước 3: `400` / `403` | Bước 2 bị chặn `401` theo điều kiện `C4` (`FR-09`); Bước 3 phải đối chiếu `user_id` từ `JWT Token` thay vì tin `body.user_id = 999`, từ chối lách trần `max_uses_per_user` (`C5`). |
 | **TC-FR17-43** | BVA + State (`Same-Day Expiration` — `FR-09` `C2`) | Kiểm chứng biên thời gian hết hạn ngay tại ngày hiện tại (`Today`) và ngày hôm qua (`Yesterday`) | 1. Admin tạo mã `"M3YESTERDAY"` (`expired_at = hôm qua`) và `"M3TODAY"` (`expired_at = hôm nay`)<br>2. Gọi `POST /api/apply-coupon` cho từng mã *(kèm Teardown DELETE)* | Thời gian hệ thống hiện tại | `"M3YESTERDAY"`: `400`<br>`"M3TODAY"`: xác định nhất quán theo `C2` | Mã ngày hôm qua bắt buộc bị từ chối; mã đúng ngày hiện tại tuân thủ nghiêm ngặt quy tắc `C2` (*"Ngày hiện tại phải trước `expired_at`"*), không bị sai lệch do múi giờ `UTC` vs `+07:00`. |
-| **TC-FR17-44** | Engine Edge (`SQLite Dynamic Type Affinity`) | Truyền số thực (`1.5`) vào trường nguyên `max_uses_per_user` và `discount_value` trên nền SQLite | `POST /api/admin/coupons` với `"code": "M3FLOAT"`, `"type": "percent"`, `"discount_value": 12.5`, `"max_uses_per_user": 1.5` *(kèm Teardown nếu lọt)* | Có `adminToken` hợp lệ | `400 Bad Request` | Tầng API kiểm tra `Number.isInteger()` và từ chối số thập phân `1.5` lượt dùng (không để `SQLite Type Affinity` âm thầm lưu số thực vào cột `INTEGER`). |
+| **TC-FR17-44** | Engine Edge (`SQLite Dynamic Type Affinity`) | Truyền số thực (`1.5`) vào trường nguyên `max_uses_per_user` và `discount_value` trên nền SQLite | `POST /api/admin/coupons` với `"code": "M3FLOAT"`, `"type": "fixed"`, `"discount_value": 15000`, `"max_uses_per_user": 1.5` *(kèm Teardown nếu lọt)* | Có `adminToken` hợp lệ | `400 Bad Request` | Tầng API kiểm tra `Number.isInteger()` và từ chối số thập phân `1.5` lượt dùng (không để `SQLite Type Affinity` âm thầm lưu số thực vào cột `INTEGER`). |
+| **TC-FR17-45** | EP (`Missing Required Fields` — `FR-17`) | Gửi payload thiếu 4 trường bắt buộc (`discount_value`, `min_order_amount`, `expired_at`, `max_uses_per_user`) đến `POST /api/admin/coupons` | `POST /api/admin/coupons` với `{"code": "M3PARTIAL45", "type": "percent"}` *(kèm Teardown nếu lọt)* | Có `adminToken` hợp lệ | `400 Bad Request` | Từ chối tạo coupon thiếu trường bắt buộc (`400 Bad Request`), tuyệt đối không chèn bản ghi mang `discount_value = null` và `expired_at = null`. |
+| **TC-FR17-46** | BVA / Calendar Semantics (`Impossible Calendar Date`) | Truyền ngày không tồn tại trên lịch (`"2027-02-30"`) dù đúng khuôn dạng `YYYY-MM-DD` | `POST /api/admin/coupons` với `"code": "M3FEB30"`, `"expired_at": "2027-02-30"` đủ 6 trường *(kèm Teardown nếu lọt)* | Có `adminToken` hợp lệ | `400 Bad Request` | Bộ kiểm tra ngày phải phát hiện ngày 30 tháng 2 phi thực tế và trả `400 Bad Request` (không để `new Date()` tự tràn sang tháng 3). |
+| **TC-FR17-47** | Security (`Mass Assignment is_active` — `FR-17`) | Chèn thêm trường nội bộ `"is_active": 0` ngoài đặc tả Mục 6.4 khi gọi `POST /api/admin/coupons` | 1. Admin gọi `POST /api/admin/coupons` tạo `"M3MASS47"` kèm `"is_active": 0`<br>2. Kiểm tra trên `GET /api/coupons` *(kèm Teardown DELETE)* | Có `adminToken` hợp lệ | `200 OK` / `201` | Hệ thống bỏ qua trường ngoài đặc tả `is_active: 0` và khởi tạo mã mới đúng mặc định `is_active === 1`. |
+| **TC-FR17-48** | BVA Path Param (`:id = 0` & `:id = -1`) | Gọi `DELETE /api/admin/coupons/:id` với giá trị biên không dương (`0` và `-1`) | 1. Admin gọi `DELETE /api/admin/coupons/0`<br>2. Admin gọi `DELETE /api/admin/coupons/-1` | Có `adminToken` hợp lệ | `400` / `404` | Cả hai giá trị biên `:id <= 0` đều bị từ chối với `400 Bad Request` hoặc `404 Not Found` (không trả `200 OK` giả tạo). |
+| **TC-FR17-49** | DB Foreign Key Integrity (`Orphan coupon_usage` — `FR-09` `C5`) | Gọi `POST /api/coupon-usage` ghi nhận lượt dùng cho `coupon_id = 999999` không tồn tại trong bảng `coupons` | Dùng `userToken` gọi `POST /api/coupon-usage` với `{"coupon_id": 999999}` | Không có mã giảm giá `id = 999999` trong DB | `400` / `404` | Hệ thống kiểm tra khóa ngoại tồn tại trong bảng `coupons` trước khi ghi lịch sử lượt dùng, từ chối chèn bản ghi mồ côi. |
 
 ---
 
-### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 6 Ca Kiểm thử Trên
+### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 11 Ca Kiểm thử Trên
 
 | Mã TC | Phân loại nguyên nhân | Giải thích chi tiết |
 | :--- | :--- | :--- |
@@ -252,3 +259,8 @@
 | **TC-FR17-42** | **Đặc tính thiết kế API nhạy cảm (`Client-Supplied user_id`)** | Do Mục 5.1 mô tả truyền `"user_id"` trong body, giai đoạn đầu tuân thủ mô tả tài liệu mà thiếu góc nhìn kiểm thử bảo mật đối chiếu sự mâu thuẫn giữa `body.user_id` và yêu cầu xác thực `JWT` tại `C4, C5` (`FR-09`). |
 | **TC-FR17-43** | **Độ thô của dữ liệu biên thời gian** | Các ca ban đầu chỉ lấy mốc quá khứ xa (`2020`) và tương lai xa (`2099`), bỏ qua điểm biên chính xác `T = Today` nơi phép so sánh chuỗi ngày trong SQLite dễ phát sinh lỗi múi giờ. |
 | **TC-FR17-44** | **Giới hạn mô hình về `SQLite Dynamic Typing`** | Không giống các RDBMS chặt kiểu khác, cột `INTEGER` của SQLite vẫn lưu nhận số thực `REAL` nếu ứng dụng Node.js không chặn trước; đây là đặc thù tầng lưu trữ mà việc đọc đặc tả thuần túy thường bỏ qua. |
+| **TC-FR17-45** | **Tập trung vào giá trị sai kiểu hơn là thiếu khóa JSON** | Các ca ban đầu truyền giá trị biên sai (`0`, `-1`, `""`) trên đủ 6 khóa JSON mà chưa kiểm tra trường hợp bỏ khuyết hoàn toàn các thuộc tính bắt buộc gây chèn `NULL` vào DB. |
+| **TC-FR17-46** | **Chỉ kiểm tra cú pháp Regex ngày thay vì ngữ nghĩa lịch** | Chuỗi `"invalid-date"` (`TC-12`) chỉ kiểm tra sai định dạng bề mặt, chưa kiểm tra bẫy kinh điển của JavaScript `new Date("2027-02-30")` âm thầm cộng dồn ngày tràn sang tháng 3. |
+| **TC-FR17-47** | **Thiếu đối chiếu cột ẩn trong Schema CSDL (`is_active`)** | Cột `is_active` tồn tại trong bảng `coupons` (`database.js`) nhưng không xuất hiện trong request mẫu Mục 6.4, cần kiểm tra chống `Mass Assignment`. |
+| **TC-FR17-48** | **Phân vùng `:id` của `DELETE` mới xét số dương lớn và chữ** | Bổ sung trọn vẹn biên số học `0` và `-1` cho khóa chính tự tăng `INTEGER PRIMARY KEY AUTOINCREMENT`. |
+| **TC-FR17-49** | **Endpoint phụ trợ `/api/coupon-usage` ẩn trong mã nguồn** | Endpoint `POST /api/coupon-usage` không được mô tả chi tiết trong `api_specification.md` mà nằm trong `server.js`, nên giai đoạn đầu chưa kiểm tra ràng buộc khóa ngoại khi ghi nhận lượt dùng. |

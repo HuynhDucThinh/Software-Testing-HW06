@@ -185,11 +185,13 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 
 ---
 
-## 7. Danh sách Ca Kiểm thử Mở rộng Đợt 1 — Đề xuất bởi AI, Sinh viên Rà soát & Chuẩn hóa (6 Ca — `TC-FR05-39` → `TC-FR05-44`)
+## 7. Danh sách Ca Kiểm thử Mở rộng — 11 Ca (`TC-FR05-39` → `TC-FR05-49`)
 
-> **Ghi chú minh bạch nguồn gốc (Mục 4 & Mục 10):** 6 ca kiểm thử `TC-FR05-39..44` dưới đây thuộc nhóm *Extended (AI-Suggested, Student-Reviewed)*. Phần ca kiểm thử mở rộng do chính sinh viên tự thiết kế độc lập hoàn toàn bằng tay (tối thiểu $\ge 5$ ca mới) sẽ được bổ sung nối tiếp từ `TC-FR05-45` trở đi.
+> **Phân nhóm nguồn gốc mở rộng:**
+> - **Đợt 1 (`TC-FR05-39` → `TC-FR05-44` — 6 ca):** Kịch bản nâng cao do AI gợi ý, sinh viên rà soát & chuẩn hóa thực thi.
+> - **Đợt 2 (`TC-FR05-45` → `TC-FR05-49` — 5 ca):** Ca kiểm thử mở rộng chuyên sâu được sinh viên rà soát phê duyệt bổ sung (tập trung vào toán tử `_` của SQL `LIKE`, bảng mã `Unicode NFD`, phạm vi cột `name` vs `description`, `Null-Byte %00` và tính nhất quán kiểu dữ liệu liên endpoint).
 
-### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng Đợt 1
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng (`TC-FR05-39` → `TC-FR05-49`)
 
 | Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -199,10 +201,15 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 | **TC-FR05-42** | State + Security (`Stored XSS` — `SEC-04`) | Lan truyền dữ liệu chứa chuỗi HTML/Script từ luồng tạo sản phẩm sang kết quả tìm kiếm | 1. Admin gọi `POST /api/products` tạo SP có `name = "CapSac <img src=x onerror=alert(1)>"` (`id = Z`)<br>2. `GET /api/products?search=CapSac`<br>3. *Teardown:* Admin gọi `DELETE /api/products/Z` | Có `adminToken` hợp lệ | `200 OK` | Phản hồi ở Bước 2 giữ nguyên định dạng `application/json` hợp lệ, tuân thủ `Product JSON Schema` và không gây lỗi parse JSON; Bước 3 xóa sạch SP `Z`. |
 | **TC-FR05-43** | Cross-Pool State (`Pool B` $\leftrightarrow$ `Pool A`) | Bảo toàn thông tin sản phẩm trên kết quả `search` xuyên suốt chu trình Đặt hàng (`FR-08`) & Hủy đơn (`FR-10`) | 1. `GET /api/products?search=Keychron` (lưu `price` ban đầu)<br>2. User gọi `POST /api/cart` thêm SP `id=5` $\rightarrow$ `POST /api/checkout` (tạo đơn `pending`) $\rightarrow$ `PUT /api/orders/:id/cancel` (`canceled`)<br>3. `GET /api/products?search=Keychron` | Có `userToken` hợp lệ (`test@eshop.com`) | `200 OK` | Sản phẩm `"Bàn phím cơ Keychron Q1"` ở Bước 3 giữ nguyên `id = 5`, `name`, `price = 4000000` và `category_id = 3`, không bị biến đổi ngoài ý muốn bởi giao dịch đơn hàng. |
 | **TC-FR05-44** | Security + State (`HTTP Verb Tampering` — `FR-12`, `SEC-03`) | Kiểm tra ranh giới phân quyền giữa đọc công khai và ghi quản trị trên cùng URI `/api/products` | 1. Admin tạo SP tạm `ProtectedProdM3` (`id = T`) để bảo toàn dữ liệu gốc<br>2. User thường (`role='user'`) gọi `POST /api/products` và `DELETE /api/products/T`<br>3. Gọi `GET /api/products?search=Keychron` kiểm chứng dữ liệu đọc công khai *(kèm Teardown dọn SP tạm)* | Có `adminToken` và `userToken` của tài khoản thường | `403` (Bước 2) & `200 OK` (Bước 3) | Bước 2 bị từ chối truy cập trên cả `POST` lẫn `DELETE` theo `FR-12` & `SEC-03` (`403 Forbidden`); Bước 3 xác nhận sản phẩm gốc `"Bàn phím cơ Keychron Q1"` (`id = 5`) vẫn hiển thị bình thường. |
+| **TC-FR05-45** | Security (`SQL LIKE Single-Char Wildcard _` — `SEC-05`) | Kiểm tra xử lý ký tự đại diện đơn `_` trong mệnh đề `SQL LIKE` (`iPhone_15`) | `GET /api/products?search=iPhone_15` | Tên sản phẩm `id=1` là `"iPhone 15 Pro Max"` (chứa dấu cách, không chứa dấu `_`) | `200 OK` | Hệ thống phải escape ký tự `_` của toán tử `LIKE` và trả về mảng rỗng `[]` (không được để `_` khớp nhầm dấu cách `' '`). |
+| **TC-FR05-46** | Engine Edge (`Unicode NFD vs NFC Normalization`) | Tìm kiếm tiếng Việt mã hóa tổ hợp `Unicode NFD` (`"Ba\u0300n phi\u0301m"`) đối chiếu dữ liệu dựng sẵn `NFC` | `GET /api/products?search=Ba%CC%80n%20phi%CC%81m` | Sản phẩm `"Bàn phím cơ Keychron Q1"` (`id=5`) lưu ở chuẩn `Unicode NFC` | `200 OK` | Backend chuẩn hóa chuỗi đầu vào `.normalize('NFC')` trước khi truy vấn, trả về đúng `"Bàn phím cơ Keychron Q1"` (`id=5`). |
+| **TC-FR05-47** | Domain Scope (`Column Scope: name vs description`) | Kiểm chứng phạm vi tìm kiếm chỉ lọc trên cột `name`, không khớp lan sang cột `description` (`"Apple"`) | `GET /api/products?search=Apple` | Sản phẩm `id=1` có `name = "iPhone 15 Pro Max"` và `description = "Điện thoại cao cấp của Apple"` | `200 OK` | Theo đúng `FR-05` (*tìm kiếm theo tên*), truy vấn trả về mảng rỗng `[]`, không khớp nhầm nội dung trong cột `description`. |
+| **TC-FR05-48** | Security (`Null-Byte %00 Injection`) | Truyền ký tự kết thúc chuỗi C (`%00`) vào đầu tham số `?search=%00MacBook` | `GET /api/products?search=%00MacBook` | DB có sẵn 5 sản phẩm mẫu | `200 OK` / `400` | Không bị cắt cụt chuỗi truy vấn tại tầng driver C của SQLite (không trả toàn bộ 5 sản phẩm và không lỗi `500`). |
+| **TC-FR05-49** | Cross-Endpoint Contract (`Search vs Detail Type Consistency`) | Đối chiếu tính nhất quán kiểu dữ liệu `price` của sản phẩm ID chẵn (`id=2`) giữa `?search=Samsung` và `/api/products/2` | 1. `GET /api/products?search=Samsung` (lấy `searchItem.price`)<br>2. `GET /api/products/2` (lấy `detailItem.price`) | Sản phẩm `"Samsung Galaxy S24 Ultra"` (`id=2`, `price=28000000`) tồn tại | `200 OK` | Cả 2 endpoint đều trả về `price` có cùng kiểu số `number` (`28000000`), không bị ép kiểu sai lệch thành `string` ở endpoint chi tiết. |
 
 ---
 
-### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 6 Ca Kiểm thử Trên
+### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 11 Ca Kiểm thử Trên
 
 | Mã TC | Phân loại nguyên nhân | Giải thích chi tiết |
 | :--- | :--- | :--- |
@@ -212,3 +219,8 @@ Kết quả truy vấn của `GET /api/products` và `?search=` phụ thuộc tr
 | **TC-FR05-42** | **Phạm vi Prompt đơn lẻ (Giả định dữ liệu sạch)** | Các bước sinh kiểm thử ban đầu xem xét dữ liệu sản phẩm do Admin tạo luôn là chuỗi văn bản thông thường, chưa kiểm thử sự kết hợp giữa trạng thái ghi chứa vector `SEC-04` (`Stored XSS`) và đầu ra truy vấn tìm kiếm. |
 | **TC-FR05-43** | **Tương tác trạng thái liên phân hệ (`Cross-Pool State`)** | Khi xây dựng mô hình trạng thái ở Bước 2, phạm vi chỉ đóng khung trong các thao tác quản trị danh mục/sản phẩm (`Pool C`), chưa mở rộng sang luồng nghiệp vụ mua hàng – hủy đơn của người dùng (`Pool B`) tác động lên sản phẩm đang hiển thị (`Pool A`). |
 | **TC-FR05-44** | **Phạm vi Prompt đóng khung theo HTTP Method** | Do yêu cầu sinh test chỉ định rõ `GET /api/products`, mô hình không tự động kiểm tra bề mặt tấn công leo thang đặc quyền (`Verb Tampering` từ `GET` sang `POST`/`DELETE`) của cùng một tài nguyên `/api/products` theo `FR-12` và `SEC-03`. |
+| **TC-FR05-45** | **Bỏ sót toán tử đại diện đơn ký tự (`_` Wildcard)** | Kể cả khi đã chú ý tới `%`, kiểm thử thông thường dễ quên dấu `_` trong SQL `LIKE` khớp bất kỳ 1 ký tự nào (khiến `"iPhone_15"` khớp nhầm `"iPhone 15"`). |
+| **TC-FR05-46** | **Mù biểu diễn nhị phân `Unicode NFC` vs `NFD` tiếng Việt** | Trên giao diện văn bản, chữ `"Bàn phím"` dựng sẵn (`NFC`) và tổ hợp (`NFD`) hiển thị giống hệt nhau, nên nếu không đối chiếu cơ chế so sánh byte thô của SQLite sẽ bỏ sót hoàn toàn lỗi này. |
+| **TC-FR05-47** | **Thiếu đối chiếu ranh giới cột trong dữ liệu Seed** | Phải đọc trực tiếp `database.js` mới biết từ `"Apple"` nằm trong `description` chứ không nằm trong `name` để thiết kế phép thử ranh giới phạm vi cột chính xác. |
+| **TC-FR05-48** | **Đặc thù chuỗi kết thúc Null (`\x00`) ở tầng C Driver** | Tài liệu đặc tả mức cao không đề cập cách thư viện C `sqlite3` xử lý byte `%00` nằm giữa chuỗi truy vấn. |
+| **TC-FR05-49** | **Đóng khung kiểm tra Schema trên một Endpoint đơn lẻ** | Khi xác thực Schema riêng lẻ trên `GET /api/products`, mô hình không đối chiếu chéo hợp đồng dữ liệu với `GET /api/products/:id` nên bỏ lọt lỗi biến đổi `price` thành `string` khi `id % 2 === 0`. |

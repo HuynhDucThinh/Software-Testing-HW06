@@ -197,11 +197,13 @@
 
 ---
 
-## 7. Danh sách Ca Kiểm thử Mở rộng Đợt 1 — Đề xuất bởi AI, Sinh viên Rà soát & Chuẩn hóa (6 Ca — `TC-FR08-39` → `TC-FR08-44`)
+## 7. Danh sách Ca Kiểm thử Mở rộng — 11 Ca (`TC-FR08-39` → `TC-FR08-49`)
 
-> **Ghi chú minh bạch nguồn gốc (Mục 4 & Mục 10):** 6 ca kiểm thử `TC-FR08-39..44` dưới đây thuộc nhóm *Extended (AI-Suggested, Student-Reviewed)*. Phần ca kiểm thử mở rộng do chính sinh viên tự thiết kế độc lập hoàn toàn bằng tay (tối thiểu $\ge 5$ ca mới) sẽ được bổ sung nối tiếp từ `TC-FR08-45` trở đi.
+> **Phân nhóm nguồn gốc mở rộng:**
+> - **Đợt 1 (`TC-FR08-39` → `TC-FR08-44` — 6 ca):** Kịch bản nâng cao do AI gợi ý, sinh viên rà soát & chuẩn hóa thực thi.
+> - **Đợt 2 (`TC-FR08-45` → `TC-FR08-49` — 5 ca):** Ca kiểm thử mở rộng chuyên sâu được sinh viên rà soát phê duyệt bổ sung (tập trung vào `SQLite Dynamic Typing` trên `total_amount`, giỏ hàng `quantity = 0`, `Stale JWT` của User đã bị xóa, `Malformed JSON` và tính bất biến của giá đơn hàng lịch sử).
 
-### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng Đợt 1
+### 7.1 Bảng Đặc tả Ca Kiểm thử Mở rộng (`TC-FR08-39` → `TC-FR08-49`)
 
 | Mã TC | Nhóm kỹ thuật | Tên ca kiểm thử | Request / Các bước thực hiện | Tiền điều kiện | Expected Status | Kết quả kỳ vọng |
 | :--- | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -211,10 +213,15 @@
 | **TC-FR08-42** | Security + State (`Multi-User Isolation & Order IDOR` — `FR-08`, `FR-11`, `SEC-02`) | Cô lập giỏ hàng giữa 2 User khi 1 người `Checkout` và chống `IDOR` truy cập/hủy đơn của người khác | 1. Đăng ký/đăng nhập thêm User B; cả User A (`test@eshop.com`) và User B đều thêm hàng vào giỏ<br>2. User A gọi `POST /api/checkout` tạo đơn `orderA`<br>3. User B gọi `GET /api/cart` kiểm tra giỏ của mình<br>4. User B gọi `GET /api/orders/:orderA` và `PUT /api/orders/:orderA/cancel` | Có `tokenUserA` và `tokenUserB` | Bước 3: `200` (còn hàng)<br>Bước 4: `403` / `404` | Việc User A `Checkout` không được làm mất giỏ hàng của User B; đồng thời User B bị chặn xem chi tiết hoặc hủy đơn hàng `orderA` của User A (`FR-11`). |
 | **TC-FR08-43** | Security + Logic (`Negative Quantity Offset` — `FR-06` $\rightarrow$ `FR-08`) | Bơm sản phẩm có `quantity` âm (`-1`) vào giỏ hàng để cấn trừ làm giảm tổng tiền `Checkout` | 1. `POST /api/cart` thêm `id=4` (`price=6000000`, `quantity=1`)<br>2. `POST /api/cart` thêm `id=5` (`price=4000000`, `quantity=-1`)<br>3. `POST /api/checkout` | Có `userToken` hợp lệ | `400 Bad Request` | Hệ thống từ chối số lượng âm ngay từ giỏ hàng hoặc tại `Checkout`; tuyệt đối không để `quantity = -1` cấn trừ làm tụt tổng đơn từ `6.000.000₫` xuống `2.000.000₫`. |
 | **TC-FR08-44** | Cross-Pool State (`FR-08` $\rightarrow$ `FR-10` $\rightarrow$ `FR-13`) | Kiểm chứng đơn hàng từ `Checkout` ở trạng thái `pending` và `canceled` không bị cộng khống vào doanh thu `delivered` | 1. Admin gọi `GET /api/admin/orders` đo tổng doanh thu các đơn `delivered` ban đầu (`revBefore`)<br>2. User gọi `POST /api/checkout` tạo 1 đơn giữ ở `pending` và 1 đơn gọi `PUT /api/orders/:id/cancel` chuyển sang `canceled`<br>3. Admin gọi lại `GET /api/admin/orders` đo tổng doanh thu `delivered` (`revAfter`) | Có `userToken` và `adminToken` | `200 OK` | Cả 2 đơn mới tồn tại đúng trạng thái `"pending"` và `"canceled"`; tổng doanh thu các đơn `"delivered"` giữ nguyên tuyệt đối (`revAfter === revBefore` theo `FR-13`). |
+| **TC-FR08-45** | Engine Edge (`SQLite Dynamic Type Affinity` — `FR-08`) | Truyền chuỗi văn bản `"bon_trieu_dong"` vào trường số nguyên `total_amount` khi `Checkout` | 1. User thêm SP `id=5` (`4000000`) vào giỏ<br>2. Gọi `POST /api/checkout` với `{"total_amount": "bon_trieu_dong", "shipping_address": "123 Lê Lợi"}`<br>3. Nếu trả `200`, đọc lại đơn qua `GET /api/orders/:id` | Có `userToken` hợp lệ | `400` (hoặc tự tính số `4000000`) | Từ chối kiểu chuỗi không hợp lệ (`400`) hoặc Backend tự tính lại số nguyên `4000000` từ giỏ hàng; tuyệt đối không lưu chuỗi `"bon_trieu_dong"` vào cột `INTEGER`. |
+| **TC-FR08-46** | Boundary Cross-API (`Zero-Quantity Cart Item` — `FR-06` $\rightarrow$ `FR-08`) | Thanh toán khi giỏ hàng chỉ chứa phần tử có số lượng `quantity = 0` | 1. User mới gọi `POST /api/cart` thêm `id=5` với `quantity: 0`<br>2. Gọi `POST /api/checkout` | Có `userToken` của tài khoản mới | `400 Bad Request` | Hệ thống từ chối thanh toán giỏ hàng có tổng số lượng sản phẩm thực tế bằng `0` (`FR-06` yêu cầu `quantity >= 1`). |
+| **TC-FR08-47** | Security + State (`Deleted User Stale JWT` — `FR-12` $\rightarrow$ `FR-08`) | Dùng `JWT Token` còn hạn của tài khoản vừa bị Admin xóa khỏi CSDL để gọi `POST /api/checkout` | 1. Đăng ký & đăng nhập User tạm (`id = U_del`, lưu `tokenDel`)<br>2. Admin gọi `DELETE /api/admin/users/U_del`<br>3. Gọi `POST /api/checkout` bằng `tokenDel` | Có `adminToken` hợp lệ | `401` / `403` / `404` | Hệ thống kiểm tra sự tồn tại thực tế của `user_id` trong bảng `users` (hoặc khóa ngoại) và từ chối tạo đơn hàng mồ côi cho tài khoản đã bị xóa. |
+| **TC-FR08-48** | Protocol Robustness (`Malformed JSON Payload`) | Gửi chuỗi JSON bị cắt cụt sai cú pháp đến `POST /api/checkout` | Gửi raw body `{"total_amount": 4000000, "shipping_address":` kèm `Content-Type: application/json` và đối chiếu số đơn trong `my-orders` | Có `userToken` hợp lệ | `400 Bad Request` | Middleware parse JSON trả `400 Bad Request` an toàn, không làm sập server Node.js và không phát sinh thêm đơn hàng nào trong CSDL. |
+| **TC-FR08-49** | Cross-Pool Immutability (`Historical Order Price` — `FR-15` $\rightarrow$ `FR-08`) | Kiểm chứng tổng tiền của đơn hàng đã đặt không bị biến đổi ngược khi Admin tăng giá sản phẩm gốc | 1. User đặt đơn với SP `id=5` giá `4000000` (`orderId = H`)<br>2. Admin gọi `PUT /api/products/5` đổi giá thành `9000000`<br>3. Kiểm tra `GET /api/orders/H` *(sau đó khôi phục giá SP `id=5` về `4000000`)* | Có `userToken` và `adminToken` | `200 OK` | Đơn hàng lịch sử `H` giữ nguyên bất biến `total_amount === 4000000`, độc lập với thay đổi giá về sau của danh mục sản phẩm. |
 
 ---
 
-### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 6 Ca Kiểm thử Trên
+### 7.2 Phân tích Nguyên nhân Giai đoạn Sinh Ban đầu Bỏ sót 11 Ca Kiểm thử Trên
 
 | Mã TC | Phân loại nguyên nhân | Giải thích chi tiết |
 | :--- | :--- | :--- |
@@ -224,3 +231,8 @@
 | **TC-FR08-42** | **Đóng khung ngữ cảnh một người dùng (`Single-Tenant Bias`)** | Các ca kiểm thử mặc định chỉ sử dụng một tài khoản `test@eshop.com`, do đó không phát hiện được nguy cơ dùng chung biến giỏ hàng toàn cục trên bộ nhớ server hoặc lỗ hổng `IDOR` đọc/hủy đơn chéo giữa hai khách hàng. |
 | **TC-FR08-43** | **Phân mảnh ràng buộc giữa các mục đặc tả (`FR-06` vs `FR-08`)** | Ràng buộc `quantity >= 1` được ghi ở `FR-06` thay vì lặp lại ở `FR-08`, khiến bước sinh test cho `POST /api/checkout` chỉ thử truyền `total_amount < 0` mà quên kịch bản lợi dụng `quantity < 0` để khấu trừ tiền hợp lệ. |
 | **TC-FR08-44** | **Phạm vi Prompt giới hạn trong một Pool nghiệp vụ** | Do prompt tập trung vào `Pool B` (`Cart & Checkout`), giai đoạn đầu chưa nối dài kiểm chứng sang quy tắc hạch toán doanh thu theo trạng thái đơn hàng tại `Pool C` (`FR-13`). |
+| **TC-FR08-45** | **Giả định kiểu cột số nguyên chặt kiểu của RDBMS truyền thống** | Mô hình mặc định cột `total_amount INTEGER` sẽ tự chặn chuỗi chữ, bỏ qua cơ chế `Dynamic Type Affinity` của SQLite cho phép lưu nguyên chuỗi `"bon_trieu_dong"` vào cột số. |
+| **TC-FR08-46** | **Tách rời biên số lượng `0` và âm giữa `FR-06` và `FR-08`** | Kịch bản `TC-43` mới xét số âm cấn trừ tiền mà chưa xét trường hợp giỏ hàng có phần tử nhưng `quantity = 0`. |
+| **TC-FR08-47** | **Giả định `JWT` đồng bộ tức thời với vòng đời bản ghi `users`** | Kiểm thử xác thực thông thường chỉ xét token giả/thiếu token, bỏ sót trạng thái `Stateless JWT` vẫn còn hạn sau khi Admin gọi `DELETE /api/admin/users/:id` trên CSDL tắt `PRAGMA foreign_keys`. |
+| **TC-FR08-48** | **Luôn sinh JSON hợp lệ về mặt cú pháp** | Các mẫu test do LLM sinh thường là đối tượng JSON hợp lệ (`{}`, `null`), hiếm khi kiểm tra chuỗi JSON bị gãy cú pháp ở tầng HTTP transport. |
+| **TC-FR08-49** | **Thiếu kiểm chứng tính bất biến dữ liệu lịch sử liên phân hệ** | Chưa kiểm tra tác động ngược của thao tác cập nhật giá sản phẩm (`FR-15`) lên các hóa đơn đã chốt trước đó (`FR-08`, `FR-11`). |

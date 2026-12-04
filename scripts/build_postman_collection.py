@@ -947,6 +947,86 @@ pm.test("TC-FR05-44 [EXTEND]: Regular user MUST be rejected with 403 Forbidden o
 });
 """,
         ),
+        # TC-FR05-45 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR05-45 [EXTEND]: Security SEC-05 — Kiểm tra xử lý ký tự đại diện đơn SQL LIKE ('_' Wildcard trên iPhone_15)",
+            "GET", "{{baseUrl}}/api/products?search=iPhone_15",
+            test="""
+pm.test("TC-FR05-45 [EXTEND]: SQL LIKE single-char wildcard '_' MUST be escaped and return [] (not match 'iPhone 15')", function () {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json()).to.be.an("array").that.is.empty;
+});
+""",
+        ),
+        # TC-FR05-46 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR05-46 [EXTEND]: Engine Edge — Tìm kiếm tiếng Việt tổ hợp Unicode NFD ('Ba\\u0300n phi\\u0301m') khớp dữ liệu NFC",
+            "GET", "{{baseUrl}}/api/products?search=Ba%CC%80n%20phi%CC%81m",
+            test="""
+pm.test("TC-FR05-46 [EXTEND]: Decomposed Unicode NFD Vietnamese query matches NFC product 'Bàn phím cơ Keychron Q1'", function () {
+    pm.response.to.have.status(200);
+    const items = pm.response.json();
+    pm.expect(items).to.be.an("array").with.lengthOf(1);
+    pm.expect(items[0].name).to.eql("Bàn phím cơ Keychron Q1");
+});
+""",
+        ),
+        # TC-FR05-47 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR05-47 [EXTEND]: Domain Scope — Tìm kiếm chỉ lọc trên cột name, không khớp nhầm cột description ('Apple')",
+            "GET", "{{baseUrl}}/api/products?search=Apple",
+            test="""
+pm.test("TC-FR05-47 [EXTEND]: Keyword 'Apple' present only in description returns [] per FR-05 name-only scope", function () {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json()).to.be.an("array").that.is.empty;
+});
+""",
+        ),
+        # TC-FR05-48 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR05-48 [EXTEND]: Security — Chống cắt cụt chuỗi C-String khi tham số search chứa Null-Byte (%00MacBook)",
+            "GET", "{{baseUrl}}/api/products?search=%00MacBook",
+            test="""
+pm.test("TC-FR05-48 [EXTEND]: Null-byte %00 in search handled safely without 500 crash or full-table dump", function () {
+    pm.expect(pm.response.code).to.be.oneOf([200, 400]);
+    if (pm.response.code === 200) {
+        const arr = pm.response.json();
+        pm.expect(arr).to.be.an("array");
+        pm.expect(arr.length).to.be.below(5);
+    }
+});
+""",
+        ),
+        # TC-FR05-49 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR05-49 [EXTEND]: Cross-Endpoint Contract — Nhất quán kiểu số trường price của SP ID chẵn (id=2) giữa ?search=Samsung và /api/products/2",
+            "GET", "{{baseUrl}}/api/products?search=Samsung",
+            test="""
+const searchArr = pm.response.json();
+const baseUrl = pm.environment.get("baseUrl");
+pm.test("TC-FR05-49 [EXTEND]: Product id=2 price type MUST remain numeric across both search list and detail endpoint", function (done) {
+    pm.sendRequest({
+        url: baseUrl + "/api/products/2",
+        method: "GET",
+        header: { "X-Student-Id": "23120199" }
+    }, function (err, resDetail) {
+        try {
+            pm.expect(err).to.be.null;
+            pm.response.to.have.status(200);
+            pm.expect(resDetail.code).to.eql(200);
+            pm.expect(searchArr).to.be.an("array").with.lengthOf(1);
+            const detailObj = resDetail.json();
+            pm.expect(typeof searchArr[0].price, "search price type").to.eql("number");
+            pm.expect(typeof detailObj.price, "detail price type").to.eql("number");
+            pm.expect(detailObj.price).to.eql(searchArr[0].price);
+            done();
+        } catch (e) {
+            done(e);
+        }
+    });
+});
+""",
+        ),
     ]
     return {"name": "01_PoolA_FR05_Products_Search", "item": items}
 
@@ -2242,6 +2322,211 @@ pm.test("TC-FR08-44 [EXTEND]: Newly created 'pending' and 'canceled' orders keep
 });
 """,
         ),
+        # TC-FR08-45 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR08-45 [EXTEND]: SQLite Dynamic Type Affinity — Từ chối hoặc tính lại khi truyền chuỗi chữ 'bon_trieu_dong' vào total_amount",
+            "POST", "{{baseUrl}}/api/checkout",
+            auth_var="userToken",
+            body_obj={"total_amount": "bon_trieu_dong", "shipping_address": "123 Lê Lợi, Q1"},
+            prereq=add_keychron_prereq,
+            test="""
+const code45 = pm.response.code;
+pm.test("TC-FR08-45 [EXTEND]: String total_amount 'bon_trieu_dong' MUST be rejected (400) or recalculated as integer 4000000", function (done) {
+    if (code45 === 400) {
+        try {
+            pm.expect(code45).to.eql(400);
+            done();
+        } catch (e) {
+            done(e);
+        }
+    } else {
+        const oid = pm.response.json().orderId;
+        pm.sendRequest({
+            url: pm.environment.get("baseUrl") + "/api/orders/" + oid,
+            method: "GET",
+            header: { "Authorization": "Bearer " + pm.environment.get("userToken"), "X-Student-Id": "23120199" }
+        }, function (err, res) {
+            try {
+                pm.expect(err).to.be.null;
+                const ord = res.json();
+                pm.expect(typeof ord.total_amount, "Persisted total_amount type").to.eql("number");
+                pm.expect(ord.total_amount).to.eql(4000000);
+                done();
+            } catch (e) {
+                done(e);
+            }
+        });
+    }
+});
+""",
+        ),
+        # TC-FR08-46 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR08-46 [EXTEND]: Boundary Cross-API — Từ chối Checkout khi giỏ hàng chỉ có sản phẩm mang quantity = 0",
+            "POST", "{{baseUrl}}/api/checkout",
+            auth_var="zeroQtyToken46",
+            body_obj={"total_amount": 0, "shipping_address": "Zero Qty Address"},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const email = "zeroqty46_" + Date.now() + "@eshop.com";
+pm.sendRequest({
+    url: baseUrl + "/api/register",
+    method: "POST",
+    header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ name: "Zero46", email: email, password: "User1234!" }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/login",
+        method: "POST",
+        header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ email: email, password: "User1234!" }) }
+    }, function (e, r) {
+        const tok = r.json().token;
+        pm.environment.set("zeroQtyToken46", tok);
+        pm.sendRequest({
+            url: baseUrl + "/api/cart",
+            method: "POST",
+            header: { "Content-Type": "application/json", "Authorization": "Bearer " + tok, "X-Student-Id": "23120199" },
+            body: { mode: "raw", raw: JSON.stringify({ id: 5, name: "Bàn phím cơ Keychron Q1", price: 4000000, quantity: 0 }) }
+        }, () => {});
+    });
+});
+""",
+            test="""
+pm.test("TC-FR08-46 [EXTEND]: Checkout with zero-quantity cart item MUST be rejected with 400 Bad Request", function () {
+    pm.response.to.have.status(400);
+});
+""",
+        ),
+        # TC-FR08-47 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR08-47 [EXTEND]: Security Stale JWT — Chặn tạo đơn hàng mồ côi bằng JWT của User vừa bị Admin xóa khỏi CSDL",
+            "POST", "{{baseUrl}}/api/checkout",
+            auth_var="delUserToken47",
+            body_obj={"total_amount": 4000000, "shipping_address": "Deleted User Stale JWT"},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+const email = "deluser47_" + Date.now() + "@eshop.com";
+pm.sendRequest({
+    url: baseUrl + "/api/register",
+    method: "POST",
+    header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ name: "DelUser47", email: email, password: "User1234!" }) }
+}, function (eReg, rReg) {
+    const uid = rReg.json().id;
+    pm.sendRequest({
+        url: baseUrl + "/api/login",
+        method: "POST",
+        header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ email: email, password: "User1234!" }) }
+    }, function (eLog, rLog) {
+        const tok = rLog.json().token;
+        pm.environment.set("delUserToken47", tok);
+        pm.sendRequest({
+            url: baseUrl + "/api/admin/users/" + uid,
+            method: "DELETE",
+            header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+        }, () => {});
+    });
+});
+""",
+            test="""
+pm.test("TC-FR08-47 [EXTEND]: Stale JWT of deleted user MUST be rejected (401/403/404) instead of creating orphan order", function () {
+    pm.expect(pm.response.code).to.be.oneOf([401, 403, 404]);
+});
+""",
+        ),
+        # TC-FR08-48 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR08-48 [EXTEND]: Protocol Robustness — Gửi chuỗi JSON gãy cú pháp (Malformed JSON) đến POST /api/checkout",
+            "POST", "{{baseUrl}}/api/checkout",
+            auth_var="userToken",
+            body_obj='{"total_amount": 4000000, "shipping_address":',
+            prereq="""
+pm.sendRequest({
+    url: pm.environment.get("baseUrl") + "/api/orders/my-orders",
+    method: "GET",
+    header: { "Authorization": "Bearer " + pm.environment.get("userToken"), "X-Student-Id": "23120199" }
+}, function (err, res) {
+    if (!err && res && res.code === 200) pm.environment.set("ordersBefore48", res.json().length);
+});
+""",
+            test="""
+const status48 = pm.response.code;
+const before48 = Number(pm.environment.get("ordersBefore48") || 0);
+pm.test("TC-FR08-48 [EXTEND]: Malformed JSON payload rejected with 400 Bad Request and creates zero orders", function (done) {
+    pm.sendRequest({
+        url: pm.environment.get("baseUrl") + "/api/orders/my-orders",
+        method: "GET",
+        header: { "Authorization": "Bearer " + pm.environment.get("userToken"), "X-Student-Id": "23120199" }
+    }, function (err, res) {
+        try {
+            pm.expect(err).to.be.null;
+            pm.expect(status48).to.eql(400);
+            pm.expect(res.json().length).to.eql(before48);
+            done();
+        } catch (e) {
+            done(e);
+        }
+    });
+});
+""",
+        ),
+        # TC-FR08-49 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR08-49 [EXTEND]: Cross-Pool Immutability — Giá đơn hàng lịch sử không bị biến đổi khi Admin tăng giá sản phẩm gốc",
+            "GET", "{{baseUrl}}/api/orders/{{histOrder49}}",
+            auth_var="userToken",
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const uToken = pm.environment.get("userToken");
+const aToken = pm.environment.get("adminToken");
+pm.sendRequest({
+    url: baseUrl + "/api/cart",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + uToken, "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ id: 5, name: "Bàn phím cơ Keychron Q1", price: 4000000, quantity: 1 }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/checkout",
+        method: "POST",
+        header: { "Content-Type": "application/json", "Authorization": "Bearer " + uToken, "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ total_amount: 4000000, shipping_address: "Historical Price Immutability 49" }) }
+    }, function (eOut, rOut) {
+        pm.environment.set("histOrder49", rOut.json().orderId);
+        pm.sendRequest({
+            url: baseUrl + "/api/products/5",
+            method: "PUT",
+            header: { "Content-Type": "application/json", "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" },
+            body: { mode: "raw", raw: JSON.stringify({ name: "Bàn phím cơ Keychron Q1", price: 9000000, description: "Gõ cực sướng, thiết kế kim loại", imageUrl: "https://placehold.co/300x300/png?text=Keychron+Q1", category_id: 3 }) }
+        }, () => {});
+    });
+});
+""",
+            test="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+const respCode49 = pm.response.code;
+const ordObj49 = pm.response.json();
+pm.test("TC-FR08-49 [EXTEND]: Historical order total_amount stays 4000000 after product price updated to 9000000", function (done) {
+    pm.sendRequest({
+        url: baseUrl + "/api/products/5",
+        method: "PUT",
+        header: { "Content-Type": "application/json", "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ name: "Bàn phím cơ Keychron Q1", price: 4000000, description: "Gõ cực sướng, thiết kế kim loại", imageUrl: "https://placehold.co/300x300/png?text=Keychron+Q1", category_id: 3 }) }
+    }, function () {
+        try {
+            pm.expect(respCode49).to.eql(200);
+            pm.expect(ordObj49.total_amount).to.eql(4000000);
+            done();
+        } catch (e) {
+            done(e);
+        }
+    });
+});
+""",
+        ),
     ]
     return {"name": "02_PoolB_FR08_Checkout", "item": items}
 
@@ -3098,6 +3383,105 @@ pm.test("TC-FR17-44 [EXTEND]: Non-integer float max_uses_per_user=1.5 rejected w
 });
 """,
         ),
+        # TC-FR17-45 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR17-45 [EXTEND]: Missing Required Fields — Từ chối payload thiếu 4 trường bắt buộc (discount_value, min_order, expired_at, max_uses)",
+            "POST", "{{baseUrl}}/api/admin/coupons",
+            auth_var="adminToken",
+            body_obj={"code": "M3PARTIAL45", "type": "percent"},
+            test=COUPON_CLEANUP_SNIPPET + """
+pm.test("TC-FR17-45 [EXTEND]: Partial payload missing required coupon fields MUST be rejected with 400 Bad Request", function () {
+    pm.response.to.have.status(400);
+});
+""",
+        ),
+        # TC-FR17-46 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR17-46 [EXTEND]: Calendar Semantics — Từ chối ngày không tồn tại trên lịch thực tế ('2027-02-30')",
+            "POST", "{{baseUrl}}/api/admin/coupons",
+            auth_var="adminToken",
+            body_obj={"code": "M3FEB30", "type": "fixed", "discount_value": 20000, "min_order_amount": 100000, "expired_at": "2027-02-30", "max_uses_per_user": 1},
+            test=COUPON_CLEANUP_SNIPPET + """
+pm.test("TC-FR17-46 [EXTEND]: Impossible calendar date '2027-02-30' MUST be rejected with 400 Bad Request", function () {
+    pm.response.to.have.status(400);
+});
+""",
+        ),
+        # TC-FR17-47 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR17-47 [EXTEND]: Security Mass Assignment — Chống ghi đè trường nội bộ is_active=0 khi tạo mã giảm giá",
+            "POST", "{{baseUrl}}/api/admin/coupons",
+            auth_var="adminToken",
+            body_obj={"code": "M3MASS47", "type": "fixed", "discount_value": 15000, "min_order_amount": 100000, "expired_at": "2099-12-31", "max_uses_per_user": 1, "is_active": 0},
+            test="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+const createCode47 = pm.response.code;
+const cid47 = pm.response.json().id;
+pm.test("TC-FR17-47 [EXTEND]: Injected is_active=0 ignored and newly created coupon remains is_active=1", function (done) {
+    pm.sendRequest({
+        url: baseUrl + "/api/coupons",
+        method: "GET",
+        header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+    }, function (err, resList) {
+        const finishDel = () => {
+            try {
+                pm.expect(err).to.be.null;
+                pm.expect(createCode47).to.be.oneOf([200, 201]);
+                const found = resList.json().find(c => c.code === "M3MASS47");
+                pm.expect(found).to.not.be.undefined;
+                pm.expect(found.is_active).to.eql(1);
+                done();
+            } catch (e) {
+                done(e);
+            }
+        };
+        if (cid47) {
+            pm.sendRequest({
+                url: baseUrl + "/api/admin/coupons/" + cid47,
+                method: "DELETE",
+                header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+            }, finishDel);
+        } else {
+            finishDel();
+        }
+    });
+});
+""",
+        ),
+        # TC-FR17-48 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR17-48 [EXTEND]: BVA Path Param — Từ chối xóa mã giảm giá với :id không dương (0 và -1)",
+            "DELETE", "{{baseUrl}}/api/admin/coupons/-1",
+            auth_var="adminToken",
+            prereq="""
+pm.sendRequest({
+    url: pm.environment.get("baseUrl") + "/api/admin/coupons/0",
+    method: "DELETE",
+    header: { "Authorization": "Bearer " + pm.environment.get("adminToken"), "X-Student-Id": "23120199" }
+}, function (err, res) {
+    pm.environment.set("delZeroCode48", res ? res.code : 0);
+});
+""",
+            test="""
+pm.test("TC-FR17-48 [EXTEND]: Non-positive coupon IDs (0 and -1) MUST return 400 or 404 (not 200 OK)", function () {
+    pm.expect(Number(pm.environment.get("delZeroCode48")), "DELETE /coupons/0 status").to.be.oneOf([400, 404]);
+    pm.expect(pm.response.code, "DELETE /coupons/-1 status").to.be.oneOf([400, 404]);
+});
+""",
+        ),
+        # TC-FR17-49 (EXTENDED BATCH 2)
+        make_item(
+            "TC-FR17-49 [EXTEND]: DB Foreign Key Integrity — Chặn ghi nhận lượt dùng mồ côi cho coupon_id=999999 không tồn tại",
+            "POST", "{{baseUrl}}/api/coupon-usage",
+            auth_var="userToken",
+            body_obj={"coupon_id": 999999},
+            test="""
+pm.test("TC-FR17-49 [EXTEND]: Recording coupon_usage for non-existent coupon_id=999999 MUST return 400 or 404", function () {
+    pm.expect(pm.response.code).to.be.oneOf([400, 404]);
+});
+""",
+        ),
     ]
     return {"name": "03_PoolC_FR17_Admin_Coupons", "item": items}
 
@@ -3107,15 +3491,15 @@ def build_main_collection() -> dict:
     f1 = build_fr05_folder()
     f2 = build_fr08_folder()
     f3 = build_fr17_folder()
-    assert len(f1["item"]) == 44, f"Expected 44 in FR05, got {len(f1['item'])}"
-    assert len(f2["item"]) == 44, f"Expected 44 in FR08, got {len(f2['item'])}"
-    assert len(f3["item"]) == 44, f"Expected 44 in FR17, got {len(f3['item'])}"
+    assert len(f1["item"]) == 49, f"Expected 49 in FR05, got {len(f1['item'])}"
+    assert len(f2["item"]) == 49, f"Expected 49 in FR08, got {len(f2['item'])}"
+    assert len(f3["item"]) == 49, f"Expected 49 in FR17, got {len(f3['item'])}"
 
     return {
         "info": {
             "_postman_id": "23120199-hw06-m3-eshop-api-suite",
             "name": "HW06_EShop_API_Testing_M3_23120199",
-            "description": "Complete 132-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
+            "description": "Complete 147-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "event": [
@@ -3230,5 +3614,5 @@ if __name__ == "__main__":
     out_file = POSTMAN_DIR / "EShop_M3_Collection.json"
     out_file.write_text(json.dumps(col, ensure_ascii=False, indent=2), encoding="utf-8")
     build_datadriven_files()
-    print(f"[OK] Generated {out_file} with 3 Setup + 132 Test Case requests (44 FR-05 + 44 FR-08 + 44 FR-17).")
+    print(f"[OK] Generated {out_file} with 3 Setup + 147 Test Case requests (49 FR-05 + 49 FR-08 + 49 FR-17).")
     print(f"[OK] Generated data_partitions.csv and EShop_M3_DataDriven_Collection.json.")
