@@ -1,4 +1,23 @@
-﻿21a6130 - HuynhDucThinh, Sun Dec 6 15:03:42 2026 +0700 : chore(group4): remove redundant runner setup screenshot, tighten validator checks, and verify 19/19 bugs on clean DB
+f5f4c41 - HuynhDucThinh, Sun Dec 6 15:30:47 2026 +0700 : docs: update git_commit_log.txt after Group 3 AI audit completion
+ git_commit_log.txt | Bin 26536 -> 55862 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+22f0884 - HuynhDucThinh, Sun Dec 6 15:30:46 2026 +0700 : docs(audit): curate 26 task-based AI interactions, refine AI Critique, and sync Excel/PDF reports
+ reports/AI_Critique_and_Audit_Report.md           |  113 +-
+ reports/AI_Critique_and_Audit_Report.pdf          |  Bin 684156 -> 402603 bytes
+ reports/AI_Full_Transcript.md                     | 1751 +--------------------
+ reports/Main_Report.md                            |   10 +-
+ reports/Main_Report.pdf                           |  Bin 2208086 -> 2205671 bytes
+ scripts/export_ai_transcript.py                   |  157 +-
+ scripts/generate_excel_and_reports.py             |    4 +-
+ test-cases/TestCases_And_Summary_23120199_M3.xlsx |  Bin 47421 -> 47465 bytes
+ 8 files changed, 212 insertions(+), 1823 deletions(-)
+
+0a78eaf - HuynhDucThinh, Sun Dec 6 15:03:43 2026 +0700 : docs: update git_commit_log.txt after Group 4 completion
+ git_commit_log.txt | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+21a6130 - HuynhDucThinh, Sun Dec 6 15:03:42 2026 +0700 : chore(group4): remove redundant runner setup screenshot, tighten validator checks, and verify 19/19 bugs on clean DB
  .../postman_collection_runner_setup.png                | Bin 365514 -> 0 bytes
  postman/header_verification_evidence.md                |   4 ++--
  scripts/validate_submission.py                         |  13 +++++++++++--
@@ -402,3 +421,4 @@ bf77840 - HuynhDucThinh, Tue Dec 1 14:03:29 2026 +0700 : docs(fr05): audit all 3
  scripts/log_ai_interaction.py           |  40 ++++
  test-cases/.gitkeep                     |   0
  11 files changed, 985 insertions(+)
+
