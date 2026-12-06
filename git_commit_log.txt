@@ -1,4 +1,44 @@
-﻿6919e2d - HuynhDucThinh, Sun Dec 6 13:25:13 2026 +0700 : style(skill): simplify architecture diagram to clean black-and-white Draw.io flowchart
+﻿9d595ef - HuynhDucThinh, Sun Dec 6 13:42:38 2026 +0700 : docs(reports): update GitHub Issue screenshots with attached console outputs and regenerate PDFs
+ .../evidence_screenshots/github_issue_bug01.png    | Bin 246850 -> 545598 bytes
+ .../evidence_screenshots/github_issue_bug06.png    | Bin 226345 -> 453170 bytes
+ .../evidence_screenshots/github_issue_bug12.png    | Bin 219825 -> 441379 bytes
+ reports/AI_Critique_and_Audit_Report.md            |  13 +-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 642308 -> 684156 bytes
+ reports/AI_Full_Transcript.md                      | 210 ++++++++++++++++++++-
+ reports/Main_Report.pdf                            | Bin 1687356 -> 1725648 bytes
+ 7 files changed, 217 insertions(+), 6 deletions(-)
+
+c3a614b - HuynhDucThinh, Sun Dec 6 13:37:06 2026 +0700 : feat(evidence): add plain console evidence screenshots for BUG-M3-01..19 and sync reports/README
+ README.md                                         |  12 +++++-------
+ postman/evidence_screenshots/issues/BUG-M3-01.png | Bin 0 -> 121308 bytes
+ postman/evidence_screenshots/issues/BUG-M3-02.png | Bin 0 -> 161436 bytes
+ postman/evidence_screenshots/issues/BUG-M3-03.png | Bin 0 -> 69260 bytes
+ postman/evidence_screenshots/issues/BUG-M3-04.png | Bin 0 -> 106912 bytes
+ postman/evidence_screenshots/issues/BUG-M3-05.png | Bin 0 -> 85321 bytes
+ postman/evidence_screenshots/issues/BUG-M3-06.png | Bin 0 -> 90210 bytes
+ postman/evidence_screenshots/issues/BUG-M3-07.png | Bin 0 -> 92256 bytes
+ postman/evidence_screenshots/issues/BUG-M3-08.png | Bin 0 -> 87291 bytes
+ postman/evidence_screenshots/issues/BUG-M3-09.png | Bin 0 -> 89101 bytes
+ postman/evidence_screenshots/issues/BUG-M3-10.png | Bin 0 -> 84218 bytes
+ postman/evidence_screenshots/issues/BUG-M3-11.png | Bin 0 -> 44704 bytes
+ postman/evidence_screenshots/issues/BUG-M3-12.png | Bin 0 -> 94130 bytes
+ postman/evidence_screenshots/issues/BUG-M3-13.png | Bin 0 -> 108103 bytes
+ postman/evidence_screenshots/issues/BUG-M3-14.png | Bin 0 -> 79997 bytes
+ postman/evidence_screenshots/issues/BUG-M3-15.png | Bin 0 -> 104104 bytes
+ postman/evidence_screenshots/issues/BUG-M3-16.png | Bin 0 -> 52480 bytes
+ postman/evidence_screenshots/issues/BUG-M3-17.png | Bin 0 -> 102162 bytes
+ postman/evidence_screenshots/issues/BUG-M3-18.png | Bin 0 -> 86488 bytes
+ postman/evidence_screenshots/issues/BUG-M3-19.png | Bin 0 -> 46264 bytes
+ reports/CICD_Report.md                            |   2 +-
+ reports/Main_Report.md                            |  18 +++++++++++++++++-
+ scripts/create_github_issues.py                   |   5 ++++-
+ 23 files changed, 27 insertions(+), 10 deletions(-)
+
+b4d0e64 - HuynhDucThinh, Sun Dec 6 13:25:15 2026 +0700 : docs: update git_commit_log.txt with black-and-white architecture diagram
+ git_commit_log.txt | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+6919e2d - HuynhDucThinh, Sun Dec 6 13:25:13 2026 +0700 : style(skill): simplify architecture diagram to clean black-and-white Draw.io flowchart
  .../references/generator_architecture.drawio       | 125 +++++++++------------
  .../references/generator_architecture.png          | Bin 477028 -> 230545 bytes
  reports/AI_Critique_and_Audit_Report.md            |   9 +-
