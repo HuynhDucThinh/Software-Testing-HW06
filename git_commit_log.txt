@@ -1,4 +1,17 @@
-﻿5384453 - HuynhDucThinh, Sun Dec 6 13:22:27 2026 +0700 : feat(skill): add 5-stage Agent Skill architecture diagram (.drawio + .png) and update PDFs
+﻿6919e2d - HuynhDucThinh, Sun Dec 6 13:25:13 2026 +0700 : style(skill): simplify architecture diagram to clean black-and-white Draw.io flowchart
+ .../references/generator_architecture.drawio       | 125 +++++++++------------
+ .../references/generator_architecture.png          | Bin 477028 -> 230545 bytes
+ reports/AI_Critique_and_Audit_Report.md            |   9 +-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 634107 -> 642308 bytes
+ reports/AI_Full_Transcript.md                      |  58 +++++++++-
+ reports/Main_Report.pdf                            | Bin 1862760 -> 1687356 bytes
+ 6 files changed, 112 insertions(+), 80 deletions(-)
+
+68b555a - HuynhDucThinh, Sun Dec 6 13:22:28 2026 +0700 : docs: update git_commit_log.txt with Agent Skill architecture diagram
+ git_commit_log.txt | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+5384453 - HuynhDucThinh, Sun Dec 6 13:22:27 2026 +0700 : feat(skill): add 5-stage Agent Skill architecture diagram (.drawio + .png) and update PDFs
  .../references/design_and_pseudocode.md            |   6 +-
  .../references/generator_architecture.drawio       | 108 ++++++++++++++++++++
  .../references/generator_architecture.png          | Bin 0 -> 477028 bytes
