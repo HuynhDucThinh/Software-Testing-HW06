@@ -1,3 +1,21 @@
+e787f07 - HuynhDucThinh, Sun Dec 6 23:49:12 2026 +0700 : docs(video): embed YouTube Agent Skill demo link across reports, skill docs, and PDFs
+ .agents/skills/eshop-api-test-generator/SKILL.md   |   1 +
+ .../references/design_and_pseudocode.md            |   1 +
+ EVIDENCE_INDEX.md                                  |   2 +-
+ README.md                                          |   1 +
+ docs/Kich_Ban_Quay_Video_Demo_23120199.md          | 106 +++++++++++++++++++++
+ reports/AI_Critique_and_Audit_Report.md            |  12 ++-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 445531 -> 462382 bytes
+ reports/AI_Full_Transcript.md                      | 105 +++++++++++++++++++-
+ reports/Main_Report.md                             |   3 +
+ reports/Main_Report.pdf                            | Bin 2250270 -> 2262268 bytes
+ scripts/export_ai_transcript.py                    |   4 +-
+ 11 files changed, 226 insertions(+), 9 deletions(-)
+
+c99e2a6 - HuynhDucThinh, Sun Dec 6 16:37:01 2026 +0700 : docs: refresh git_commit_log.txt after 162-case suite completion
+ git_commit_log.txt | 40 ++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 40 insertions(+)
+
 9ab794b - HuynhDucThinh, Sun Dec 6 16:36:59 2026 +0700 : test(suite-162): execute 162-case Newman suite, sync Excel/PDFs/Bug_Report/AI_Audit (grade 100)
  EVIDENCE_INDEX.md                                 |     2 +-
  README.md                                         |    30 +-
