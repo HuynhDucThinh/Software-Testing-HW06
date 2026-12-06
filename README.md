@@ -65,6 +65,7 @@
 │   ├── EShop_M3_Collection.json                               # Postman Collection 147 ca kiểm thử (X-Student-Id: 23120199)
 │   ├── EShop_M3_CI_Collection.json                            # Postman Collection cổng hồi quy CI/CD
 │   ├── EShop_M3_DataDriven_Collection.json                    # Collection chạy Data-Driven Runner
+│   ├── EShop_M3_MockMonitor_Collection.json                   # Collection kèm Examples triển khai Mock Server & Monitor
 │   ├── local.postman_environment.json                         # Environment chạy local (http://localhost:3000)
 │   ├── ci.postman_environment.json                            # Environment chạy CI (http://127.0.0.1:3000)
 │   ├── data_partitions.csv                                    # Dữ liệu kiểm thử hướng dữ liệu (Data-Driven CSV)
@@ -76,5 +77,5 @@
 │   ├── eshop_m3_openapi.yaml                                  # Đặc tả chuyển đổi chuẩn OpenAPI 3.0.3
 │   └── openapi_audit_notes.md                                 # Biên bản kiểm duyệt thủ công file OpenAPI
 ├── docs/                                                      # Đề bài gốc, kế hoạch thực hiện & bản tóm tắt đặc tả
-└── scripts/                                                   # Các script tiện ích (Build Collection, Xuất Excel, Log AI)
+└── scripts/                                                   # Các script tự động hóa (Build Collection, Reproduce Bugs, Export PDF/Audit)
 ```

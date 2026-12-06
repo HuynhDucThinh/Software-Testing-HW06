@@ -118,15 +118,19 @@
 10. **Data-Driven Collection Runner (`data_partitions.csv`):** Tách dữ liệu phân vùng ra file CSV độc lập chạy tự động 8 vòng lặp trên `EShop_M3_DataDriven_Collection.json` (`pm.iterationData.get(...)`).
 11. **Newman CLI, `htmlextra` Logs (`--reporter-htmlextra-logs`) & Automated Header Verification:** Xuất báo cáo HTML trực quan lưu kèm nhật ký Console (`postman/newman-report.html`, `postman/newman-datadriven-report.html`), kết hợp script kiểm toán tự động [`postman/header_verification_evidence.md`](../postman/header_verification_evidence.md) xác nhận `318/318` request thực tế mang `X-Student-Id: 23120199`.
 
-### 4.2 Nhóm B — Tính năng Giao diện Postman Desktop GUI / Cloud (Đã Thực hiện & Chụp Ảnh Minh chứng)
-1. **Postman Workspace & Postman Console Screenshot *(Mục 6 & Mục 11)*:** Import Collection và `local.postman_environment.json` (`EShop_Local_23120199`) vào Workspace trên Postman Desktop, thực thi trên `http://localhost:3000` và chụp ảnh màn hình **Postman Console** hiển thị trực quan Request Header `X-Student-Id: "23120199"` ([`postman_console_student_id.png`](../postman/evidence_screenshots/postman_console_student_id.png)).
-2. **Postman Collection Runner GUI (`150/150` requests — `300 tests: 236 Passed, 64 Failed, 0 Errors`):** Thực thi trọn bộ `HW06_EShop_API_Testing_M3_23120199` trực tiếp trên giao diện Collection Runner của Postman Desktop, khớp 100% số liệu với Newman CLI ([`postman_collection_runner_setup.png`](../postman/evidence_screenshots/postman_collection_runner_setup.png), [`postman_collection_runner.png`](../postman/evidence_screenshots/postman_collection_runner.png)).
-3. **Postman Mock Server *(Tùy chọn mở rộng)*:** Có thể khởi tạo trên Postman GUI từ các ví dụ phản hồi chuẩn để đối chiếu hành vi mong đợi so với SUT lỗi.
-4. **Lưu ý kỹ thuật về Postman Cloud Monitor:** Do dịch vụ **Postman Monitor** thực thi từ hạ tầng đám mây của Postman nên **không thể kết nối trực tiếp tới máy chủ nội bộ `http://localhost:3000`** (trừ khi mở public tunnel); vì vậy trong dự án này, vai trò chạy kiểm thử định kỳ/tự động được triển khai thực chất qua **GitHub Actions CI/CD** (`.github/workflows/api-tests.yml`).
+### 4.2 Nhóm B — Tính năng Giao diện Postman Desktop GUI & Cloud (Đã Thực hiện & Chụp Ảnh Minh chứng)
+1. **Postman Workspace & Postman Console Screenshot *(Mục 6 & Mục 11)*:** Thực thi trên `http://localhost:3000` trong `Đức Thịnh Huỳnh's Workspace` và đối chiếu chéo 4 nguồn bằng chứng gắn `X-Student-Id: 23120199`: (i) Collection-level Pre-request Script trong [`EShop_M3_Collection.json`](../postman/EShop_M3_Collection.json), (ii) `150` dòng log `[X-Student-Id: 23120199]` lưu trực tiếp trong [`newman-report.html`](../postman/newman-report.html), (iii) ảnh chụp **Postman Console** ([`postman_console_student_id.png`](../postman/evidence_screenshots/postman_console_student_id.png)), và (iv) kết quả kiểm định header trên toàn bộ các dòng chạy Runner.
+2. **Postman Collection Runner GUI (`150/150` requests — `300 tests: 236 Passed, 64 Failed, 0 Errors`):** Thực thi trọn bộ `HW06_EShop_API_Testing_M3_23120199` với môi trường `EShop_Local_23120199` trực tiếp trên Collection Runner của Postman Desktop, khớp 100% số liệu với Newman CLI ([`postman_collection_runner.png`](../postman/evidence_screenshots/postman_collection_runner.png)).
+3. **Postman Mock Server (`EShop_M3_Mock_23120199`):** Triển khai từ bộ ví dụ phản hồi chuẩn của 3 API M3 ([`EShop_M3_MockMonitor_Collection.json`](../postman/EShop_M3_MockMonitor_Collection.json)) lên endpoint `https://9e822cb5-7185-47bf-9ece-e22e53fa6466.mock.pstmn.io`, kiểm chứng hợp đồng dữ liệu mẫu đạt `200 OK` và `Test Results 2/2` ([`postman_mock_server.png`](../postman/evidence_screenshots/postman_mock_server.png)).
+4. **Postman Cloud Monitor (`HW06_EShop_M3_Mock_Monitor_23120199 — Healthy`):** Do Postman Monitor chạy từ đám mây không kết nối trực tiếp vào `localhost:3000`, Monitor được cấu hình giám sát định kỳ trên môi trường `EShop_M3_Mock_23120199` đạt trạng thái **`Healthy` (`0 failed tests, 0 errors, 3 total requests, 6/6 assertions passed` kèm `X-Student-Id: 23120199`)** ([`postman_monitor_healthy.png`](../postman/evidence_screenshots/postman_monitor_healthy.png)), kết hợp song song với giám sát hồi quy trên SUT thật qua **GitHub Actions CI/CD** (`.github/workflows/api-tests.yml`).
 
 ![Minh chứng Postman Desktop Console hiển thị Request Header X-Student-Id: 23120199](../postman/evidence_screenshots/postman_console_student_id.png)
 
 ![Minh chứng chạy trọn bộ 150 requests (300 assertions: 236 Passed, 64 Failed, 0 Errors) trên Postman Desktop Collection Runner](../postman/evidence_screenshots/postman_collection_runner.png)
+
+![Minh chứng triển khai và gọi kiểm thử Postman Mock Server (EShop_M3_Mock_23120199)](../postman/evidence_screenshots/postman_mock_server.png)
+
+![Minh chứng chạy Postman Cloud Monitor đạt trạng thái Healthy (6/6 tests passed)](../postman/evidence_screenshots/postman_monitor_healthy.png)
 
 ---
 
@@ -180,5 +184,7 @@ Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đ�
 
 ### Tài liệu Tham khảo
 1. ISTQB® Certified Tester Foundation Level Syllabus v4.0 (Equivalence Partitioning, Boundary Value Analysis, State Transition Testing).
-2. OWASP API Security Top 10 (2023) — *API1: Broken Object Level Authorization (IDOR)*, *API3: Broken Object Property Level Authorization*, *API5: Broken Function Level Authorization*.
-3. Hardman, P. (2025). *A Post-AI Learning Taxonomy* & Anthropic Engineering (2025). *Building Reliable AI Test Agents*.
+2. Hardman, P. (2025). *A Post-AI Learning Taxonomy*.
+3. Fuster Rabella, M. (2025). *OECD Education Working Paper No. 338*.
+4. Anthropic (2025). *Building Reliable AI Test Agents* — Engineering Blog.
+5. DeepEval & Promptfoo Documentation — *LLM Testing Frameworks* & OWASP API Security Top 10 (2023).
