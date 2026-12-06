@@ -1,18 +1,18 @@
 # Bằng chứng Xác thực Tự động Header `X-Student-Id: 23120199` & Tuân thủ Mục 11
 
 - **Mã số sinh viên:** `23120199` (Thành viên **M3**)
-- **Thời điểm xác thực thực nghiệm:** `2026-12-06 15:51:54 +0700`
+- **Thời điểm xác thực thực nghiệm:** `2026-12-06 16:32:34 +0700`
 - **Công cụ kiểm chứng:** `scripts/verify_header.py` trích xuất trực tiếp từ `run.executions[].request.header` của Newman JSON Reporter và AST script của Postman Collection v2.1.
 
 ## 1. Tổng hợp Kết quả Kiểm tra Tính xác thực (Section 11 Anti-Cheat)
 
 | Bộ kiểm thử (Newman Run) | Tổng HTTP Request chính | Có `X-Student-Id: 23120199` | Hostname khớp `localhost` / `127.0.0.1` | Lỗi Transport / Script Runtime | Tổng Assertions (Failed do Bug SUT) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Main Suite (147 TCs + 3 Setup)** | `316` | **`316/316` (100%)** | **`316/316` (100%)** | **`0`** (`prereq=0, test=0`) | `300` (`64` failed) |
+| **Main Suite (162 TCs + 3 Setup)** | `357` | **`357/357` (100%)** | **`357/357` (100%)** | **`0`** (`prereq=0, test=0`) | `330` (`78` failed) |
 | **Data-Driven CSV Runner (8 Iterations)** | `8` | **`8/8` (100%)** | **`8/8` (100%)** | **`0`** (`prereq=0, test=0`) | `8` (`0` failed) |
-| **CI Regression Suite (all-pass mode)** | `160` | **`160/160` (100%)** | **`160/160` (100%)** | **`0`** (`prereq=0, test=0`) | `172` (`0` failed) |
+| **CI Regression Suite (all-pass mode)** | `162` | **`162/162` (100%)** | **`162/162` (100%)** | **`0`** (`prereq=0, test=0`) | `174` (`0` failed) |
 
-- **Kiểm tra bổ sung các lời gọi phụ trợ `pm.sendRequest()` trong Pre-request / Test Scripts:** **`162/162` lời gọi (100%)** đều đính kèm tường minh header `"X-Student-Id": "23120199"`.
+- **Kiểm tra bổ sung các lời gọi phụ trợ `pm.sendRequest()` trong Pre-request / Test Scripts:** **`190/190` lời gọi (100%)** đều đính kèm tường minh header `"X-Student-Id": "23120199"`.
 - **Kiểm tra mẫu bất đồng bộ `pm.sendRequest`:** 100% bài kiểm tra bất đồng bộ sử dụng `pm.test(..., function (done) { ... })` kèm `try/catch { done(e) }`, không có lỗi nuốt ngoại lệ bất đồng bộ.
 
 ## 2. Trích xuất Mẫu Header Thực tế từ `Main Suite` (`run.executions`)

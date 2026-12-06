@@ -49,6 +49,10 @@ COMPLIANT_TASK_TURN_TIMESTAMPS = {
     "2026-12-04 13:47:11 +07:00",  # 24: Expand suite to 147 TCs & 19 Genuine Bugs, add reproduce_bugs/PDF/validator
     "2026-12-04 15:02:50 +07:00",  # 25: Update all 19 GitHub Issues (#1..#19) to full Vietnamese diacritics
     "2026-12-06 14:33:48 +07:00",  # 26: Prepare EShop_M3_MockMonitor_Collection.json & guide Mock Server + Monitor
+    "2026-12-06 15:37:34 +07:00",  # 27: Self-review against HW06 rubric & identify refinement priorities
+    "2026-12-06 15:45:39 +07:00",  # 28: Enforce single-valued expectations, document Audit overrides & CI quarantine, refine Critique
+    "2026-12-06 16:01:59 +07:00",  # 29: Deep codebase inspection of server.js/database.js to surface candidate edge cases
+    "2026-12-06 16:21:45 +07:00",  # 30: Integrate student-selected Batch 3 cases (TC-*-50..54 -> 162 TCs) & sync full submission
 }
 
 
@@ -130,43 +134,49 @@ def summarize_tool_call(tc: dict) -> str | None:
     return None
 
 
-def export_transcript(jsonl_path: Path, *, include_all_turns: bool = False) -> list[dict]:
+def export_transcript(jsonl_paths: list[Path], *, include_all_turns: bool = False) -> list[dict]:
     all_turns: list[dict] = []
-    current: dict | None = None
+    seen_ts: set[str] = set()
 
-    with jsonl_path.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            obj = json.loads(line)
-            stype = obj.get("type")
-            source = obj.get("source")
+    for jsonl_path in jsonl_paths:
+        current: dict | None = None
+        with jsonl_path.open("r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                obj = json.loads(line)
+                stype = obj.get("type")
+                source = obj.get("source")
 
-            if stype == "USER_INPUT" and source == "USER_EXPLICIT":
-                if current is not None:
-                    all_turns.append(current)
-                prompt, ts = extract_prompt_and_time(obj.get("content", ""), obj.get("created_at", ""))
-                current = {
-                    "timestamp": ts,
-                    "prompt": prompt,
-                    "model": "Google Antigravity (Gemini)",
-                    "actions": [],
-                    "outputs": [],
-                }
-            elif stype == "PLANNER_RESPONSE" and current is not None:
-                if obj.get("model"):
-                    current["model"] = human_model_name(obj["model"])
-                for tc in obj.get("tool_calls", []) or []:
-                    act = summarize_tool_call(tc)
-                    if act and act not in current["actions"]:
-                        current["actions"].append(act)
-                content = sanitize_text(obj.get("content", ""))
-                if content:
-                    current["outputs"].append(content)
+                if stype == "USER_INPUT" and source == "USER_EXPLICIT":
+                    if current is not None and current["timestamp"] not in seen_ts:
+                        all_turns.append(current)
+                        seen_ts.add(current["timestamp"])
+                    prompt, ts = extract_prompt_and_time(obj.get("content", ""), obj.get("created_at", ""))
+                    current = {
+                        "timestamp": ts,
+                        "prompt": prompt,
+                        "model": "Google Antigravity (Gemini)",
+                        "actions": [],
+                        "outputs": [],
+                    }
+                elif stype == "PLANNER_RESPONSE" and current is not None:
+                    if obj.get("model"):
+                        current["model"] = human_model_name(obj["model"])
+                    for tc in obj.get("tool_calls", []) or []:
+                        act = summarize_tool_call(tc)
+                        if act and act not in current["actions"]:
+                            current["actions"].append(act)
+                    content = sanitize_text(obj.get("content", ""))
+                    if content:
+                        current["outputs"].append(content)
 
-    if current is not None:
-        all_turns.append(current)
+        if current is not None and current["timestamp"] not in seen_ts:
+            all_turns.append(current)
+            seen_ts.add(current["timestamp"])
+
+    all_turns.sort(key=lambda x: x["timestamp"])
 
     turns = (
         all_turns
@@ -314,8 +324,8 @@ def update_audit_report(turns: list[dict], *, reset_critique: bool = False) -> i
         "",
         "## Phần 4. Phân định Trách nhiệm Thực hiện giữa Sinh viên và Công cụ AI (Mục 11)",
         "",
-        f"- **Phần do sinh viên (`MSSV: {STUDENT_ID}`) trực tiếp quyết định, thao tác và chịu trách nhiệm:** Lựa chọn bộ 3 API không trùng lặp của thành viên M3 (`FR-05`, `FR-08`, `FR-17`); dẫn dắt quy trình từng bước theo kỹ thuật, trực tiếp đối chiếu `database.js` & `README.md` để bổ sung nhãn `INVALID` bị AI sót (`TC-FR05-09`) và bác bỏ các kỳ vọng nước đôi `200 hoặc 400` chuyển sang `INCOMPLETE` chốt đơn trị (`71 VALID / 10 INVALID / 33 INCOMPLETE`); chốt thiết kế 5 giai đoạn và tự vẽ sơ đồ kiến trúc bộ sinh kiểm thử trên Draw.io (`generator_architecture.drawio` / `.png`); trực tiếp thao tác trên ứng dụng **Postman Desktop** cá nhân để kiểm chứng Request Header `X-Student-Id: 23120199` trên Postman Console, chạy kiểm chứng 300 assertions trên Collection Runner, triển khai Postman Mock Server và kích hoạt Postman Cloud Monitor; kiểm tra thực nghiệm và nghiệm thu toàn bộ báo cáo.",
-        "- **Phần có sự hỗ trợ tự động hóa của AI và Script kỹ thuật (khai báo minh bạch):** Soạn thảo bảng đặc tả ca kiểm thử theo từng bước kỹ thuật, gợi ý sơ bộ danh sách kiểm duyệt và đề xuất 2 đợt kịch bản mở rộng kỹ thuật (`TC-*-39..49`) để sinh viên rà soát chuẩn hóa, biên dịch Postman Collection v2.1 & cổng Quarantine CI/CD (`83/147` ca hồi quy trên GitHub Actions), hiện thực mã giả & mã nguồn Agent Skill (`generator.py`), chạy script tái hiện 19 lỗi thực tế trên `http://localhost:3000`, đồng bộ mô tả lỗi lên GitHub Issues và kết xuất nhật ký kiểm toán AI.",
+        f"- **Phần do sinh viên (`MSSV: {STUDENT_ID}`) trực tiếp quyết định, thao tác và chịu trách nhiệm:** Lựa chọn bộ 3 API không trùng lặp của thành viên M3 (`FR-05`, `FR-08`, `FR-17`); dẫn dắt quy trình từng bước theo kỹ thuật, trực tiếp đối chiếu `database.js` & `README.md` để bổ sung nhãn `INVALID` bị AI sót (`TC-FR05-09`), bác bỏ các kỳ vọng nước đôi `200 hoặc 400` chuyển sang `INCOMPLETE` chốt đơn trị (`71 VALID / 10 INVALID / 33 INCOMPLETE`) và chọn lọc bộ 15 kịch bản mở rộng Đợt 3 (`TC-*-50..54`) từ phân tích mã nguồn `server.js`; chốt thiết kế 5 giai đoạn và tự vẽ sơ đồ kiến trúc bộ sinh kiểm thử trên Draw.io (`generator_architecture.drawio` / `.png`); trực tiếp thao tác trên ứng dụng **Postman Desktop** cá nhân để kiểm chứng Request Header `X-Student-Id: 23120199` trên Postman Console, chạy kiểm chứng trên Collection Runner, triển khai Postman Mock Server và kích hoạt Postman Cloud Monitor; kiểm tra thực nghiệm và nghiệm thu toàn bộ báo cáo.",
+        "- **Phần có sự hỗ trợ tự động hóa của AI và Script kỹ thuật (khai báo minh bạch):** Soạn thảo bảng đặc tả ca kiểm thử theo từng bước kỹ thuật, gợi ý danh sách kiểm duyệt và các ứng viên mở rộng kỹ thuật (`TC-*-39..54`, tổng `162` ca) để sinh viên chọn lọc chuẩn hóa, biên dịch Postman Collection v2.1 & cổng Quarantine CI/CD (`84/162` ca hồi quy trên GitHub Actions), hiện thực mã giả & mã nguồn Agent Skill (`generator.py`), chạy script tái hiện 19 lỗi thực tế trên `http://localhost:3000`, đồng bộ mô tả lỗi lên GitHub Issues và kết xuất nhật ký kiểm toán AI.",
         "",
     ])
 
@@ -325,11 +335,11 @@ def update_audit_report(turns: list[dict], *, reset_critique: bool = False) -> i
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--jsonl", required=True, help="Path to transcript_full.jsonl")
+    parser.add_argument("--jsonl", nargs="+", required=True, help="Path(s) to transcript_full.jsonl")
     parser.add_argument("--reset-critique", action="store_true", help="Replace Part 1 Critique with DEFAULT_CRITIQUE")
     parser.add_argument("--all-turns", action="store_true", help="Export raw unfiltered session turns instead of task turns")
     args = parser.parse_args()
-    turns = export_transcript(Path(args.jsonl), include_all_turns=args.all_turns)
+    turns = export_transcript([Path(p) for p in args.jsonl], include_all_turns=args.all_turns)
     wc = update_audit_report(turns, reset_critique=args.reset_critique)
     print(f"[OK] Exported {len(turns)} verbatim turns to {OUT_FULL_MD}")
     print(f"[OK] Updated {OUT_AUDIT_MD} (critique word count = {wc} words).")

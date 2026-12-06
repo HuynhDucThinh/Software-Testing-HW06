@@ -180,7 +180,7 @@ def main() -> None:
         raise SystemExit(1)
     else:
         print("[PASS] 100% Automated Technical & Anti-Cheat Checks PASSED!")
-        print("       - Required Markdown, PDF, Excel (147 TCs, 19 Bugs), Postman, Newman HTML, OpenAPI & Skill files verified.")
+        print("       - Required Markdown, PDF, Excel (162 TCs, 19 Bugs), Postman, Newman HTML, OpenAPI & Skill files verified.")
         print("       - AI Critique word count within 200-300 words & Mandatory Declaration verified.")
         print("       - X-Student-Id: 23120199 & localhost execution verified; 0 foreign student IDs.")
 

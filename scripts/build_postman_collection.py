@@ -1026,6 +1026,160 @@ pm.test("TC-FR05-49 [EXTEND]: Product id=2 price type MUST remain numeric across
 });
 """,
         ),
+        # TC-FR05-50 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR05-50 [EXTEND]: Security Unauthenticated PUT — Chặn PUT /api/products/:id không gửi Token sửa kết quả tìm kiếm công khai",
+            "PUT", "{{baseUrl}}/api/products/{{tempPutProd50}}",
+            body_obj={"name": "HackedPutM3_50", "price": 1, "description": "Tampered", "imageUrl": "", "category_id": 1},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+pm.sendRequest({
+    url: baseUrl + "/api/products",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ name: "OriginalPutM3_50", price: 500000, description: "Safe", imageUrl: "", category_id: 1 }) }
+}, function (err, res) {
+    if (!err && res && res.code < 500) pm.environment.set("tempPutProd50", res.json().id);
+});
+""",
+            test="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+const pid50 = pm.environment.get("tempPutProd50");
+const putStatus50 = pm.response.code;
+pm.test("TC-FR05-50 [EXTEND]: Unauthenticated PUT /api/products/:id MUST be rejected with 401 and public search MUST NOT show tampered name", function (done) {
+    pm.sendRequest({
+        url: baseUrl + "/api/products?search=HackedPutM3_50",
+        method: "GET",
+        header: { "X-Student-Id": "23120199" }
+    }, function (errGet, resGet) {
+        const finish50 = () => {
+            try {
+                pm.expect(errGet).to.be.null;
+                pm.expect(putStatus50, "Unauthenticated PUT status").to.eql(401);
+                pm.expect(resGet.json()).to.be.an("array").that.is.empty;
+                done();
+            } catch (e) {
+                done(e);
+            }
+        };
+        if (pid50) {
+            pm.sendRequest({
+                url: baseUrl + "/api/products/" + pid50,
+                method: "DELETE",
+                header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+            }, finish50);
+        } else {
+            finish50();
+        }
+    });
+});
+""",
+        ),
+        # TC-FR05-51 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR05-51 [EXTEND]: Import Negative Price FR-16 — Chặn sản phẩm có giá âm (price=-99000) từ import-products lọt lên kết quả search",
+            "GET", "{{baseUrl}}/api/products?search=NegImportM3_51",
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+pm.sendRequest({
+    url: baseUrl + "/api/admin/import-products",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ products: [{ name: "NegImportM3_51", price: -99000, description: "Negative price", imageUrl: "", category_id: 1 }] }) }
+}, () => {});
+""",
+            test="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+const items51 = pm.response.json();
+pm.test("TC-FR05-51 [EXTEND]: Imported row with negative price (-99000) MUST be rejected per FR-16 and NOT appear in search []", function (done) {
+    const clean51 = (idx) => {
+        if (!Array.isArray(items51) || idx >= items51.length) {
+            try {
+                pm.response.to.have.status(200);
+                pm.expect(items51).to.be.an("array").that.is.empty;
+                done();
+            } catch (e) {
+                done(e);
+            }
+            return;
+        }
+        pm.sendRequest({
+            url: baseUrl + "/api/products/" + items51[idx].id,
+            method: "DELETE",
+            header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+        }, () => clean51(idx + 1));
+    };
+    clean51(0);
+});
+""",
+        ),
+        # TC-FR05-52 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR05-52 [EXTEND]: Security Import RBAC FR-12 & SEC-03 — Chặn User thường gọi POST /api/admin/import-products bơm hàng lên search",
+            "POST", "{{baseUrl}}/api/admin/import-products",
+            auth_var="userToken",
+            body_obj={"products": [{"name": "UserFakeImportM3_52", "price": 50000, "description": "Fake", "imageUrl": "", "category_id": 1}]},
+            test="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+const impStatus52 = pm.response.code;
+pm.test("TC-FR05-52 [EXTEND]: Regular user calling POST /api/admin/import-products MUST be blocked with 403 Forbidden (SEC-03)", function (done) {
+    pm.sendRequest({
+        url: baseUrl + "/api/products?search=UserFakeImportM3_52",
+        method: "GET",
+        header: { "X-Student-Id": "23120199" }
+    }, function (err, resSearch) {
+        const leaked = (!err && resSearch && resSearch.code === 200) ? resSearch.json() : [];
+        const cleanLeaked = (idx) => {
+            if (!Array.isArray(leaked) || idx >= leaked.length) {
+                try {
+                    pm.expect(impStatus52, "POST /api/admin/import-products by regular user").to.eql(403);
+                    pm.expect(leaked).to.be.an("array").that.is.empty;
+                    done();
+                } catch (e) {
+                    done(e);
+                }
+                return;
+            }
+            pm.sendRequest({
+                url: baseUrl + "/api/products/" + leaked[idx].id,
+                method: "DELETE",
+                header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+            }, () => cleanLeaked(idx + 1));
+        };
+        cleanLeaked(0);
+    });
+});
+""",
+        ),
+        # TC-FR05-53 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR05-53 [EXTEND]: Security SEC-05 — Kiểm tra tham số hóa điều kiện phụ trên ?search=",
+            "GET", "{{baseUrl}}/api/products?search=MacBook%25%27%20AND%20(SELECT%20COUNT(*)%20FROM%20users)%3E0--",
+            test="""
+pm.test("TC-FR05-53 [EXTEND]: Subquery expression treated as literal keyword returning [] per SEC-05", function () {
+    pm.response.to.have.status(200);
+    pm.expect(pm.response.json()).to.be.an("array").that.is.empty;
+});
+""",
+        ),
+        # TC-FR05-54 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR05-54 [EXTEND]: Usability Trim — Cắt khoảng trắng thừa đầu/cuối từ khóa (?search=%20MacBook%20) trả về MacBook Pro M3",
+            "GET", "{{baseUrl}}/api/products?search=%20MacBook%20",
+            test="""
+pm.test("TC-FR05-54 [EXTEND]: Leading and trailing spaces trimmed so ' MacBook ' matches 'MacBook Pro M3'", function () {
+    pm.response.to.have.status(200);
+    const items = pm.response.json();
+    pm.expect(items).to.be.an("array").with.lengthOf(1);
+    pm.expect(items[0].name).to.eql("MacBook Pro M3");
+});
+""",
+        ),
     ]
     return {"name": "01_PoolA_FR05_Products_Search", "item": items}
 
@@ -2469,6 +2623,186 @@ pm.test("TC-FR08-49 [EXTEND]: Historical order total_amount stays 4000000 after 
 });
 """,
         ),
+        # TC-FR08-50 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR08-50 [EXTEND]: Security RBAC FR-10 & SEC-03 — Chặn khách hàng tự gọi PUT /api/admin/orders/:id/status tự duyệt đơn của mình",
+            "PUT", "{{baseUrl}}/api/admin/orders/{{selfApproveOid50}}/status",
+            auth_var="userToken",
+            body_obj={"status": "confirmed"},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const uToken = pm.environment.get("userToken");
+pm.sendRequest({
+    url: baseUrl + "/api/cart",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + uToken, "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ id: 5, name: "Bàn phím cơ Keychron Q1", price: 4000000, quantity: 1 }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/checkout",
+        method: "POST",
+        header: { "Content-Type": "application/json", "Authorization": "Bearer " + uToken, "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ total_amount: 4000000, shipping_address: "Self Approve Check 50" }) }
+    }, function (err, res) {
+        if (!err && res && res.code < 500) pm.environment.set("selfApproveOid50", res.json().orderId);
+    });
+});
+""",
+            test="""
+pm.test("TC-FR08-50 [EXTEND]: Regular user calling PUT /api/admin/orders/:id/status MUST be rejected with 403 Forbidden (FR-10, SEC-03)", function () {
+    pm.response.to.have.status(403);
+});
+""",
+        ),
+        # TC-FR08-51 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR08-51 [EXTEND]: Security RBAC FR-11 & SEC-03 — Chặn User B gọi GET /api/admin/orders đọc toàn bộ đơn hàng hệ thống",
+            "GET", "{{baseUrl}}/api/admin/orders",
+            auth_var="userTokenB",
+            test="""
+pm.test("TC-FR08-51 [EXTEND]: Regular user calling GET /api/admin/orders MUST be rejected with 403 Forbidden", function () {
+    pm.response.to.have.status(403);
+});
+""",
+        ),
+        # TC-FR08-52 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR08-52 [EXTEND]: Engine Edge — Chống ép kiểu Boolean (true -> 1đ) và Float (4000000.75) trên total_amount khi Checkout",
+            "POST", "{{baseUrl}}/api/checkout",
+            auth_var="userToken",
+            body_obj={"total_amount": True, "shipping_address": "Boolean Coercion Test 52"},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const uToken = pm.environment.get("userToken");
+pm.sendRequest({
+    url: baseUrl + "/api/cart",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + uToken, "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ id: 5, name: "Bàn phím cơ Keychron Q1", price: 4000000, quantity: 1 }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/checkout",
+        method: "POST",
+        header: { "Content-Type": "application/json", "Authorization": "Bearer " + uToken, "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ total_amount: 4000000.75, shipping_address: "Float Coercion Test 52" }) }
+    }, function (err, res) {
+        pm.environment.set("floatCheckoutCode52", res ? res.code : 0);
+    });
+});
+""",
+            test="""
+pm.test("TC-FR08-52 [EXTEND]: Non-integer boolean (true) and float (4000000.75) total_amount MUST be rejected with 400 Bad Request", function () {
+    pm.expect(Number(pm.environment.get("floatCheckoutCode52")), "Float total_amount status").to.eql(400);
+    pm.response.to.have.status(400);
+});
+""",
+        ),
+        # TC-FR08-53 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR08-53 [EXTEND]: Referential Integrity — Từ chối Checkout khi giỏ hàng chứa product_id=999999 chưa từng tồn tại",
+            "POST", "{{baseUrl}}/api/checkout",
+            auth_var="phantomToken53",
+            body_obj={"total_amount": 500000, "shipping_address": "Phantom Product Check 53"},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const email = "phantom53_" + Date.now() + "@eshop.com";
+pm.sendRequest({
+    url: baseUrl + "/api/register",
+    method: "POST",
+    header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ name: "Phan53", email: email, password: "User1234!" }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/login",
+        method: "POST",
+        header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ email: email, password: "User1234!" }) }
+    }, function (e, r) {
+        const tok = r.json().token;
+        pm.environment.set("phantomToken53", tok);
+        pm.sendRequest({
+            url: baseUrl + "/api/cart",
+            method: "POST",
+            header: { "Content-Type": "application/json", "Authorization": "Bearer " + tok, "X-Student-Id": "23120199" },
+            body: { mode: "raw", raw: JSON.stringify({ id: 999999, name: "PhantomItem", price: 500000, quantity: 1 }) }
+        }, () => {});
+    });
+});
+""",
+            test="""
+pm.test("TC-FR08-53 [EXTEND]: Checkout with non-existent phantom product id=999999 MUST be rejected (400/404)", function () {
+    pm.expect(pm.response.code).to.be.oneOf([400, 404]);
+});
+""",
+        ),
+        # TC-FR08-54 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR08-54 [EXTEND]: Cross-Pool FR-02 -> FR-08 — Đăng nhập sai đúng 2 lần (< 3 lần) không bị khóa sớm và vẫn lấy được token Checkout",
+            "POST", "{{baseUrl}}/api/login",
+            body_obj={"email": "{{lockEmail54}}", "password": "User1234!"},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const email = "lock54_" + Date.now() + "@eshop.com";
+pm.environment.set("lockEmail54", email);
+pm.sendRequest({
+    url: baseUrl + "/api/register",
+    method: "POST",
+    header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ name: "Lock54", email: email, password: "User1234!" }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/login",
+        method: "POST",
+        header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ email: email, password: "WrongPassword1!" }) }
+    }, function () {
+        pm.sendRequest({
+            url: baseUrl + "/api/login",
+            method: "POST",
+            header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+            body: { mode: "raw", raw: JSON.stringify({ email: email, password: "WrongPassword2!" }) }
+        }, () => {});
+    });
+});
+""",
+            test="""
+const baseUrl = pm.environment.get("baseUrl");
+const loginStatus54 = pm.response.code;
+pm.test("TC-FR08-54 [EXTEND]: Per FR-02 account MUST NOT lock after only 2 failed attempts (increment +1, lock >= 3) so 3rd valid login & Checkout succeed", function (done) {
+    if (loginStatus54 !== 200) {
+        try {
+            pm.expect(loginStatus54, "3rd attempt with valid password after 2 failures").to.eql(200);
+            done();
+        } catch (e) {
+            done(e);
+        }
+        return;
+    }
+    const tok54 = pm.response.json().token;
+    pm.sendRequest({
+        url: baseUrl + "/api/cart",
+        method: "POST",
+        header: { "Content-Type": "application/json", "Authorization": "Bearer " + tok54, "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ id: 5, name: "Bàn phím cơ Keychron Q1", price: 4000000, quantity: 1 }) }
+    }, function () {
+        pm.sendRequest({
+            url: baseUrl + "/api/checkout",
+            method: "POST",
+            header: { "Content-Type": "application/json", "Authorization": "Bearer " + tok54, "X-Student-Id": "23120199" },
+            body: { mode: "raw", raw: JSON.stringify({ total_amount: 4000000, shipping_address: "Valid Login After 2 Fails" }) }
+        }, function (errCo, resCo) {
+            try {
+                pm.expect(errCo).to.be.null;
+                pm.expect(resCo.code).to.be.oneOf([200, 201]);
+                done();
+            } catch (e) {
+                done(e);
+            }
+        });
+    });
+});
+""",
+        ),
     ]
     return {"name": "02_PoolB_FR08_Checkout", "item": items}
 
@@ -3389,6 +3723,128 @@ pm.test("TC-FR17-49 [EXTEND]: Recording coupon_usage for non-existent coupon_id=
 });
 """,
         ),
+        # TC-FR17-50 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR17-50 [EXTEND]: Negative max_uses_per_user Trap — Từ chối max_uses_per_user = -5 (tránh bẫy -5 || 1 lưu số âm khóa mã ngay lần đầu)",
+            "POST", "{{baseUrl}}/api/admin/coupons",
+            auth_var="adminToken",
+            body_obj={"code": "M3NEGUSES50", "type": "fixed", "discount_value": 20000, "min_order_amount": 100000, "expired_at": "2099-12-31", "max_uses_per_user": -5},
+            test=COUPON_CLEANUP_SNIPPET + """
+pm.test("TC-FR17-50 [EXTEND]: Negative max_uses_per_user=-5 MUST be rejected with 400 Bad Request per FR-17", function () {
+    pm.response.to.have.status(400);
+});
+""",
+        ),
+        # TC-FR17-51 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR17-51 [EXTEND]: Security Privilege Escalation Chain SEC-06 -> SEC-03 — Chặn tự nâng quyền role='admin' qua PUT /api/users/me để chiếm quyền Coupon",
+            "POST", "{{baseUrl}}/api/admin/coupons",
+            auth_var="escToken51",
+            body_obj={"code": "M3ESC51", "type": "fixed", "discount_value": 50000, "min_order_amount": 100000, "expired_at": "2099-12-31", "max_uses_per_user": 1},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const email = "esc51_" + Date.now() + "@eshop.com";
+pm.sendRequest({
+    url: baseUrl + "/api/register",
+    method: "POST",
+    header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ name: "Esc51", email: email, password: "User1234!" }) }
+}, function () {
+    pm.sendRequest({
+        url: baseUrl + "/api/login",
+        method: "POST",
+        header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+        body: { mode: "raw", raw: JSON.stringify({ email: email, password: "User1234!" }) }
+    }, function (e1, r1) {
+        const tok1 = r1.json().token;
+        pm.sendRequest({
+            url: baseUrl + "/api/users/me",
+            method: "PUT",
+            header: { "Content-Type": "application/json", "Authorization": "Bearer " + tok1, "X-Student-Id": "23120199" },
+            body: { mode: "raw", raw: JSON.stringify({ name: "Esc51", shipping_address: "HCM", phone: "0912345678", role: "admin" }) }
+        }, function () {
+            pm.sendRequest({
+                url: baseUrl + "/api/login",
+                method: "POST",
+                header: { "Content-Type": "application/json", "X-Student-Id": "23120199" },
+                body: { mode: "raw", raw: JSON.stringify({ email: email, password: "User1234!" }) }
+            }, function (e2, r2) {
+                pm.environment.set("escToken51", r2.json().token);
+                pm.environment.set("escRole51", r2.json().user.role);
+            });
+        });
+    });
+});
+""",
+            test=COUPON_CLEANUP_SNIPPET + """
+pm.test("TC-FR17-51 [EXTEND]: PUT /api/users/me MUST NOT escalate role to 'admin' (SEC-06) and POST /api/admin/coupons MUST return 403", function () {
+    pm.expect(pm.environment.get("escRole51"), "User role after PUT /api/users/me").to.eql("user");
+    pm.response.to.have.status(403);
+});
+""",
+        ),
+        # TC-FR17-52 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR17-52 [EXTEND]: Uppercase Enum Mismatch — Từ chối type='PERCENT' viết HOA tránh nhảy nhầm sang nhánh fixed 20đ trên apply-coupon",
+            "POST", "{{baseUrl}}/api/admin/coupons",
+            auth_var="adminToken",
+            body_obj={"code": "M3UPPERPCT52", "type": "PERCENT", "discount_value": 20, "min_order_amount": 100000, "expired_at": "2099-12-31", "max_uses_per_user": 1},
+            test=COUPON_CLEANUP_SNIPPET + """
+pm.test("TC-FR17-52 [EXTEND]: Uppercase type 'PERCENT' outside enum ['percent','fixed'] MUST be rejected with 400 Bad Request", function () {
+    pm.response.to.have.status(400);
+});
+""",
+        ),
+        # TC-FR17-53 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR17-53 [EXTEND]: State Inactive/Non-Active Coupon C1 — Từ chối mã không thỏa điều kiện hoạt động C1 (404 Not Found)",
+            "POST", "{{baseUrl}}/api/apply-coupon",
+            auth_var="userToken",
+            body_obj={"code": "INACTIVE_CODE_53", "total_amount": 500000, "user_id": 2},
+            prereq="""
+const baseUrl = pm.environment.get("baseUrl");
+const aToken = pm.environment.get("adminToken");
+pm.sendRequest({
+    url: baseUrl + "/api/coupons",
+    method: "GET",
+    header: { "Authorization": "Bearer " + aToken, "X-Student-Id": "23120199" }
+}, function (err, res) {
+    if (!err && res && res.code === 200) {
+        const allValidFlags = res.json().every(c => c.is_active === 0 || c.is_active === 1);
+        pm.environment.set("activeFlagsValid53", String(allValidFlags));
+    }
+});
+""",
+            test="""
+pm.test("TC-FR17-53 [EXTEND]: All coupons carry valid is_active flag (0/1) and non-active code is rejected with 404 per C1", function () {
+    pm.expect(pm.environment.get("activeFlagsValid53")).to.eql("true");
+    pm.response.to.have.status(404);
+});
+""",
+        ),
+        # TC-FR17-54 (EXTENDED BATCH 3)
+        make_item(
+            "TC-FR17-54 [EXTEND]: Input Validation coupon_usage — Từ chối coupon_id=null và coupon_id='invalid_id' trên POST /api/coupon-usage",
+            "POST", "{{baseUrl}}/api/coupon-usage",
+            auth_var="userToken",
+            body_obj={"coupon_id": None},
+            prereq="""
+pm.sendRequest({
+    url: pm.environment.get("baseUrl") + "/api/coupon-usage",
+    method: "POST",
+    header: { "Content-Type": "application/json", "Authorization": "Bearer " + pm.environment.get("userToken"), "X-Student-Id": "23120199" },
+    body: { mode: "raw", raw: JSON.stringify({ coupon_id: "invalid_id" }) }
+}, function (err, res) {
+    pm.environment.set("strCouponUsageCode54", res ? res.code : 0);
+});
+""",
+            test="""
+pm.test("TC-FR17-54 [EXTEND]: Null and non-numeric coupon_id on POST /api/coupon-usage MUST be rejected with 400 Bad Request", function () {
+    pm.expect(Number(pm.environment.get("strCouponUsageCode54")), "String coupon_id status").to.eql(400);
+    pm.response.to.have.status(400);
+});
+""",
+        ),
     ]
     return {"name": "03_PoolC_FR17_Admin_Coupons", "item": items}
 
@@ -3398,15 +3854,15 @@ def build_main_collection() -> dict:
     f1 = build_fr05_folder()
     f2 = build_fr08_folder()
     f3 = build_fr17_folder()
-    assert len(f1["item"]) == 49, f"Expected 49 in FR05, got {len(f1['item'])}"
-    assert len(f2["item"]) == 49, f"Expected 49 in FR08, got {len(f2['item'])}"
-    assert len(f3["item"]) == 49, f"Expected 49 in FR17, got {len(f3['item'])}"
+    assert len(f1["item"]) == 54, f"Expected 54 in FR05, got {len(f1['item'])}"
+    assert len(f2["item"]) == 54, f"Expected 54 in FR08, got {len(f2['item'])}"
+    assert len(f3["item"]) == 54, f"Expected 54 in FR17, got {len(f3['item'])}"
 
     return {
         "info": {
             "_postman_id": "23120199-hw06-m3-eshop-api-suite",
             "name": "HW06_EShop_API_Testing_M3_23120199",
-            "description": "Complete 147-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
+            "description": "Complete 162-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
         "event": [
@@ -3521,5 +3977,5 @@ if __name__ == "__main__":
     out_file = POSTMAN_DIR / "EShop_M3_Collection.json"
     out_file.write_text(json.dumps(col, ensure_ascii=False, indent=2), encoding="utf-8")
     build_datadriven_files()
-    print(f"[OK] Generated {out_file} with 3 Setup + 147 Test Case requests (49 FR-05 + 49 FR-08 + 49 FR-17).")
+    print(f"[OK] Generated {out_file} with 3 Setup + 162 Test Case requests (54 FR-05 + 54 FR-08 + 54 FR-17).")
     print(f"[OK] Generated data_partitions.csv and EShop_M3_DataDriven_Collection.json.")

@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "23120199-hw06-m3-eshop-api-suite",
     "name": "HW06_EShop_CI_Suite_M3_23120199 (all-pass)",
-    "description": "Complete 147-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
+    "description": "Complete 162-case API Testing Suite for EShop SUT (Member M3 — Student ID: 23120199) covering FR-05, FR-08, FR-17.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -4953,6 +4953,79 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"code\": \"M3MASS47\",\n  \"type\": \"fixed\",\n  \"discount_value\": 15000,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1,\n  \"is_active\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC-FR17-53 [EXTEND]: State Inactive/Non-Active Coupon C1 — Từ chối mã không thỏa điều kiện hoạt động C1 (404 Not Found)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const baseUrl = pm.environment.get(\"baseUrl\");",
+                  "const aToken = pm.environment.get(\"adminToken\");",
+                  "pm.sendRequest({",
+                  "    url: baseUrl + \"/api/coupons\",",
+                  "    method: \"GET\",",
+                  "    header: { \"Authorization\": \"Bearer \" + aToken, \"X-Student-Id\": \"23120199\" }",
+                  "}, function (err, res) {",
+                  "    if (!err && res && res.code === 200) {",
+                  "        const allValidFlags = res.json().every(c => c.is_active === 0 || c.is_active === 1);",
+                  "        pm.environment.set(\"activeFlagsValid53\", String(allValidFlags));",
+                  "    }",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC-FR17-53 [EXTEND]: All coupons carry valid is_active flag (0/1) and non-active code is rejected with 404 per C1\", function () {",
+                  "    pm.expect(pm.environment.get(\"activeFlagsValid53\")).to.eql(\"true\");",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/apply-coupon",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "apply-coupon"
+              ]
+            },
+            "description": "TC-FR17-53 [EXTEND]: State Inactive/Non-Active Coupon C1 — Từ chối mã không thỏa điều kiện hoạt động C1 (404 Not Found)",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"INACTIVE_CODE_53\",\n  \"total_amount\": 500000,\n  \"user_id\": 2\n}",
               "options": {
                 "raw": {
                   "language": "json"

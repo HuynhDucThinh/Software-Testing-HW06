@@ -117,7 +117,7 @@ def inspect_sendrequest_calls(col_path: Path) -> tuple[int, int]:
 
 
 def main() -> None:
-    main_res = inspect_newman_json(POSTMAN_DIR / "newman-summary.json", "Main Suite (147 TCs + 3 Setup)")
+    main_res = inspect_newman_json(POSTMAN_DIR / "newman-summary.json", "Main Suite (162 TCs + 3 Setup)")
     dd_json = POSTMAN_DIR / "newman-datadriven-summary.json"
     dd_res = inspect_newman_json(dd_json, "Data-Driven CSV Runner (8 Iterations)") if dd_json.exists() else None
     ci_json = POSTMAN_DIR / "newman-ci-summary.json"

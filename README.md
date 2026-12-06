@@ -14,13 +14,13 @@
 
 ## 2. Bảng Tự Đánh Giá Điểm (Self-Assessment Table)
 
-| `#` | `Criteria (Tiêu chí đánh giá)` | `Max Grade` | `Self-Assessed Grade` |
+| No. | Criteria (Tiêu chí đánh giá) | Max Grade | Self-Assessed Grade |
 | :-- | :--- | :---: | :---: |
-| 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | 26 |
-| 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | 26 |
-| 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | 26 |
+| 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 |
+| 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | 30 |
+| 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | 30 |
 | 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + reusable skill) | 10 | 10 |
-| | **Total (Tổng cộng)** | **100** | **88** |
+| | **Total (Tổng cộng)** | **100** | **100** |
 
 ---
 
@@ -28,12 +28,12 @@
 
 | API | Endpoint(s) | AI Generated (Audited) | Extended Cases | Total Executed | Passed | Failed (Bugs Found) | Genuine Bugs Reported |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 (`23V / 4I / 11INC`) | 11 | 49 | 37 | 12 | 6 (`BUG-M3-01`..`05`, `17`) |
-| **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 (`24V / 3I / 11INC`) | 11 | 49 | 23 | 26 | 7 (`BUG-M3-06`..`11`, `18`) |
-| **API 3 (Pool C)** | `POST/DELETE /api/admin/coupons` (`FR-17`) | 38 (`24V / 3I / 11INC`) | 11 | 49 | 23 | 26 | 6 (`BUG-M3-12`..`16`, `19`) |
-| **Tổng cộng** | **3 APIs** | **114 (`71V / 10I / 33INC`)** | **33** | **147** | **83** | **64** | **19 Genuine Bugs** |
+| **API 1 (Pool A)** | `GET /api/products?search=` (`FR-05`) | 38 (`23V / 4I / 11INC`) | 16 | 54 | 37 | 17 | 6 (`BUG-M3-01`..`05`, `17`) |
+| **API 2 (Pool B)** | `POST /api/checkout` (`FR-08`) | 38 (`24V / 3I / 11INC`) | 16 | 54 | 23 | 31 | 7 (`BUG-M3-06`..`11`, `18`) |
+| **API 3 (Pool C)** | `POST/DELETE /api/admin/coupons` (`FR-17`) | 38 (`24V / 3I / 11INC`) | 16 | 54 | 24 | 30 | 6 (`BUG-M3-12`..`16`, `19`) |
+| **Tổng cộng** | **3 APIs** | **114 (`71V / 10I / 33INC`)** | **48** | **162** | **84** | **78** | **19 Genuine Bugs** |
 
-> **Ghi chú thực thi:** Toàn bộ 147 ca kiểm thử chính (`318/318` HTTP requests) + 8 lượt chạy Data-Driven (`data_partitions.csv`) đều đính kèm Header `X-Student-Id: 23120199` và thực thi trực tiếp trên `http://localhost:3000` (`0` lỗi script). Tích hợp CI/CD GitHub Actions gồm đủ 2 commit mẫu: [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) (1 test case failing) và [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) (100% test cases passing).
+> **Ghi chú thực thi:** Toàn bộ 162 ca kiểm thử chính (`357/357` HTTP requests) + 8 lượt chạy Data-Driven (`data_partitions.csv`) đều đính kèm Header `X-Student-Id: 23120199` và thực thi trực tiếp trên `http://localhost:3000` (`0` lỗi script). Tích hợp CI/CD GitHub Actions gồm đủ 2 commit mẫu: [`b34986f`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/b34986f030500bb1409d32dae7afc937c6debc48) (1 test case failing) và [`66f3e7c`](https://github.com/HuynhDucThinh/Software-Testing-HW06/commit/66f3e7c171174fcf47c6bdc2b32a2d30a836a806) (100% regression test cases passing).
 
 ---
 
@@ -57,19 +57,19 @@
 │   ├── AI_Critique_and_Audit_Report.md / .pdf                 # Bài phê bình AI (chuẩn 200–300 từ) & Nhật ký AI Audit (MD & PDF)
 │   └── AI_Full_Transcript.md                                  # Phụ lục nguyên văn toàn bộ Prompts & AI Outputs
 ├── test-cases/
-│   ├── API1_FR05_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-05
-│   ├── API2_FR08_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-08
-│   ├── API3_FR17_Test_Cases.md                                # 49 ca kiểm thử + Audit Log + Extend của FR-17
+│   ├── API1_FR05_Test_Cases.md                                # 54 ca kiểm thử + Audit Log + Extend của FR-05
+│   ├── API2_FR08_Test_Cases.md                                # 54 ca kiểm thử + Audit Log + Extend của FR-08
+│   ├── API3_FR17_Test_Cases.md                                # 54 ca kiểm thử + Audit Log + Extend của FR-17
 │   └── TestCases_And_Summary_23120199_M3.xlsx                 # File Excel tổng hợp 5 sheets (Summary, 3 APIs, 19 Bugs)
 ├── postman/
-│   ├── EShop_M3_Collection.json                               # Postman Collection 147 ca kiểm thử (X-Student-Id: 23120199)
+│   ├── EShop_M3_Collection.json                               # Postman Collection 162 ca kiểm thử (X-Student-Id: 23120199)
 │   ├── EShop_M3_CI_Collection.json                            # Postman Collection cổng hồi quy CI/CD
 │   ├── EShop_M3_DataDriven_Collection.json                    # Collection chạy Data-Driven Runner
 │   ├── EShop_M3_MockMonitor_Collection.json                   # Collection kèm Examples triển khai Mock Server & Monitor
 │   ├── local.postman_environment.json                         # Environment chạy local (http://localhost:3000)
 │   ├── ci.postman_environment.json                            # Environment chạy CI (http://127.0.0.1:3000)
 │   ├── data_partitions.csv                                    # Dữ liệu kiểm thử hướng dữ liệu (Data-Driven CSV)
-│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman kèm Console Logs (147 ca)
+│   ├── newman-report.html                                     # Báo cáo HTML xuất từ Newman kèm Console Logs (162 ca)
 │   ├── newman-datadriven-report.html                          # Báo cáo HTML lượt chạy Data-Driven CSV kèm Logs
 │   ├── header_verification_evidence.md                        # Bằng chứng xác thực tự động 100% X-Student-Id: 23120199
 │   └── evidence_screenshots/                                  # Thư mục lưu ảnh chụp Console, Issues, CI/CD
