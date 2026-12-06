@@ -1,4 +1,14 @@
-﻿7ea2e6d - HuynhDucThinh, Sun Dec 6 14:46:11 2026 +0700 : feat(postman): add Mock Server & Cloud Monitor collection, screenshots, and update Main_Report
+﻿21a6130 - HuynhDucThinh, Sun Dec 6 15:03:42 2026 +0700 : chore(group4): remove redundant runner setup screenshot, tighten validator checks, and verify 19/19 bugs on clean DB
+ .../postman_collection_runner_setup.png                | Bin 365514 -> 0 bytes
+ postman/header_verification_evidence.md                |   4 ++--
+ scripts/validate_submission.py                         |  13 +++++++++++--
+ 3 files changed, 13 insertions(+), 4 deletions(-)
+
+c085c85 - HuynhDucThinh, Sun Dec 6 14:46:13 2026 +0700 : docs: update git_commit_log.txt after Postman Mock Server and Monitor completion
+ git_commit_log.txt | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+7ea2e6d - HuynhDucThinh, Sun Dec 6 14:46:11 2026 +0700 : feat(postman): add Mock Server & Cloud Monitor collection, screenshots, and update Main_Report
  EVIDENCE_INDEX.md                                  |   2 +-
  README.md                                          |   3 +-
  postman/EShop_M3_MockMonitor_Collection.json       | 308 +++++++++++++++++++++
