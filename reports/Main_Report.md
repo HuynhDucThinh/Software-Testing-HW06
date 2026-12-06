@@ -143,8 +143,10 @@
 
 ### 5.2 Thiết kế & Hiện thực Agent Skill (`G9.5 — Create`)
 - Đóng gói chuẩn tự động nhận diện tại [`.agents/skills/eshop-api-test-generator/`](../.agents/skills/eshop-api-test-generator/):
-  - Sơ đồ kiến trúc tự vẽ (`generator_architecture.png`) & Mã giả 5 tầng: [`references/design_and_pseudocode.md`](../.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md).
+  - Sơ đồ kiến trúc 5 tầng ([`generator_architecture.png`](../.agents/skills/eshop-api-test-generator/references/generator_architecture.png), tệp gốc Draw.io [`generator_architecture.drawio`](../.agents/skills/eshop-api-test-generator/references/generator_architecture.drawio)) & Mã giả chi tiết: [`references/design_and_pseudocode.md`](../.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md).
   - Bộ sinh tự động chạy thực tế: [`scripts/generator.py`](../.agents/skills/eshop-api-test-generator/scripts/generator.py) tích hợp cổng **`Self-Audit & Anti-Hallucination Gate`** (tự động sửa ngày quá hạn theo đồng hồ hệ thống, neo từ khóa vào `database.js` thật, chuyển tham số lạ sang kiểm thử chịu lỗi và tự chèn `Teardown DELETE`), đã kiểm chứng sinh mẫu tại [`examples/`](../.agents/skills/eshop-api-test-generator/examples/).
+
+![Sơ đồ Kiến trúc Bộ sinh Kiểm thử API Tự động — EShop Agent Skill (G9.5)](../.agents/skills/eshop-api-test-generator/references/generator_architecture.png)
 
 ---
 

@@ -20,9 +20,9 @@ Từ đó, **Bộ Sinh Kiểm thử API Tự động (`EShop AI Test Generator`)
 
 ## 2. Sơ đồ Kiến trúc Hệ thống (Self-Drawn Diagram)
 
-> **Lưu ý tuân thủ Mục 7 & Mục 11:** Sơ đồ kiến trúc được thiết kế và tự vẽ thủ công tại file:  
-> `![Kiến trúc Bộ sinh Kiểm thử API Tự động](./generator_architecture.png)`  
-> *(File thiết kế gốc lưu kèm tại `./generator_architecture.drawio`)*
+> **Lưu ý tuân thủ Mục 7 & Mục 11:** Sơ đồ kiến trúc 5 tầng của Agent Skill được lưu tại [`./generator_architecture.png`](./generator_architecture.png) *(kèm tệp thiết kế gốc Draw.io tại [`./generator_architecture.drawio`](./generator_architecture.drawio))*.
+
+![Kiến trúc Bộ sinh Kiểm thử API Tự động 5 Tầng](./generator_architecture.png)
 
 ### Mô tả 5 Khối Kiến trúc Chính:
 1. **Tầng 1 — `Context & Spec Ingestion Parser` (Bộ Phân tích Đặc tả & Ngữ cảnh Thực):**

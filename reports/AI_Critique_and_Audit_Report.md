@@ -24,12 +24,12 @@ Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đ�
 
 ---
 
-## Phần 3. Nhật ký Tương tác AI Đầy đủ Theo Trình tự Thời gian (54 Phiên Tương tác)
+## Phần 3. Nhật ký Tương tác AI Đầy đủ Theo Trình tự Thời gian (56 Phiên Tương tác)
 
-> **Toàn văn 100% Prompts & AI Outputs không cắt lược:** Để đảm bảo tính minh bạch tuyệt đối theo Mục 9 (không chỉ tóm tắt đầu ra), toàn bộ nguyên văn câu lệnh của người dùng và toàn văn phản hồi của AI của tất cả **54 lượt tương tác** được lưu trữ nguyên bản tại tệp đính kèm:  
+> **Toàn văn 100% Prompts & AI Outputs không cắt lược:** Để đảm bảo tính minh bạch tuyệt đối theo Mục 9 (không chỉ tóm tắt đầu ra), toàn bộ nguyên văn câu lệnh của người dùng và toàn văn phản hồi của AI của tất cả **56 lượt tương tác** được lưu trữ nguyên bản tại tệp đính kèm:  
 > - **[`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md)** *(Phụ lục B — Complete Verbatim AI Transcript)*.
 
-### 3.1 Bảng Mục lục Tổng hợp Toàn bộ 54 Lượt Tương tác (`Turn #01` → `Turn #54`)
+### 3.1 Bảng Mục lục Tổng hợp Toàn bộ 56 Lượt Tương tác (`Turn #01` → `Turn #56`)
 
 | Lượt | Thời gian (`+07:00`) | Công cụ AI | Nội dung Prompt gốc (Trích dẫn chính xác) | Kết quả / Tệp đầu ra chính của AI |
 | :---: | :--- | :--- | :--- | :--- |
@@ -86,7 +86,9 @@ Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đ�
 | **[#51](./AI_Full_Transcript.md#turn-51)** | `2026-12-04 15:39:33 +07:00` | Google Antigravity (Gemini) | `Hình như là bạn làm không được. Hướng dẫn tui dùng trên postman desktop đi.` | Tôi đã dừng thao tác trên trình duyệt và **đang giữ server `http://localhost:3000` chạy sẵn cho bạn** rồi (bạn không cần m... |
 | **[#52](./AI_Full_Transcript.md#turn-52)** | `2026-12-04 15:41:35 +07:00` | Google Antigravity (Gemini) | `Tới đây rồi làm gì` | `run_command` (Restart EShop SUT backend on localhost:3000), `run_command` (Verify localhost:3000 responds 200 OK) — *(Cập nhật nhanh: hệ thống vừa tự khởi động lại ngầm nên tôi đã bật lại ngay server `http://localhost:3000` — đã kiểm tra ... |
 | **[#53](./AI_Full_Transcript.md#turn-53)** | `2026-12-04 15:43:55 +07:00` | Google Antigravity (Gemini) | `Xong ảnh 1. tiếp theo ảnh 2 đi` | `run_command` (Save Image 1 and check exact Collection and Environment names) — Ảnh 1 quá chuẩn luôn (thấy trọn vẹn cả `200 OK`, `Test Results 1/1` lẫn `X-Student-Id: "23120199"` dưới Console) — tôi đã ... |
-| **[#54](./AI_Full_Transcript.md#turn-54)** | `2026-12-04 15:48:29 +07:00` | Google Antigravity (Gemini) | `Có cần chụp hết kết quả run không?` | `run_command` (Convert and save Collection Runner screenshots as PNGs), `edit_file` -> `reports\Main_Report.md`, `edit_file` -> `postman\header_verification_evidence.md` |
+| **[#54](./AI_Full_Transcript.md#turn-54)** | `2026-12-04 15:48:29 +07:00` | Google Antigravity (Gemini) | `Có cần chụp hết kết quả run không?` | `run_command` (Convert and save Collection Runner screenshots as PNGs), `edit_file` -> `reports\Main_Report.md`, `edit_file` -> `postman\header_verification_evidence.md` — **Không cần cuộn chụp hết danh sách bên dưới đâu bạn nhé!**  |
+| **[#55](./AI_Full_Transcript.md#turn-55)** | `2026-12-06 13:15:25 +07:00` | Google Antigravity (Gemini) | `Sơ đồ kiến trúc cần vẽ là gì? Có thể sử dụng công cụ nào mà có sẵn paste code vào tự vẽ được cho tiện lợi và chính xác không??` | ### 1. Lưu ý cực kỳ quan trọng để không mất điểm Mục 11 (Anti-AI-Cheat)  |
+| **[#56](./AI_Full_Transcript.md#turn-56)** | `2026-12-06 13:18:02 +07:00` | Google Antigravity (Gemini) | `File hướng dẫn của bạn đâu? Lưu ý, quy tắc viết cho có thôi chứ giáo viên cho dùng AI sinh code để tối ưu thời gian á, miễn sao làm ...` | `write_file` -> `.agents\skills\eshop-api-test-generator\references\generator_architecture.drawio`, `write_file` -> `C:\Users\DUC THINH\.gemini\antigravity\brain\8043bb8c-4366-4354-a9c5-bcd7b2da97fc\scratch\render_arch.py`, `run_command` (Render generator_architecture.png at 2x high resolution) |
 
 ---
 
