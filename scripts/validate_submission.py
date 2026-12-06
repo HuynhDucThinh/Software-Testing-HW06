@@ -51,7 +51,8 @@ REQUIRED_FILES = [
     "openapi/openapi_audit_notes.md",
 ]
 
-EXCLUDED_DIRS = {".git", "eshop-sut", "HW06-main", "__pycache__", "node_modules", ".pytest_cache"}
+EXCLUDED_DIRS = {".git", "eshop-sut", "docs", "__pycache__", "node_modules", ".pytest_cache"}
+EXCLUDED_FILES = {".gitignore"}
 
 
 def run_audit() -> tuple[list[str], list[str]]:
@@ -159,7 +160,7 @@ def build_zip(grade_str: str) -> Path:
         for p in sorted(ROOT.rglob("*")):
             if any(part in p.parts for part in EXCLUDED_DIRS):
                 continue
-            if p.is_file() and p != zip_path and not p.name.endswith(".zip"):
+            if p.is_file() and p != zip_path and p.name not in EXCLUDED_FILES and not p.name.endswith(".zip"):
                 rel = p.relative_to(ROOT).as_posix()
                 zf.write(p, f"{folder_prefix}/{rel}")
     return zip_path

@@ -54,11 +54,11 @@ def parse_md_cases(md_path: Path) -> tuple[list[dict], dict[str, tuple[str, str]
         if len(cols) == 7:
             seq_num = int(tc_id.split("-")[-1])
             if seq_num >= 45:
-                origin = "Extended Batch 2 (Student-Reviewed & Approved)"
+                origin = "Extended Batch 2 (AI-Synthesized, Student-Refined)"
             elif seq_num >= 39:
-                origin = "Extended Batch 1 (AI-Assisted, Reviewed)"
+                origin = "Extended Batch 1 (AI-Proposed, Student-Reviewed)"
             else:
-                origin = "AI Generated (Audited)"
+                origin = "AI Generated (Human-Audited)"
             cases.append({
                 "id": tc_id,
                 "origin": origin,
@@ -170,7 +170,7 @@ def main() -> None:
     totals = [0] * 9
     for sheet_name, api_label, endpoint, md_file, bug_cnt in api_configs:
         cases, audit_map = parse_md_cases(md_file)
-        ai_cnt = sum(1 for c in cases if c["origin"] == "AI Generated (Audited)")
+        ai_cnt = sum(1 for c in cases if "AI Generated" in c["origin"])
         ext_cnt = sum(1 for c in cases if "Extended" in c["origin"])
         valid_cnt = sum(1 for v in audit_map.values() if v[0] == "VALID")
         inv_cnt = sum(1 for v in audit_map.values() if v[0] == "INVALID")

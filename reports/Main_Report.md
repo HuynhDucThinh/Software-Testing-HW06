@@ -25,10 +25,10 @@
 
 | API | Endpoint chính | Sinh ban đầu | Audit: `VALID` | Audit: `INVALID` *(Đã sửa)* | Audit: `INCOMPLETE` *(Đã sửa)* | Mở rộng (`Extend`) | Tổng thực thi | `PASS` | `FAIL` *(Bắt Bug)* | Genuine Bugs |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **API 1 (`FR-05`)** | `GET /api/products?search=` | 38 | 25 | 4 | 9 | 11 | **49** | 37 | 12 | **6** (`BUG-M3-01`..`05`, `17`) |
-| **API 2 (`FR-08`)** | `POST /api/checkout` | 38 | 26 | 3 | 9 | 11 | **49** | 23 | 26 | **7** (`BUG-M3-06`..`11`, `18`) |
-| **API 3 (`FR-17`)** | `POST/DELETE /api/admin/coupons` | 38 | 25 | 3 | 10 | 11 | **49** | 23 | 26 | **6** (`BUG-M3-12`..`16`, `19`) |
-| **TỔNG CỘNG** | **3 APIs (Pool A, B, C)** | **114** | **76** | **10** | **28** | **33** | **147** | **83** | **64** | **19 Genuine Bugs** |
+| **API 1 (`FR-05`)** | `GET /api/products?search=` | 38 | 23 | 4 | 11 | 11 | **49** | 37 | 12 | **6** (`BUG-M3-01`..`05`, `17`) |
+| **API 2 (`FR-08`)** | `POST /api/checkout` | 38 | 24 | 3 | 11 | 11 | **49** | 23 | 26 | **7** (`BUG-M3-06`..`11`, `18`) |
+| **API 3 (`FR-17`)** | `POST/DELETE /api/admin/coupons` | 38 | 24 | 3 | 11 | 11 | **49** | 23 | 26 | **6** (`BUG-M3-12`..`16`, `19`) |
+| **TỔNG CỘNG** | **3 APIs (Pool A, B, C)** | **114** | **71** | **10** | **33** | **33** | **147** | **83** | **64** | **19 Genuine Bugs** |
 
 - **Thực thi bổ sung Data-Driven Runner:** `8/8` iterations đạt `PASS 100%` sử dụng file dữ liệu `postman/data_partitions.csv`.
 - **Xác thực định danh Mục 11:** `318/318` HTTP requests thực thi trong `Main Suite` (`100%`) và `164/164` lời gọi `pm.sendRequest` đều mang `X-Student-Id: 23120199` và gọi vào `localhost`.
@@ -46,10 +46,10 @@
    - *State Transitions (`8 ca`):* Chu trình `S0 (Chưa tồn tại)` $\rightarrow$ `S1 (POST / Import)` $\rightarrow$ `S2/S3 (PUT đổi tên/giá)` $\rightarrow$ `Rollback FR-16` $\rightarrow$ `S4/S5 (Xóa Category / Product)`.
    - *Security (`8 ca`):* Dấu nháy đơn `'`, điều kiện `' OR '1'='1`, `UNION SELECT` dò bảng `users` (`SEC-01`, `SEC-05`), `DROP TABLE`, thẻ `<script>` (`SEC-04`), chống lộ `SQLITE_ERROR`, gửi kèm `Bearer` hỏng trên API công khai, chuỗi `4096` ký tự.
    - *JSON Schema Validation (`6 ca`):* Lược đồ `Draft-07` xác thực mảng gốc, kiểu dữ liệu 6 trường, biên `price > 0` & `1 <= name.length <= 255` (`FR-15`), mảng rỗng `[]` và `additionalProperties: false`.
-2. **Kiểm duyệt thủ công — Human Audit (`25 VALID / 4 INVALID / 9 INCOMPLETE`):**
-   - Bắt và sửa **4 ca `INVALID`**: AI tự đoán EShop bán quần áo nên tìm từ khóa `"Áo"` (`TC-09` $\rightarrow$ đổi sang `"Bàn phím"` khớp `database.js`), tự suy diễn tìm kiếm bỏ dấu tiếng Việt (`TC-10`), áp nhầm giới hạn `255` ký tự của `POST` sang lỗi `400` cho `GET ?search=` (`TC-15`), và bịa tham số lọc `?category_id=1` không có trong Mục 3.1 (`TC-16`).
-   - Chuẩn hóa **9 ca `INCOMPLETE`**: Thay toàn bộ placeholder bằng sản phẩm thật (`MacBook Pro M3`, `Samsung`, `Pro`, `iPhone 15 Pro Max`), xóa kỳ vọng nước đôi ở `TC-03` và bổ sung `Teardown DELETE` cho `TC-17, 22, 24`.
-3. **Mở rộng 11 ca nâng cao (`TC-FR05-39` → `TC-FR05-49`):**
+2. **Kiểm duyệt thủ công — Human Audit (`23 VALID / 4 INVALID / 11 INCOMPLETE`):**
+   - Bắt và sửa **4 ca `INVALID`**: AI tự đoán EShop bán quần áo nên tìm từ khóa `"Áo"` (`TC-09` — sinh viên tự phát hiện thêm ngoài danh sách gợi ý đầu của AI $\rightarrow$ đổi sang `"Bàn phím"` khớp `database.js`), tự suy diễn tìm kiếm bỏ dấu tiếng Việt (`TC-10`), áp nhầm giới hạn `255` ký tự của `POST` sang lỗi `400` cho `GET ?search=` (`TC-15`), và bịa tham số lọc `?category_id=1` không có trong Mục 3.1 (`TC-16`).
+   - Chuẩn hóa **11 ca `INCOMPLETE`**: Thay toàn bộ placeholder bằng sản phẩm thật (`MacBook Pro M3`, `Samsung`, `Pro`, `iPhone 15 Pro Max`), xóa kỳ vọng nước đôi chốt đơn trị `200 OK` cho `TC-03, 30, 32` và bổ sung `Teardown DELETE` cho `TC-17, 22, 24`.
+3. **Mở rộng 11 ca nâng cao (`TC-FR05-39` → `TC-FR05-49` — AI đề xuất & sinh viên rà soát chuẩn hóa đơn trị):**
    - Ký tự đại diện `%` & `_` của `SQL LIKE` (`TC-39, 45`), `HTTP Parameter Pollution` (`TC-40`), chữ HOA tiếng Việt `"BÀN PHÍM"` & bảng mã tổ hợp `Unicode NFD` trên SQLite (`TC-41, 46`), lan truyền `Stored XSS` (`TC-42`), bảo toàn dữ liệu xuyên suốt `Cart -> Checkout -> Cancel` (`TC-43`), `HTTP Verb Tampering` `POST` & `DELETE` trên `/api/products` (`TC-44`), phạm vi cột `name` vs `description` (`TC-47`), cắt cụt chuỗi C tại `Null-Byte %00` (`TC-48`), và đối chiếu kiểu số trường `price` giữa `?search=Samsung` và `/api/products/2` (`TC-49`).
 4. **Kết quả thực thi & Lỗi phát hiện (`37 PASS / 12 FAIL` $\rightarrow$ `6 Genuine Bugs`):**
    - Phát hiện **`BUG-M3-01` (Critical):** SQL Injection nối chuỗi làm lộ mật khẩu `plaintext` bảng `users` & cắt cụt câu SQL tại `%00` trả HTML `SQLITE_ERROR`.
@@ -66,10 +66,10 @@
    - *State Transitions (`8 ca`):* Xóa giỏ hàng sau `Checkout`, chặn `Double Checkout` liên tiếp, gộp số lượng giỏ hàng (`FR-07`), khởi tạo đơn `"pending"` và kiểm chứng máy trạng thái `FR-10` (`pending -> confirmed -> shipping -> delivered`, chặn hủy khi `shipping`, chặn chuyển tiếp từ `canceled`).
    - *Security (`8 ca`):* Chặn thiếu `JWT` / `JWT` giả (`SEC-02`), chống `Price Tampering` truyền `total_amount = 1` khi mua MacBook `45.000.000₫` (`FR-08`), chống `IDOR` chèn `user_id = 1`, chống `Mass Assignment` ép `status = "delivered"`, `SEC-05` SQLi & `SEC-04` XSS trên địa chỉ.
    - *JSON Schema Validation (`6 ca`):* Xác thực `Checkout Response Schema`, `Order Entity Schema` 6 cột, kiểu tiền tệ nguyên dương và mảng giỏ rỗng sau thanh toán.
-2. **Kiểm duyệt thủ công — Human Audit (`26 VALID / 3 INVALID / 9 INCOMPLETE`):**
+2. **Kiểm duyệt thủ công — Human Audit (`24 VALID / 3 INVALID / 11 INCOMPLETE`):**
    - Bắt và sửa **3 ca `INVALID`**: Áp nhầm giới hạn `255` ký tự tên sản phẩm sang địa chỉ giao hàng `TEXT` (`TC-10`), bịa đặt trường `coupon_code` (`TC-15`) và `payment_method` (`TC-16`) không tồn tại trong Mục 4.3 `api_specification.md`.
-   - Chuẩn hóa **9 ca `INCOMPLETE`**: Điền `id=4, 5` chuẩn xác, bổ sung kiểm tra không sinh đơn rác khi lỗi `400`, chốt điều kiện đọc ngược DB bắt `Price Tampering` (`TC-12, 28`) và mở rộng `anyOf` (`orderId`/`id`) cho `TC-33`.
-3. **Mở rộng 11 ca nâng cao (`TC-FR08-39` → `TC-FR08-49`):**
+   - Chuẩn hóa **11 ca `INCOMPLETE`**: Điền `id=4, 5` chuẩn xác, bổ sung kiểm tra không sinh đơn rác khi lỗi `400`, xóa bỏ toàn bộ kỳ vọng nước đôi `"200 OK hoặc 400"` để chốt đơn trị theo `FR-08` (`TC-12, 13, 28, 32`) và mở rộng `anyOf` (`orderId`/`id`) cho `TC-33`.
+3. **Mở rộng 11 ca nâng cao (`TC-FR08-39` → `TC-FR08-49` — AI đề xuất & sinh viên rà soát chuẩn hóa đơn trị):**
    - Thao túng giá gián tiếp qua giỏ (`TC-39`), gửi đồng thời 2 lệnh `Checkout` chống nhân đôi đơn (`TC-40`), thanh toán sản phẩm đã bị Admin xóa (`TC-41`), cô lập đa người dùng & `Order IDOR` (`TC-42`), cấn trừ bằng `quantity = -1` (`TC-43`), đối chiếu doanh thu `delivered` (`revAfter === revBefore` — `TC-44`), truyền chuỗi chữ `"bon_trieu_dong"` vào `total_amount INTEGER` (`TC-45`), giỏ hàng `quantity = 0` (`TC-46`), dùng `Stale JWT` của User vừa bị Admin xóa (`TC-47`), gửi `Malformed JSON` (`TC-48`), và tính bất biến của giá đơn lịch sử (`TC-49`).
 4. **Kết quả thực thi & Lỗi phát hiện (`23 PASS / 26 FAIL` $\rightarrow$ `7 Genuine Bugs`):**
    - **`BUG-M3-06` (Critical):** Server lưu mù quáng `req.body.total_amount` (`null`, `0`, `-500000`, `1₫`, giá giả `1.000₫`, số lượng âm `-1`, và lưu nguyên chuỗi chữ `"bon_trieu_dong"` vào cột số).
@@ -89,10 +89,10 @@
    - *State Transitions (`7 ca`):* Vòng đời `Tạo mới -> Hiển thị GET /api/coupons -> Áp dụng FR-09 (biên C3, trần lượt dùng C5) -> Xóa DELETE -> Mất hiệu lực C1 -> Xóa lặp lần 2 -> Tạo lại cùng code`.
    - *Security (`8 ca`):* Chặn thiếu Token (`401`), kiểm tra trọng tâm **`RBAC SEC-03 & FR-12`** khi dùng `userToken` (`role='user'`) gọi `POST/DELETE /api/admin/coupons` và `GET /api/coupons` (`403 Forbidden`), chống giả mạo JWT `role="admin"`, chống `SQLi` xóa bảng qua `:id` và `XSS` trên `code`.
    - *JSON Schema Validation (`6 ca`):* Xác thực Schema 8 cột bảng `coupons`, Schema `apply-coupon` và chống lộ `SQLITE_CONSTRAINT`.
-2. **Kiểm duyệt thủ công — Human Audit (`25 VALID / 3 INVALID / 10 INCOMPLETE`):**
+2. **Kiểm duyệt thủ công — Human Audit (`24 VALID / 3 INVALID / 11 INCOMPLETE`):**
    - Bắt và sửa **3 ca `INVALID`**: AI chép nguyên ngày `"2025-01-31"` từ tài liệu cũ đã quá hạn so với năm thực thi `2026` (`TC-01`), tự suy diễn có `PUT /api/admin/coupons/:id` từ chữ "CRUD" (`TC-14`), và dùng chung mã `max_uses=1` gây xung đột trạng thái giữa `TC-19` & `TC-20`.
-   - Chuẩn hóa **10 ca `INCOMPLETE`**: Điền tường minh đủ 6 trường cho các ca đơn lỗi và bổ sung `Teardown DELETE` chống kẹt khóa `UNIQUE` khi chạy lặp.
-3. **Mở rộng 11 ca nâng cao (`TC-FR17-39` → `TC-FR17-49`):**
+   - Chuẩn hóa **11 ca `INCOMPLETE`**: Điền tường minh đủ 6 trường cho các ca đơn lỗi, xóa kỳ vọng nước đôi ở `TC-32` và bổ sung `Teardown DELETE` chống kẹt khóa `UNIQUE` khi chạy lặp.
+3. **Mở rộng 11 ca nâng cao (`TC-FR17-39` → `TC-FR17-49` — AI đề xuất & sinh viên rà soát chuẩn hóa đơn trị):**
    - Mâu thuẫn chéo `fixed discount > min_order` gây âm tiền (`TC-39`), xóa mã đã có lịch sử `coupon_usage` (`TC-40`), lách `UNIQUE` bằng `"save10"` (`TC-41`), bỏ qua `JWT (C4)` & sửa `body.user_id` lách trần `max_uses (C5)` (`TC-42`), biên ngày hết hạn hôm qua/hôm nay (`TC-43`), truyền số thực `1.5` (`TC-44`), gửi thiếu 4 trường bắt buộc (`TC-45`), ngày lịch phi thực tế `"2027-02-30"` (`TC-46`), chống `Mass Assignment` `is_active: 0` (`TC-47`), biên `:id <= 0` khi xóa (`TC-48`), và chèn `coupon_usage` mồ côi (`TC-49`).
 4. **Kết quả thực thi & Lỗi phát hiện (`23 PASS / 26 FAIL` $\rightarrow$ `6 Genuine Bugs`):**
    - **`BUG-M3-12` (Critical):** Cả `POST /api/admin/coupons`, `DELETE /api/admin/coupons/:id` và `GET /api/coupons` đều bỏ quên kiểm tra `role === 'admin'`!
@@ -139,7 +139,7 @@
 ### 5.1 Tích hợp CI/CD với 2 Commit Mẫu (Chi tiết tại [`reports/CICD_Report.md`](./CICD_Report.md))
 - File cấu hình [`.github/workflows/api-tests.yml`](../.github/workflows/api-tests.yml) tự động dựng server `eshop-sut` trên `http://127.0.0.1:3000`, chạy Newman kèm `X-Student-Id: 23120199` và xuất HTML Artifact:
   - **Commit mẫu #1 (`b34986f` — [Run `46603572347`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603572347) — 1 Test Case Failing):** Giữ cổng kiểm tra bảo mật `TC-FR17-27` kích hoạt trên CI $\rightarrow$ Pipeline bắt trúng lỗi thiếu kiểm tra quyền Admin (`1 assertion failed`, exit code `1`).
-  - **Commit mẫu #2 (`66f3e7c` — [Run `46603650297`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603650297) — All Test Cases Passing):** Cách ly lỗi SUT đã ghi nhận sang Issue Tracker $\rightarrow$ Toàn bộ **79 ca hồi quy (`164 assertions`) + 8 lượt Data-Driven CSV** chạy đạt **100% (`0 failed`)** *(phiên bản mở rộng hiện tại trên nhánh `main` chạy đạt 100% với 83 ca hồi quy / 172 assertions)*.
+  - **Commit mẫu #2 (`66f3e7c` — [Run `46603650297`](https://github.com/HuynhDucThinh/Software-Testing-HW06/actions/runs/46603650297) — All Regression Test Cases Passing):** Cách ly (*quarantine*) các ca đang bắt lỗi mở của SUT sang Issue Tracker (`KNOWN_SUT_BUG_TCS` trong `scripts/build_ci_collection.py`) $\rightarrow$ Toàn bộ **`79/132` ca hồi quy (`164 assertions`) + `8/8` lượt Data-Driven CSV** tại thời điểm commit `66f3e7c` chạy đạt **100% (`0 failed`)**; trên phiên bản hoàn thiện hiện tại của nhánh `main`, cổng CI chạy **`83/147` ca hồi quy (`172 assertions`) + `8/8` lượt Data-Driven** đạt **100% Passed**, còn **`64/147` ca bắt 19 lỗi mở** được giữ nguyên trong `EShop_M3_Collection.json` và theo dõi trên GitHub Issues `#1..#19`.
 
 ![Minh chứng 19 GitHub Issues đã đăng tải](../postman/evidence_screenshots/github_issues_list.png)
 
@@ -165,8 +165,8 @@
   3. **GitHub Actions & GitHub CLI (`gh`):** Chạy cổng hồi quy CI/CD tự động và đồng bộ 19 báo cáo lỗi thực tế kèm ảnh chụp dòng lệnh lên trang GitHub Issues.
 - **Nhật ký chi tiết từng lượt tương tác theo trình tự thời gian (Tool, Date & Time, Prompt, AI Output):** Đính kèm đầy đủ tại [`reports/AI_Critique_and_Audit_Report.md`](./AI_Critique_and_Audit_Report.md) (`.pdf`) và nguyên văn không cắt lược tại [`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md).
 
-### 6.2 Bài Phê bình AI — AI Critique (269 từ — Mục 10)
-Khi dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đầu cho ba API của thành viên M3 trên EShop (`FR-05`, `FR-08`, `FR-17`), tôi gặp ba dạng lỗi lặp lại. Thứ nhất, AI tạo ra 10 ca `INVALID` do tự suy diễn tham số và phương thức không có trong đặc tả như `?category_id=1`, `coupon_code`, `payment_method` hay `PUT /api/admin/coupons/:id`, đồng thời chép nguyên ngày hết hạn cũ `2025-01-31` sang năm `2026` và tìm từ khóa `Áo` không có trong kho hàng điện tử. Thứ hai, 28 ca `INCOMPLETE` thiếu bước xóa dọn dẹp dữ liệu tạm trên bảng có ràng buộc `UNIQUE`. Thứ ba, ngay cả khi hỗ trợ viết bản đầu của bộ sinh tự động `generator.py`, AI vẫn cắt nhầm JSON mẫu của API đứng trước, quên bước tự đăng nhập khiến Newman báo lỗi `401` hàng loạt, và bỏ sót các lỗi liên phân hệ hay đặc thù SQLite như `IDOR` không cần token trên `GET /api/orders/:id`, dùng lại `JWT` của tài khoản đã bị xóa, lưu chuỗi chữ vào cột số `total_amount` hoặc ép kiểu `price` thành chuỗi cho sản phẩm có ID chẵn. Nguyên nhân là mô hình ngôn ngữ sinh văn bản theo mẫu REST quen thuộc và chỉ xét từng endpoint đơn lẻ, không tự chạy kiểm chứng trên cơ sở dữ liệu SQLite thật. Nguyên tắc tôi rút ra là không tin ngay đầu ra đầu tiên của AI: phải tách nhỏ yêu cầu theo từng kỹ thuật, đối chiếu chéo với mã nguồn dữ liệu mẫu và bắt buộc chạy kiểm chứng thực tế trước khi nghiệm thu.
+### 6.2 Bài Phê bình AI — AI Critique (289 từ — Mục 10)
+Khi phối hợp cùng AI thực hiện quy trình kiểm thử cho ba API của thành viên M3 trên EShop (`FR-05`, `FR-08`, `FR-17`), tôi nhận diện rõ ba hạn chế điển hình về độ chính xác và thiên vị xác nhận. Thứ nhất, ở lượt sinh 114 ca ban đầu, AI tạo ra 10 ca `INVALID` do suy diễn theo thói quen REST chung: tự thêm tham số `?category_id=1`, `coupon_code`, `payment_method`, giả định phương thức `PUT /api/admin/coupons/:id`, chép nguyên ngày hết hạn cũ `2025-01-31` sang năm `2026` và tìm từ khóa `Áo` không có trong kho hàng điện tử; đồng thời để 33 ca `INCOMPLETE` thiếu bước xóa dọn dẹp trên cột `UNIQUE` hoặc viết kỳ vọng nước đôi `200 hoặc 400`. Thứ hai, khi để cùng một phiên AI vừa sinh ca kiểm thử vừa gợi ý nhãn Audit và đề xuất kịch bản mở rộng, AI bộc lộ thiên vị tự kiểm: nó bỏ sót lỗi miền dữ liệu `TC-FR05-09` ở lượt đầu và dễ đánh nhãn `VALID` cho chính những tiêu chí mơ hồ do nó viết ra. Thứ ba, bản nháp đầu của `generator.py` do AI viết cũng cắt nhầm JSON mẫu và quên bước tự đăng nhập khiến Newman lỗi `401` hàng loạt. Nguyên nhân là mô hình ngôn ngữ tối ưu theo xác suất văn bản tĩnh, thiếu trạng thái thực thi thật trên SQLite và không có phản biện độc lập nếu tự chấm bài của chính mình. Nguyên tắc cốt lõi tôi rút ra là phải tách bạch vai trò sinh gợi ý của AI với quyền kiểm định độc lập của con người, đối chiếu trực tiếp mã nguồn dữ liệu mẫu và chạy thực nghiệm trước khi nghiệm thu.
 
 ---
 

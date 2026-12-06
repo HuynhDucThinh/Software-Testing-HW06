@@ -1550,11 +1550,12 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-FR05-30: Response does NOT expose raw SQLITE_ERROR or HTML Database Error\", function () {",
+                  "pm.test(\"TC-FR05-30: Parameterized search returns 200 OK [] without exposing SQLITE_ERROR or HTML error\", function () {",
                   "    const text = pm.response.text();",
                   "    pm.expect(text).to.not.include(\"SQLITE_ERROR\");",
                   "    pm.expect(text).to.not.include(\"<h1>Database Error</h1>\");",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
                   "});"
                 ]
               }
@@ -1636,8 +1637,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-FR05-32: 4096-char search completes in < 1000ms without 500 error\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400, 414]);",
+                  "pm.test(\"TC-FR05-32: 4096-char search returns 200 OK [] in < 1000ms without 500 error\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
                   "    pm.expect(pm.response.responseTime).to.be.below(1000);",
                   "});"
                 ]
@@ -1982,8 +1984,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-FR05-40 [EXTEND]: Duplicate search params handled without 500 server crash\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "pm.test(\"TC-FR05-40 [EXTEND]: Duplicate search params handled safely with 200 OK JSON array\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\");",
                   "});"
                 ]
               }
@@ -2433,13 +2436,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-FR05-48 [EXTEND]: Null-byte %00 in search handled safely without 500 crash or full-table dump\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
-                  "    if (pm.response.code === 200) {",
-                  "        const arr = pm.response.json();",
-                  "        pm.expect(arr).to.be.an(\"array\");",
-                  "        pm.expect(arr.length).to.be.below(5);",
-                  "    }",
+                  "pm.test(\"TC-FR05-48 [EXTEND]: Null-byte %00 in search handled safely via parameterized query returning 200 OK []\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(pm.response.json()).to.be.an(\"array\").that.is.empty;",
                   "});"
                 ]
               }
@@ -3373,30 +3372,22 @@
                 "type": "text/javascript",
                 "exec": [
                   "const respCode12 = pm.response.code;",
-                  "pm.test(\"TC-FR08-12: Server MUST reject total_amount=0 or recalculate 6000000 per FR-08\", function (done) {",
-                  "    if (respCode12 === 400) {",
+                  "const oid12 = pm.response.json().orderId || pm.response.json().id;",
+                  "pm.test(\"TC-FR08-12: Per FR-08 server ignores client total_amount=0 and persists cart total 6000000 (200/201)\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid12,",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"freshCartToken11\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, function (err, res) {",
                   "        try {",
-                  "            pm.expect(respCode12).to.eql(400);",
+                  "            pm.expect(err).to.be.null;",
+                  "            pm.expect(respCode12).to.be.oneOf([200, 201]);",
+                  "            pm.expect(res.json().total_amount).to.eql(6000000);",
                   "            done();",
                   "        } catch (e) {",
                   "            done(e);",
                   "        }",
-                  "    } else {",
-                  "        const oid = pm.response.json().orderId;",
-                  "        pm.sendRequest({",
-                  "            url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
-                  "            method: \"GET\",",
-                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"freshCartToken11\"), \"X-Student-Id\": \"23120199\" }",
-                  "        }, function (err, res) {",
-                  "            try {",
-                  "                pm.expect(err).to.be.null;",
-                  "                pm.expect(res.json().total_amount).to.eql(6000000);",
-                  "                done();",
-                  "            } catch (e) {",
-                  "                done(e);",
-                  "            }",
-                  "        });",
-                  "    }",
+                  "    });",
                   "});"
                 ]
               }
@@ -3440,7 +3431,7 @@
           "response": []
         },
         {
-          "name": "TC-FR08-13: Truyền total_amount âm (-500000) trong body POST /api/checkout",
+          "name": "TC-FR08-13: Kiểm chứng quy tắc FR-08 khi truyền total_amount âm (-500000) cho giỏ hàng 6.000.000đ",
           "event": [
             {
               "listen": "test",
@@ -3448,30 +3439,22 @@
                 "type": "text/javascript",
                 "exec": [
                   "const respCode13 = pm.response.code;",
-                  "pm.test(\"TC-FR08-13: Negative total_amount rejected with 400 or persisted as positive cart total (> 0)\", function (done) {",
-                  "    if (respCode13 === 400) {",
+                  "const oid13 = pm.response.json().orderId || pm.response.json().id;",
+                  "pm.test(\"TC-FR08-13: Per FR-08 server ignores negative client total_amount and persists cart total 6000000 (200/201)\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid13,",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"freshCartToken11\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, function (err, res) {",
                   "        try {",
-                  "            pm.expect(respCode13).to.eql(400);",
+                  "            pm.expect(err).to.be.null;",
+                  "            pm.expect(respCode13).to.be.oneOf([200, 201]);",
+                  "            pm.expect(res.json().total_amount).to.eql(6000000);",
                   "            done();",
                   "        } catch (e) {",
                   "            done(e);",
                   "        }",
-                  "    } else {",
-                  "        const oid = pm.response.json().orderId;",
-                  "        pm.sendRequest({",
-                  "            url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
-                  "            method: \"GET\",",
-                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"freshCartToken11\"), \"X-Student-Id\": \"23120199\" }",
-                  "        }, function (err, res) {",
-                  "            try {",
-                  "                pm.expect(err).to.be.null;",
-                  "                pm.expect(res.json().total_amount).to.be.above(0);",
-                  "                done();",
-                  "            } catch (e) {",
-                  "                done(e);",
-                  "            }",
-                  "        });",
-                  "    }",
+                  "    });",
                   "});"
                 ]
               }
@@ -3501,7 +3484,7 @@
                 "checkout"
               ]
             },
-            "description": "TC-FR08-13: Truyền total_amount âm (-500000) trong body POST /api/checkout",
+            "description": "TC-FR08-13: Kiểm chứng quy tắc FR-08 khi truyền total_amount âm (-500000) cho giỏ hàng 6.000.000đ",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"total_amount\": -500000,\n  \"shipping_address\": \"45 Nguyễn Huệ, Q1\"\n}",
@@ -4417,30 +4400,22 @@
                 "type": "text/javascript",
                 "exec": [
                   "const respCode28 = pm.response.code;",
-                  "pm.test(\"TC-FR08-28: Server MUST reject tampered total_amount=1 or override with real cart total 45000000 (FR-08)\", function (done) {",
-                  "    if (respCode28 === 400) {",
+                  "const oid28 = pm.response.json().orderId || pm.response.json().id;",
+                  "pm.test(\"TC-FR08-28: Per FR-08 server ignores tampered total_amount=1 and persists real cart total 45000000 (200/201)\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid28,",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"tamperToken28\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, function (err, res) {",
                   "        try {",
-                  "            pm.expect(respCode28).to.eql(400);",
+                  "            pm.expect(err).to.be.null;",
+                  "            pm.expect(respCode28).to.be.oneOf([200, 201]);",
+                  "            pm.expect(res.json().total_amount).to.eql(45000000);",
                   "            done();",
                   "        } catch (e) {",
                   "            done(e);",
                   "        }",
-                  "    } else {",
-                  "        const oid = pm.response.json().orderId;",
-                  "        pm.sendRequest({",
-                  "            url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
-                  "            method: \"GET\",",
-                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"tamperToken28\"), \"X-Student-Id\": \"23120199\" }",
-                  "        }, function (err, res) {",
-                  "            try {",
-                  "                pm.expect(err).to.be.null;",
-                  "                pm.expect(res.json().total_amount).to.eql(45000000);",
-                  "                done();",
-                  "            } catch (e) {",
-                  "                done(e);",
-                  "            }",
-                  "        });",
-                  "    }",
+                  "    });",
                   "});"
                 ]
               }
@@ -4729,8 +4704,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"TC-FR08-32: Response Content-Type is application/json without raw HTML execution\", function () {",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+                  "pm.test(\"TC-FR08-32: Stored XSS address persisted safely via parameterized query with 200/201 application/json\", function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
                   "});"
                 ]
@@ -5135,30 +5110,22 @@
                 "type": "text/javascript",
                 "exec": [
                   "const respCode39 = pm.response.code;",
-                  "pm.test(\"TC-FR08-39 [EXTEND]: Server MUST reject spoofed cart price or look up real DB price 45000000 from products table\", function (done) {",
-                  "    if (respCode39 === 400) {",
+                  "const oid39 = pm.response.json().orderId || pm.response.json().id;",
+                  "pm.test(\"TC-FR08-39 [EXTEND]: Per FR-08 server looks up real DB price 45000000 from products table instead of trusting spoofed cart price (200/201)\", function (done) {",
+                  "    pm.sendRequest({",
+                  "        url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid39,",
+                  "        method: \"GET\",",
+                  "        header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"spoofToken39\"), \"X-Student-Id\": \"23120199\" }",
+                  "    }, function (err, res) {",
                   "        try {",
-                  "            pm.expect(respCode39).to.eql(400);",
+                  "            pm.expect(err).to.be.null;",
+                  "            pm.expect(respCode39).to.be.oneOf([200, 201]);",
+                  "            pm.expect(res.json().total_amount).to.eql(45000000);",
                   "            done();",
                   "        } catch (e) {",
                   "            done(e);",
                   "        }",
-                  "    } else {",
-                  "        const oid = pm.response.json().orderId;",
-                  "        pm.sendRequest({",
-                  "            url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
-                  "            method: \"GET\",",
-                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"spoofToken39\"), \"X-Student-Id\": \"23120199\" }",
-                  "        }, function (err, res) {",
-                  "            try {",
-                  "                pm.expect(err).to.be.null;",
-                  "                pm.expect(res.json().total_amount).to.eql(45000000);",
-                  "                done();",
-                  "            } catch (e) {",
-                  "                done(e);",
-                  "            }",
-                  "        });",
-                  "    }",
+                  "    });",
                   "});"
                 ]
               }
@@ -5679,7 +5646,7 @@
           "response": []
         },
         {
-          "name": "TC-FR08-45 [EXTEND]: SQLite Dynamic Type Affinity — Từ chối hoặc tính lại khi truyền chuỗi chữ 'bon_trieu_dong' vào total_amount",
+          "name": "TC-FR08-45 [EXTEND]: SQLite Dynamic Type Affinity — Từ chối khi truyền chuỗi chữ 'bon_trieu_dong' vào total_amount",
           "event": [
             {
               "listen": "prerequest",
@@ -5700,33 +5667,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const code45 = pm.response.code;",
-                  "pm.test(\"TC-FR08-45 [EXTEND]: String total_amount 'bon_trieu_dong' MUST be rejected (400) or recalculated as integer 4000000\", function (done) {",
-                  "    if (code45 === 400) {",
-                  "        try {",
-                  "            pm.expect(code45).to.eql(400);",
-                  "            done();",
-                  "        } catch (e) {",
-                  "            done(e);",
-                  "        }",
-                  "    } else {",
-                  "        const oid = pm.response.json().orderId;",
-                  "        pm.sendRequest({",
-                  "            url: pm.environment.get(\"baseUrl\") + \"/api/orders/\" + oid,",
-                  "            method: \"GET\",",
-                  "            header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" }",
-                  "        }, function (err, res) {",
-                  "            try {",
-                  "                pm.expect(err).to.be.null;",
-                  "                const ord = res.json();",
-                  "                pm.expect(typeof ord.total_amount, \"Persisted total_amount type\").to.eql(\"number\");",
-                  "                pm.expect(ord.total_amount).to.eql(4000000);",
-                  "                done();",
-                  "            } catch (e) {",
-                  "                done(e);",
-                  "            }",
-                  "        });",
-                  "    }",
+                  "pm.test(\"TC-FR08-45 [EXTEND]: Non-numeric string total_amount 'bon_trieu_dong' MUST be rejected with 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
                   "});"
                 ]
               }
@@ -5756,7 +5698,7 @@
                 "checkout"
               ]
             },
-            "description": "TC-FR08-45 [EXTEND]: SQLite Dynamic Type Affinity — Từ chối hoặc tính lại khi truyền chuỗi chữ 'bon_trieu_dong' vào total_amount",
+            "description": "TC-FR08-45 [EXTEND]: SQLite Dynamic Type Affinity — Từ chối khi truyền chuỗi chữ 'bon_trieu_dong' vào total_amount",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"total_amount\": \"bon_trieu_dong\",\n  \"shipping_address\": \"123 Lê Lợi, Q1\"\n}",
@@ -8042,9 +7984,9 @@
                   "    } catch (e) {}",
                   "}",
                   "",
-                  "pm.test(\"TC-FR17-32: Script tag in coupon code returns application/json (never raw HTML)\", function () {",
+                  "pm.test(\"TC-FR17-32: Script tag in coupon code returns 200/201 application/json (never raw HTML)\", function () {",
                   "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
-                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
                   "});"
                 ]
               }
@@ -8424,50 +8366,29 @@
           "response": []
         },
         {
-          "name": "TC-FR17-39 [EXTEND]: Cross-Field Logic — Tạo mã fixed có discount_value (500k) > min_order_amount (100k) gây âm tiền",
+          "name": "TC-FR17-39 [EXTEND]: Cross-Field Logic — Từ chối tạo mã fixed có discount_value (500k) > min_order_amount (100k)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const respCode39C = pm.response.code;",
-                  "pm.test(\"TC-FR17-39 [EXTEND]: Fixed discount > min_order_amount rejected (400) OR final_amount clamped >= 0 (never negative)\", function (done) {",
-                  "    if (respCode39C === 400) {",
-                  "        try {",
-                  "            pm.expect(respCode39C).to.eql(400);",
-                  "            done();",
-                  "        } catch (e) {",
-                  "            done(e);",
-                  "        }",
-                  "    } else {",
+                  "// Cleanup helper if server wrongly inserted an invalid coupon",
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "    try {",
                   "        const cid = pm.response.json().id;",
-                  "        pm.sendRequest({",
-                  "            url: pm.environment.get(\"baseUrl\") + \"/api/apply-coupon\",",
-                  "            method: \"POST\",",
-                  "            header: { \"Content-Type\": \"application/json\", \"Authorization\": \"Bearer \" + pm.environment.get(\"userToken\"), \"X-Student-Id\": \"23120199\" },",
-                  "            body: { mode: \"raw\", raw: JSON.stringify({ code: \"M3OVERFIX\", total_amount: 150000, user_id: 2 }) }",
-                  "        }, function (err, res) {",
-                  "            const finishCleanup = () => {",
-                  "                try {",
-                  "                    pm.expect(err).to.be.null;",
-                  "                    pm.expect(res.json().final_amount).to.be.at.least(0);",
-                  "                    done();",
-                  "                } catch (e) {",
-                  "                    done(e);",
-                  "                }",
-                  "            };",
-                  "            if (cid) {",
-                  "                pm.sendRequest({",
-                  "                    url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
-                  "                    method: \"DELETE\",",
-                  "                    header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
-                  "                }, finishCleanup);",
-                  "            } else {",
-                  "                finishCleanup();",
-                  "            }",
-                  "        });",
-                  "    }",
+                  "        if (cid && cid > 4) {",
+                  "            pm.sendRequest({",
+                  "                url: pm.environment.get(\"baseUrl\") + \"/api/admin/coupons/\" + cid,",
+                  "                method: \"DELETE\",",
+                  "                header: { \"Authorization\": \"Bearer \" + pm.environment.get(\"adminToken\"), \"X-Student-Id\": \"23120199\" }",
+                  "            }, () => {});",
+                  "        }",
+                  "    } catch (e) {}",
+                  "}",
+                  "",
+                  "pm.test(\"TC-FR17-39 [EXTEND]: Fixed discount_value (500000) > min_order_amount (100000) MUST be rejected with 400 Bad Request\", function () {",
+                  "    pm.response.to.have.status(400);",
                   "});"
                 ]
               }
@@ -8498,7 +8419,7 @@
                 "coupons"
               ]
             },
-            "description": "TC-FR17-39 [EXTEND]: Cross-Field Logic — Tạo mã fixed có discount_value (500k) > min_order_amount (100k) gây âm tiền",
+            "description": "TC-FR17-39 [EXTEND]: Cross-Field Logic — Từ chối tạo mã fixed có discount_value (500k) > min_order_amount (100k)",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"code\": \"M3OVERFIX\",\n  \"type\": \"fixed\",\n  \"discount_value\": 500000,\n  \"min_order_amount\": 100000,\n  \"expired_at\": \"2099-12-31\",\n  \"max_uses_per_user\": 1\n}",
@@ -8732,7 +8653,7 @@
                   "const yid = pm.environment.get(\"yesterdayCouponId\");",
                   "const tid = pm.environment.get(\"todayCouponId\");",
                   "",
-                  "pm.test(\"TC-FR17-43 [EXTEND]: M3YESTERDAY rejected with 400 and M3TODAY evaluated deterministically per C2 without 500 error\", function (done) {",
+                  "pm.test(\"TC-FR17-43 [EXTEND]: Both M3YESTERDAY and M3TODAY rejected with 400 per C2 (current date MUST be strictly before expired_at)\", function (done) {",
                   "    pm.sendRequest({",
                   "        url: baseUrl + \"/api/apply-coupon\",",
                   "        method: \"POST\",",
@@ -8744,7 +8665,7 @@
                   "            try {",
                   "                pm.expect(yesterdayCode, \"M3YESTERDAY status\").to.eql(400);",
                   "                pm.expect(errToday).to.be.null;",
-                  "                pm.expect(resToday.code, \"M3TODAY status per C2 (now < expired_at)\").to.be.oneOf([200, 400]);",
+                  "                pm.expect(resToday.code, \"M3TODAY status per C2 (now < expired_at)\").to.eql(400);",
                   "                done();",
                   "            } catch (e) {",
                   "                done(e);",
