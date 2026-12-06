@@ -1,4 +1,19 @@
-﻿936bb33 - HuynhDucThinh, Sun Dec 6 14:25:41 2026 +0700 : refactor(skill): upgrade generator.py for standalone auth/factories, update minimal B&W diagram and design rationale
+﻿7ea2e6d - HuynhDucThinh, Sun Dec 6 14:46:11 2026 +0700 : feat(postman): add Mock Server & Cloud Monitor collection, screenshots, and update Main_Report
+ EVIDENCE_INDEX.md                                  |   2 +-
+ README.md                                          |   3 +-
+ postman/EShop_M3_MockMonitor_Collection.json       | 308 +++++++++++++++++++++
+ .../evidence_screenshots/postman_mock_server.png   | Bin 0 -> 242882 bytes
+ .../postman_monitor_healthy.png                    | Bin 0 -> 268590 bytes
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 684156 -> 684156 bytes
+ reports/Main_Report.md                             |  20 +-
+ reports/Main_Report.pdf                            | Bin 1675915 -> 2208086 bytes
+ 8 files changed, 324 insertions(+), 9 deletions(-)
+
+623711f - HuynhDucThinh, Sun Dec 6 14:25:42 2026 +0700 : docs: update git_commit_log.txt after Agent Skill Group 1 completion
+ git_commit_log.txt | 26 +++++++++++++++++++++++++-
+ 1 file changed, 25 insertions(+), 1 deletion(-)
+
+936bb33 - HuynhDucThinh, Sun Dec 6 14:25:41 2026 +0700 : refactor(skill): upgrade generator.py for standalone auth/factories, update minimal B&W diagram and design rationale
  .agents/skills/eshop-api-test-generator/SKILL.md   |   65 +-
  .../Generated_DELETE_api_admin_coupons_id_Cases.md |   65 +
  ...ted_DELETE_api_admin_coupons_id_Collection.json | 1259 +++++++++++++
