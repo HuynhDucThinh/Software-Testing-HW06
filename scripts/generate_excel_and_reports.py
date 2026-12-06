@@ -54,9 +54,9 @@ def parse_md_cases(md_path: Path) -> tuple[list[dict], dict[str, tuple[str, str]
         if len(cols) == 7:
             seq_num = int(tc_id.split("-")[-1])
             if seq_num >= 45:
-                origin = "Human Extended (Student-Authored)"
+                origin = "Extended Batch 2 (Student-Reviewed & Approved)"
             elif seq_num >= 39:
-                origin = "Extended (AI-Suggested, Reviewed)"
+                origin = "Extended Batch 1 (AI-Assisted, Reviewed)"
             else:
                 origin = "AI Generated (Audited)"
             cases.append({
