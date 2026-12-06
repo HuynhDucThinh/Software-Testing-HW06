@@ -42,7 +42,7 @@ Theo đúng yêu cầu tại Mục 6 và Mục 14 của đề bài, hai commit m
 
 ### 2.2 Giải thích Lần chạy mẫu #2 — Toàn bộ Ca Kiểm thử Đạt 100% (`66f3e7c`)
 - **Nội dung:** Sau khi lỗi bảo mật ở `TC-FR17-27` đã được ghi nhận chính thức sang hệ thống theo dõi lỗi (`GitHub Issues — BUG-M3-12`) và lưu giữ trong bộ kiểm toán đầy đủ `EShop_M3_Collection.json`, ca lỗi đã biết của SUT được cách ly (*quarantine*) khỏi cổng hồi quy CI (`--mode all-pass`).
-- **Kết quả trên CI:** Toàn bộ **79 ca kiểm thử API hồi quy** trải đều trên `FR-05`, `FR-08`, `FR-17` (`164 assertions`, bao gồm cả xác thực `X-Student-Id: 23120199` và `JSON Schema Validation`) cùng **8 lượt chạy Data-Driven CSV** đều vượt qua **100% (`0 failed`)**, toàn bộ 8 bước trên GitHub Actions hoàn tất ở trạng thái Passed.
+- **Kết quả trên CI:** Toàn bộ **79 ca kiểm thử API hồi quy** trải đều trên `FR-05`, `FR-08`, `FR-17` (`164 assertions`, bao gồm cả xác thực `X-Student-Id: 23120199` và `JSON Schema Validation`) cùng **8 lượt chạy Data-Driven CSV** đều vượt qua **100% (`0 failed`)**, toàn bộ 8 bước trên GitHub Actions hoàn tất ở trạng thái Passed *(ghi chú đồng bộ: sau khi mở rộng bộ kiểm thử tổng lên 147 ca ở các commit tiếp theo trên nhánh `main`, cổng hồi quy CI `EShop_M3_CI_Collection.json` cũng được cập nhật đồng bộ lên **83 ca hồi quy / 172 assertions** và tiếp tục chạy đạt **100% Passed** trên mọi lần push)*.
 
 ---
 

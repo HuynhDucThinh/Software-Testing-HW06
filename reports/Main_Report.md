@@ -150,7 +150,23 @@
 
 ---
 
-## 6. Liên kết Hồ sơ Đính kèm & Tài liệu Tham khảo
+## 6. Phụ lục Bắt buộc — Phê bình AI (AI Critique) & Khai báo Kiểm toán AI (AI Audit Summary)
+
+### 6.1 Khai báo Bắt buộc Theo Mục 9 Đề bài (Mandatory Declaration)
+> "I use AI tools for the following tasks:"
+
+- **Công cụ AI & Môi trường thực thi sử dụng:**
+  1. **Google Antigravity (Gemini & Claude):** Hỗ trợ đọc hiểu đề bài, lập kế hoạch kiểm thử cho thành viên M3, dẫn dắt sinh ca kiểm thử từng bước theo 4 kỹ thuật (`EP/BVA`, `State Transitions`, `Security SEC-01..07`, `JSON Schema Validation`), gợi ý rà soát đặc tả, sinh khung Postman Collection v2.1 / CI workflow / Agent Skill `generator.py` và trích xuất nhật ký tương tác tự động.
+  2. **Postman Desktop + Newman CLI (`v6.2.3`, `newman-reporter-htmlextra`):** Thực thi kiểm thử API trên `http://localhost:3000` kèm `X-Student-Id: 23120199`.
+  3. **GitHub Actions (`.github/workflows/api-tests.yml`):** Chạy cổng hồi quy CI/CD tự động.
+- **Nhật ký chi tiết từng lượt tương tác theo trình tự thời gian (Tool, Date & Time, Prompt, AI Output):** Đính kèm đầy đủ tại [`reports/AI_Critique_and_Audit_Report.md`](./AI_Critique_and_Audit_Report.md) (`.pdf`) và nguyên văn không cắt lược tại [`reports/AI_Full_Transcript.md`](./AI_Full_Transcript.md).
+
+### 6.2 Bài Phê bình AI — AI Critique (272 từ — Mục 10)
+Trong quá trình dẫn dắt AI từng bước sinh 114 ca kiểm thử ban đầu cho ba API thuộc thành viên M3 trên hệ thống EShop (`FR-05`, `FR-08`, `FR-17`), tôi nhận thấy mô hình mắc ba nhóm sai sót điển hình: suy diễn tham số và phương thức ngoài đặc tả (10 ca `INVALID` như tự thêm `coupon_code`, `payment_method` vào `POST /api/checkout`, gọi `PUT /api/admin/coupons/:id` không tồn tại, lọc `?category_id=1`), lệch ngữ cảnh dữ liệu thực tế (tìm từ khóa `Áo` trên cửa hàng công nghệ, chép ngày quá hạn `2025-01-31` ở thời điểm năm `2026`), và tạo 28 ca `INCOMPLETE` thiếu bước `Teardown DELETE` trên bảng có ràng buộc `UNIQUE`. Hơn nữa, khi chỉ đọc đặc tả theo từng endpoint đơn lẻ, AI bỏ lọt nhiều lỗ hổng bảo mật và đặc thù hệ quản trị mà tôi phát hiện thêm khi mở rộng lên 147 ca kiểm thử, tiêu biểu là `Unauthenticated IDOR` trên `GET /api/orders/:id`, tạo đơn mồ côi bằng `JWT` của người dùng đã bị xóa, lưu chuỗi chữ vào cột tiền tệ `INTEGER` do `SQLite Dynamic Typing`, bất đồng nhất kiểu dữ liệu `price` ở sản phẩm ID chẵn, lỗi bảng mã `Unicode NFD` tiếng Việt và bỏ qua `JWT` trên `POST /api/apply-coupon`. Nguyên nhân cốt lõi là mô hình ngôn ngữ dự đoán văn bản theo mẫu `REST` phổ biến thay vì thực thi trực tiếp trên cơ sở dữ liệu thật của SUT. Nguyên tắc rút ra là phải chia nhỏ prompt theo từng kỹ thuật, kiểm duyệt chéo với mã nguồn dữ liệu mẫu và chủ động kiểm thử đối kháng liên phân hệ.
+
+---
+
+## 7. Liên kết Hồ sơ Đính kèm & Tài liệu Tham khảo
 
 ### Danh mục Hồ sơ Đính kèm
 - **Báo cáo Lỗi & GitHub Issues (19 Genuine Bugs — Issues `#1..#19`):** [`reports/Bug_Report.md`](./Bug_Report.md) | [`scripts/reproduce_bugs.py`](../scripts/reproduce_bugs.py) | `https://github.com/HuynhDucThinh/Software-Testing-HW06/issues`

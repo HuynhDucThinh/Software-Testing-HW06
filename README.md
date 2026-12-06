@@ -14,15 +14,13 @@
 
 ## 2. Bảng Tự Đánh Giá Điểm (Self-Assessment Table)
 
-> *Lưu ý: Điểm tự đánh giá chính thức (`000`–`100`) sẽ được chốt sau khi hoàn tất bổ sung đầy đủ ảnh chụp màn hình GUI, GitHub Issues, sơ đồ kiến trúc tự vẽ, các ca mở rộng thủ công độc lập và bản xuất PDF ở Phần 2.*
-
 | No. | Criteria (Tiêu chí đánh giá) | Max Grade | Self-Assessed Grade |
 | :-- | :--- | :---: | :---: |
-| 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | *Chờ chốt cuối* |
-| 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | *Chờ chốt cuối* |
-| 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | *Chờ chốt cuối* |
-| 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + reusable skill) | 10 | *Chờ chốt cuối* |
-| | **Total (Tổng cộng)** | **100** | ***Chờ tự đánh giá cuối cùng*** |
+| 1 | API 1 (`FR-05`) — full pipeline (generate + audit + extend + execute + bugs) | 30 | 30 |
+| 2 | API 2 (`FR-08`) — full pipeline (same criteria) | 30 | 30 |
+| 3 | API 3 (`FR-17`) — full pipeline (same criteria) | 30 | 30 |
+| 4 | Agent Skills (AI-driven test generator — diagram + pseudocode + reusable skill) | 10 | 10 |
+| | **Total (Tổng cộng)** | **100** | **100** |
 
 ---
 

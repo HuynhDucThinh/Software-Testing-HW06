@@ -318,6 +318,7 @@ def run_gh(args: list[str]) -> str:
 
 
 def build_body(item: dict) -> str:
+    img_url = f"https://github.com/{REPO}/blob/main/postman/evidence_screenshots/issues/{item['id']}.png?raw=true"
     return (
         f"### Thông tin định danh kiểm thử\n"
         f"- **Mã lỗi:** `{item['id']}`\n"
@@ -330,7 +331,9 @@ def build_body(item: dict) -> str:
         f"- **Kết quả kỳ vọng (Expected):** {item['expected']}\n"
         f"- **Kết quả thực tế (Actual):** {item['actual']}\n\n"
         f"### Phân tích nguyên nhân gốc trong mã nguồn SUT (Root Cause)\n"
-        f"- {item['root_cause']}\n"
+        f"- {item['root_cause']}\n\n"
+        f"### Ảnh chụp minh chứng thực thi (Execution Screenshot — X-Student-Id: 23120199)\n"
+        f"![Minh chứng thực thi {item['id']}]({img_url})\n"
     )
 
 
