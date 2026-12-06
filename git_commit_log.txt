@@ -1,3 +1,43 @@
+9ab794b - HuynhDucThinh, Sun Dec 6 16:36:59 2026 +0700 : test(suite-162): execute 162-case Newman suite, sync Excel/PDFs/Bug_Report/AI_Audit (grade 100)
+ EVIDENCE_INDEX.md                                 |     2 +-
+ README.md                                         |    30 +-
+ postman/EShop_M3_CI_Collection.json               |    75 +-
+ postman/EShop_M3_Collection.json                  |  3212 ++--
+ postman/header_verification_evidence.md           |     8 +-
+ postman/newman-datadriven-report.html             |   386 +-
+ postman/newman-report.html                        | 18238 ++++++++++++--------
+ reports/AI_Critique_and_Audit_Report.md           |    14 +-
+ reports/AI_Critique_and_Audit_Report.pdf          |   Bin 409265 -> 445531 bytes
+ reports/AI_Full_Transcript.md                     |   220 +-
+ reports/Bug_Report.md                             |    54 +-
+ reports/CICD_Report.md                            |     6 +-
+ reports/Main_Report.md                            |    64 +-
+ reports/Main_Report.pdf                           |   Bin 2216231 -> 2250270 bytes
+ scripts/build_ci_collection.py                    |     3 +
+ scripts/build_postman_collection.py               |   466 +-
+ scripts/export_ai_transcript.py                   |    90 +-
+ scripts/generate_excel_and_reports.py             |    52 +-
+ scripts/validate_submission.py                    |     2 +-
+ scripts/verify_header.py                          |     2 +-
+ test-cases/TestCases_And_Summary_23120199_M3.xlsx |   Bin 47685 -> 52130 bytes
+ 21 files changed, 14746 insertions(+), 8178 deletions(-)
+
+cfaee36 - HuynhDucThinh, Sun Dec 6 16:36:58 2026 +0700 : feat(fr17): add 5 codebase-selected extended cases (TC-FR17-50..54)
+ test-cases/API3_FR17_Test_Cases.md | 19 +++++++++++++++----
+ 1 file changed, 15 insertions(+), 4 deletions(-)
+
+13038de - HuynhDucThinh, Sun Dec 6 16:36:58 2026 +0700 : feat(fr08): add 5 codebase-selected extended cases (TC-FR08-50..54)
+ test-cases/API2_FR08_Test_Cases.md | 19 +++++++++++++++----
+ 1 file changed, 15 insertions(+), 4 deletions(-)
+
+ef20d5c - HuynhDucThinh, Sun Dec 6 16:36:58 2026 +0700 : feat(fr05): add 5 codebase-selected extended cases (TC-FR05-50..54)
+ test-cases/API1_FR05_Test_Cases.md | 19 +++++++++++++++----
+ 1 file changed, 15 insertions(+), 4 deletions(-)
+
+3a07bc0 - HuynhDucThinh, Sun Dec 6 15:55:03 2026 +0700 : docs: refresh UTF-8 git_commit_log.txt after review refinements
+ git_commit_log.txt | 30 ++++++++++++++++++++++++++----
+ 1 file changed, 26 insertions(+), 4 deletions(-)
+
 1687e12 - HuynhDucThinh, Sun Dec 6 15:55:02 2026 +0700 : refactor(review): enforce single-valued expectations, document student audit overrides & CI quarantine, and align AI Critique
  EVIDENCE_INDEX.md                                 |    6 +-
  README.md                                         |   21 +-
