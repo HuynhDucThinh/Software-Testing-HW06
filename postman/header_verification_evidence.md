@@ -26,11 +26,11 @@
 | `5` | TC-FR05-01: Lấy toàn bộ danh sách sản phẩm khi không truyề | `GET http://localhost:3000/api/products` | `X-Student-Id: 23120199` | `200` |
 | `6` | TC-FR05-02: Tìm kiếm với tham số search rỗng (?search=) | `GET http://localhost:3000/api/products` | `X-Student-Id: 23120199` | `200` |
 
-## 3. Minh chứng Trực quan trên Giao diện Postman Desktop GUI (`Postman Console` & `Collection Runner`)
+## 3. Minh chứng Trực quan trên Giao diện Postman Desktop GUI (`Postman Console`, `Collection Runner`, `Mock` & `Monitor`)
 
 - **Ảnh chụp màn hình Postman Console (`X-Student-Id: "23120199"` trên `http://localhost:3000`):** [`evidence_screenshots/postman_console_student_id.png`](./evidence_screenshots/postman_console_student_id.png)
-- **Ảnh chụp màn hình thiết lập Postman Collection Runner (`150 of 150 selected`):** [`evidence_screenshots/postman_collection_runner_setup.png`](./evidence_screenshots/postman_collection_runner_setup.png)
 - **Ảnh chụp màn hình kết quả Postman Collection Runner (`All 300 | Passed 236 | Failed 64 | Errors 0`):** [`evidence_screenshots/postman_collection_runner.png`](./evidence_screenshots/postman_collection_runner.png)
+- **Ảnh chụp màn hình Postman Mock Server & Cloud Monitor (`Healthy — 6/6 tests passed`):** [`evidence_screenshots/postman_mock_server.png`](./evidence_screenshots/postman_mock_server.png), [`evidence_screenshots/postman_monitor_healthy.png`](./evidence_screenshots/postman_monitor_healthy.png)
 
 ![Postman Console hiển thị X-Student-Id: 23120199](./evidence_screenshots/postman_console_student_id.png)
 

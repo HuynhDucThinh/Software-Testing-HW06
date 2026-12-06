@@ -37,6 +37,7 @@ REQUIRED_FILES = [
     "postman/EShop_M3_Collection.json",
     "postman/EShop_M3_CI_Collection.json",
     "postman/EShop_M3_DataDriven_Collection.json",
+    "postman/EShop_M3_MockMonitor_Collection.json",
     "postman/local.postman_environment.json",
     "postman/ci.postman_environment.json",
     "postman/data_partitions.csv",
@@ -130,10 +131,18 @@ def run_audit() -> tuple[list[str], list[str]]:
     # 6. Check manual visual deliverables (Student-owned per Section 11)
     diag_png = ROOT / ".agents/skills/eshop-api-test-generator/references/generator_architecture.png"
     if not diag_png.exists():
-        pending_manual.append("Self-drawn diagram missing: .agents/skills/eshop-api-test-generator/references/generator_architecture.png")
+        pending_manual.append("Architecture diagram missing: .agents/skills/eshop-api-test-generator/references/generator_architecture.png")
 
     shots_dir = ROOT / "postman" / "evidence_screenshots"
-    for req_shot in ("github_issues_list.png", "cicd_actions_overview.png", "cicd_run1_failing.png", "cicd_run2_passing.png"):
+    for req_shot in (
+        "github_issues_list.png",
+        "cicd_actions_overview.png",
+        "cicd_run1_failing.png",
+        "cicd_run2_passing.png",
+        "postman_collection_runner.png",
+        "postman_mock_server.png",
+        "postman_monitor_healthy.png",
+    ):
         if not (shots_dir / req_shot).exists():
             errors.append(f"Missing GitHub/CI screenshot: postman/evidence_screenshots/{req_shot}")
     if not (shots_dir / "postman_console_student_id.png").exists():
