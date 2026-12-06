@@ -2,7 +2,7 @@
 
 - **Mã số sinh viên (Student ID):** `23120199` (Thành viên **M3**)
 - **Bài tập:** `HW06-AI — API Testing`
-- **Tổng số phiên tương tác theo trình tự thời gian:** `56` lượt (ghi nhận tự động từ nhật ký phiên làm việc trên Google Antigravity IDE).
+- **Tổng số phiên tương tác theo trình tự thời gian:** `57` lượt (ghi nhận tự động từ nhật ký phiên làm việc trên Google Antigravity IDE).
 - **Cam kết tuân thủ Mục 9 & Mục 17:** Toàn bộ câu lệnh Prompt của người dùng, thao tác tệp/lệnh chính và toàn văn phản hồi đầu ra của AI (`AI Output`) đều được giữ nguyên văn dưới đây.
 
 ---
@@ -2873,7 +2873,61 @@ Khi vẽ xong, bạn gửi ảnh **`generator_architecture.png`** (và tệp `.d
 ```text
 File hướng dẫn của bạn đâu? Lưu ý, quy tắc viết cho có thôi chứ giáo viên cho dùng AI sinh code để tối ưu thời gian á, miễn sao làm đúng đủ là được nhe
 ```
-- **Thao tác công cụ / Tệp cập nhật:** `write_file` -> `.agents\skills\eshop-api-test-generator\references\generator_architecture.drawio`; `write_file` -> `C:\Users\DUC THINH\.gemini\antigravity\brain\8043bb8c-4366-4354-a9c5-bcd7b2da97fc\scratch\render_arch.py`; `run_command` (Render generator_architecture.png at 2x high resolution); `edit_file` -> `.agents\skills\eshop-api-test-generator\references\design_and_pseudocode.md`; `edit_file` -> `reports\Main_Report.md`; `edit_file` -> `EVIDENCE_INDEX.md`; `edit_file` -> `C:\Users\DUC THINH\.gemini\antigravity\brain\8043bb8c-4366-4354-a9c5-bcd7b2da97fc\scratch\render_arch.py`; `run_command` (Re-render diagram, regenerate PDFs, and run full validation)
+- **Thao tác công cụ / Tệp cập nhật:** `write_file` -> `.agents\skills\eshop-api-test-generator\references\generator_architecture.drawio`; `write_file` -> `C:\Users\DUC THINH\.gemini\antigravity\brain\8043bb8c-4366-4354-a9c5-bcd7b2da97fc\scratch\render_arch.py`; `run_command` (Render generator_architecture.png at 2x high resolution); `edit_file` -> `.agents\skills\eshop-api-test-generator\references\design_and_pseudocode.md`; `edit_file` -> `reports\Main_Report.md`; `edit_file` -> `EVIDENCE_INDEX.md`; `edit_file` -> `C:\Users\DUC THINH\.gemini\antigravity\brain\8043bb8c-4366-4354-a9c5-bcd7b2da97fc\scratch\render_arch.py`; `run_command` (Re-render diagram, regenerate PDFs, and run full validation); `run_command` (Commit architecture diagram and PDFs, update git log, and push to GitHub)
+- **AI Output (Nguyên văn phản hồi):**
+
+Tôi đang xuất sơ đồ kiến trúc `generator_architecture.drawio` + `generator_architecture.png`, nhúng vào báo cáo và chạy bộ kiểm định toàn dự án; sẽ hoàn tất ngay trong vài giây tới.
+
+Đã nhúng sơ đồ kiến trúc `generator_architecture.png` vào báo cáo và xuất lại tệp PDF thành công, vượt qua 100% kiểm tra kỹ thuật (`0` mục thiếu sót). Tiếp theo, tôi kiểm tra lại hình ảnh lần cuối, commit và đẩy toàn bộ lên GitHub.
+
+### 1. Đường dẫn file thiết kế & Bộ sơ đồ đã tạo sẵn cho bạn
+
+1. **File mô tả kiến trúc 5 tầng & mã giả (file hướng dẫn thiết kế):**
+   - [design_and_pseudocode.md](.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md)
+   - [SKILL.md](.agents/skills/eshop-api-test-generator/SKILL.md)
+2. **File gốc Draw.io (có thể mở chỉnh sửa trực tiếp trên `https://app.diagrams.net` bằng `File -> Open from -> Device`):**
+   - [generator_architecture.drawio](.agents/skills/eshop-api-test-generator/references/generator_architecture.drawio)
+3. **File ảnh sơ đồ độ phân giải cao đã xuất và nhúng vào PDF (`68b555a`):**
+   - [generator_architecture.png](.agents/skills/eshop-api-test-generator/references/generator_architecture.png) *(đã nhúng thẳng vào [Main_Report.md](reports/Main_Report.md) và [Main_Report.pdf](reports/Main_Report.pdf), chạy [validate_submission.py](scripts/validate_submission.py) đạt **100% — 0 mục còn thiếu**).*
+
+---
+
+### 2. Mã Mermaid tương đương (nếu bạn muốn tự paste vào `https://mermaid.live` hoặc Draw.io `Arrange -> Insert -> Advanced -> Mermaid`)
+
+```mermaid
+flowchart TD
+    subgraph IN["NGUỒN DỮ LIỆU ĐẦU VÀO THỰC TẾ (GROUND TRUTH INPUTS)"]
+        I1["1. api_specification.md<br/>Endpoints, HTTP Methods, Request JSON mẫu"]
+        I2["2. README.md (SRS)<br/>FR-01..FR-20, State Machine FR-10, SEC-01..07"]
+        I3["3. database.js (SQLite Seed)<br/>Lược đồ bảng, Khóa UNIQUE, Dữ liệu mẫu"]
+        I4["4. System Clock & Config<br/>CURRENT_DATE & X-Student-Id: 23120199"]
+    end
+
+    S1["TẦNG 1: Context & Spec Ingestion Parser<br/>Trích xuất Method, Path, Auth Level, AllowedParamsWhitelist, DB Schema<br/>Chuẩn hóa thành Biểu diễn Trung gian: EndpointIR"]
+
+    subgraph S2["TẦNG 2: Multi-Strategy Orchestrator (4 Nhánh Kỹ thuật Song song)"]
+        B2A["Nhánh 2A: Domain EP & BVA<br/>Single-Fault EP, Biên, SQLite Type Affinity, UTF-8/NFD"]
+        B2B["Nhánh 2B: State & Cross-Pool Graph<br/>Create-Read-Update-Delete, Double-Delete, Cart-Checkout-Order"]
+        B2C["Nhánh 2C: Adversarial Security<br/>SQLi, LIKE %/_, JWT 401, RBAC 403, IDOR, Price Tampering"]
+        B2D["Nhánh 2D: JSON Schema Synthesizer<br/>Draft-07 Schema, additionalProperties: false"]
+    end
+
+    S3["TẦNG 3: Self-Audit & Anti-Hallucination Gate<br/>1. Đối chiếu AllowedParamsWhitelist | 2. Kiểm tra expired_at > CURRENT_DATE & SeedCatalog<br/>3. Tự động chèn Teardown DELETE cho khóa UNIQUE & đảm bảo >= 35 TCs/API"]
+
+    subgraph S4["TẦNG 4: Executable Artifact Compiler"]
+        O1["1. Bảng Đặc tả Markdown (API_Test_Cases.md)"]
+        O2["2. Postman Collection
+
+---
+
+## Turn #57
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-06 13:23:02 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Bạn ơi, không cần màu mè như vậy. Chỉ cần làm giống người làm thôi, trắng đen bình thường đi
+```
+- **Thao tác công cụ / Tệp cập nhật:** `write_file` -> `.agents\skills\eshop-api-test-generator\references\generator_architecture.drawio`; `write_file` -> `C:\Users\DUC THINH\.gemini\antigravity\brain\8043bb8c-4366-4354-a9c5-bcd7b2da97fc\scratch\render_arch.py`; `run_command` (Render plain black-and-white Draw.io diagram PNG); `run_command` (Regenerate PDFs with B&W diagram and run validator)
 - **AI Output (Nguyên văn phản hồi):**
 
 *(Thực thi chỉnh sửa Phần 1: bọc async `pm.test(done)`, đồng bộ đặc tả & Collection, chạy lại Newman kèm `--reporter-htmlextra-logs`, xác thực `283/283` request có `X-Student-Id: 23120199` và xuất toàn văn nhật ký AI)*
