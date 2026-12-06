@@ -2,7 +2,7 @@
 
 - **Mã số sinh viên (Student ID):** `23120199` (Thành viên **M3**)
 - **Bài tập:** `HW06-AI — API Testing`
-- **Tổng số phiên tương tác tác vụ kỹ thuật theo trình tự thời gian:** `30` lượt (trích xuất từ nhật ký phiên làm việc trên Google Antigravity IDE theo đúng phạm vi khai báo `"I use AI tools for the following tasks:"` tại Mục 9; đã lược bỏ các tin nhắn trao đổi thao tác giao diện ngắn ngoài phạm vi tác vụ).
+- **Tổng số phiên tương tác tác vụ kỹ thuật theo trình tự thời gian:** `32` lượt (trích xuất từ nhật ký phiên làm việc trên Google Antigravity IDE theo đúng phạm vi khai báo `"I use AI tools for the following tasks:"` tại Mục 9; đã lược bỏ các tin nhắn trao đổi thao tác giao diện ngắn ngoài phạm vi tác vụ).
 - **Cam kết tuân thủ Mục 9 & Mục 17:** Toàn bộ thông tin `AI Tool`, `Date & Time`, nguyên văn câu lệnh `User Prompt` và nguyên văn phản hồi `AI Output` của từng phiên tương tác tác vụ đều được lưu trữ đầy đủ dưới đây.
 
 ---
@@ -1720,7 +1720,7 @@ nhom 3. c1, c2, c3, c5, c7.
 
 Tiến hành chỉnh sửa hoàn thiện giúp tôi. Làm xong báo cáo kết quả và đồng nhất với file nộp bài. Không tự ý sửa điểm tui tự đánh giá
 ```
-- **Thao tác công cụ / Tệp cập nhật:** `edit_file` -> `test-cases\API1_FR05_Test_Cases.md`; `edit_file` -> `test-cases\API2_FR08_Test_Cases.md`; `edit_file` -> `test-cases\API3_FR17_Test_Cases.md`; `edit_file` -> `scripts\build_postman_collection.py`; `edit_file` -> `scripts\build_ci_collection.py`; `run_command` (Build 162-case collections and reset SQLite DB); `run_command` (Start EShop server on localhost:3000); `run_command` (Run 162-case Main, Data-Driven, and CI Newman suites); `edit_file` -> `scripts\generate_excel_and_reports.py`; `edit_file` -> `scripts\verify_header.py`; `run_command` (Verify headers, generate Excel, and print per-API stats); `run_command` (Inspect execution results of TC-*-50..54) *(+13 thao tác khác)*
+- **Thao tác công cụ / Tệp cập nhật:** `edit_file` -> `test-cases\API1_FR05_Test_Cases.md`; `edit_file` -> `test-cases\API2_FR08_Test_Cases.md`; `edit_file` -> `test-cases\API3_FR17_Test_Cases.md`; `edit_file` -> `scripts\build_postman_collection.py`; `edit_file` -> `scripts\build_ci_collection.py`; `run_command` (Build 162-case collections and reset SQLite DB); `run_command` (Start EShop server on localhost:3000); `run_command` (Run 162-case Main, Data-Driven, and CI Newman suites); `edit_file` -> `scripts\generate_excel_and_reports.py`; `edit_file` -> `scripts\verify_header.py`; `run_command` (Verify headers, generate Excel, and print per-API stats); `run_command` (Inspect execution results of TC-*-50..54) *(+16 thao tác khác)*
 - **AI Output (Nguyên văn phản hồi):**
 
 Đã hoàn tất bước 1: bổ sung trọn vẹn 15 ca kiểm thử mở rộng bạn chọn (`TC-FR05-50..54`, `TC-FR08-50..54`, `TC-FR17-50..54`) cùng bảng giải thích nguyên nhân bỏ sót vào cả 3 file đặc tả Markdown (nâng tổng quy mô lên **54 ca/API = 162 ca kiểm thử chính**). Tiếp theo, tôi sẽ lập trình cả 15 ca kiểm thử này vào `scripts/build_postman_collection.py` và cập nhật danh sách cách ly lỗi mở trên CI `scripts/build_ci_collection.py`.
@@ -1732,5 +1732,106 @@ Tiến hành chỉnh sửa hoàn thiện giúp tôi. Làm xong báo cáo kết q
 - Đã giữ nguyên điểm tự đánh giá **`100/100`** của bạn và đồng bộ số liệu trên `Bug_Report.md`, `Main_Report.md`, `CICD_Report.md`, `EVIDENCE_INDEX.md`, `README.md` và file Excel 5 sheets.
 
 Tiếp theo, tôi chuyển sang bước 5: cập nhật nhật ký tương tác AI mới nhất vào `AI_Critique_and_Audit_Report.md` & `AI_Full_Transcript.md`, kết xuất lại 2 file PDF, commit lên GitHub + cập nhật `git_commit_log.txt`, và đóng gói lại file nộp bài `23120199_HW06_AI_API_100.zip` (xóa bản `088.zip`).
+
+Tôi đã hoàn tất toàn bộ việc tích hợp **15 ca kiểm thử mở rộng bạn chọn (`A1, A2, A3, A4, A6`, `B1, B2, B3, B4, B7`, `C1, C2, C3, C5, C7`)**, chạy lại thực nghiệm Newman trên cơ sở dữ liệu sạch, giữ nguyên điểm tự đánh giá **`100/100`** của bạn, đẩy các commit tách biệt từng API lên GitHub và đóng gói đồng bộ vào [23120199_HW06_AI_API_100.zip](23120199_HW06_AI_API_100.zip).
+
+---
+
+### Báo cáo Kết quả Thực nghiệm & Đồng bộ Hồ sơ (`162` Ca Kiểm thử Chính)
+
+| API | Đã sinh & Audit | Mở rộng (`Extend`) | Tổng thực thi | `PASS` | `FAIL` *(Bắt Bug)* | Genuine Bugs |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **API 1 (`FR-05`)** | 38 (`23V / 4I / 11INC`) | **16** (`+5` ca `TC-50..54`) | **54** | 37 | 17 | **6** (`BUG-M3-01`..`05`, `17`) |
+| **API 2 (`FR-08`)** | 38 (`24V / 3I / 11INC`) | **16** (`+5` ca `TC-50..54`) | **54** | 23 | 31 | **7** (`BUG-M3-06`..`11`, `18`) |
+| **API 3 (`FR-17`)** | 38 (`24V / 3I / 11INC`) | **16** (`+5` ca `TC-50..54`) | **54** | 24 | 30 | **6** (`BUG-M3-12`..`16`, `19`) |
+| **TỔNG CỘNG** | **114 (`71V / 10I / 33INC`)** | **48** | **162** | **84** | **78** | **19 Genuine Bugs** |
+
+#### Kết quả chạy thực tế của 15 ca mới bạn chọn (`14/15` ca bắt trúng trực diện lỗi thật trong `server.js`!):
+1. **Nhóm 1 — `FR-05` (`TC-FR05-50` → `TC-FR05-54` tại [API1_FR05_Test_Cases.md](test-cases/API1_FR05_Test_Cases.md#L213-L217)):**
+   - `TC-FR05-50` (`A1`): **FAIL (Bắt Bug)** — `PUT /api/products/:id` không gửi Token vẫn trả `200 OK` sửa tên sản phẩm.
+   - `TC-FR05-51` (`A2`): **FAIL (Bắt Bug)** — `import-products` nhận luôn `price = -99000` đưa lên kết quả tìm kiếm.
+   - `TC-FR05-52` (`A3`): **FAIL (Bắt Bug)** — User thường gọi `POST /api/admin/import-products` vẫn trả `200 OK`.
+   - `TC-FR05-53` (`A4`): **FAIL (Bắt Bug)** — Biểu thức điều kiện phụ trên bảng `users` trong `?search=` không được tham số hóa, trả về `MacBook Pro M3` thay vì `[]`.
+   - `TC-FR05-54` (`A6`): **FAIL (Bắt Bug)** — `?search=%20MacBook%20` không `.trim()` nên trả về `[]`.
+2. **Nhóm 2 — `FR-08` (`TC-FR08-50` → `TC-FR08-54` tại [API2_FR08_Test_Cases.md](test-cases/API2_FR08_Test_Cases.md#L223-L227)):**
+   - `TC-FR08-50` (`B1`): **FAIL (Bắt Bug)** — Khách hàng thường tự gọi `PUT /api/admin/orders/:id/status` tự duyệt đơn của mình trả `200 OK`.
+   - `TC-FR08-51` (`B2`): **FAIL (Bắt Bug)** — User B gọi `GET /api/admin/orders` đọc sạch đơn hàng toàn hệ thống (`200 OK`).
+   - `TC-FR08-52` (`B3`): **FAIL (Bắt Bug)** — `total_amount: true` và `4000000.75` đều lọt qua với `200 OK`.
+   - `TC-FR08-53` (`B4`): **FAIL (Bắt Bug)** — Đặt hàng cho sản phẩm ma `id = 999999` chưa từng tồn tại vẫn trả `200 OK`.
+   - `TC-FR08-54` (`B7`): **FAIL (Bắt Bug)** — Đăng nhập sai mới **2 lần** đã bị khóa tài khoản `403` (do lỗi `login_attempts + 2` trong `server.js:54`), chặn luồng đăng nhập & `Checkout` ở lần thứ 3.
+3. **Nhóm 3 — `FR-17` (`TC-FR17-50` → `TC-FR17-54` tại [API3_FR17_Test_Cases.md](test-cases/API3_FR17_Test_Cases.md#L252-L256)):**
+   - `TC-FR17-50` (`C1`): **FAIL (Bắt Bug)** — `max_uses_per_user: -5` lọt qua bẫy `-5 || 1 = -5` (`200 OK`).
+   - `TC-FR17-51` (`C2`): **FAIL (Bắt Bug)** — User gọi `PUT /api/users/me` tự nâng `role` thành `'admin'` thành công và chiếm quyền tạo Coupon (`200 OK`).
+   - `TC-FR17-52` (`C3`): **FAIL (Bắt Bug)** — Tạo coupon với `type: "PERCENT"` viết HOA vẫn trả `200 OK`.
+   - `TC-FR17-53` (`C5`): **PASS** — Xác nhận cờ `is_active` hợp lệ và từ chối mã không hoạt động với `404 Not Found` (`C1`, được đưa luôn vào cổng hồi quy CI nâng lên `84/84` ca `PASS`).
+   - `TC-FR17-54` (`C7`): **FAIL (Bắt Bug)** — `POST /api/coupon-usage` chấp nhận cả `coupon_id: null` lẫn `"invalid_id"` (`200 OK`).
+
+---
+
+### Các tệp đã được kiểm tra & đồng bộ 100%
+
+- **Đặc tả & Tổng hợp Excel:** [TestCases_And_Summary_23120199_M3.xlsx](test-cases/TestCases_And_Summary_23120199_M3.xlsx) (`162` ca, `5` sheets), [README.md](README.md) (giữ nguyên tự đánh giá **`100/100`**), [EVIDENCE_INDEX.md](EVIDENCE_INDEX.md).
+- **Postman, Newman & Header Anti-Cheat:** [EShop_M3_Collection.json](postman/EShop_M3_Collection.json), [EShop_M3_CI_Collection.json](postman/EShop_M3_CI_Collection.json) (`84` ca hồi quy `PASS 100%`), [newman-report.html](postman/newman-report.html), [header_verification_evidence.md](postman/header_verification_evidence.md) (`357/357` HTTP requests chính + `190/190` `pm.sendRequest` đều mang `X-Student-Id: 23120199`, `0` script error).
+- **Báo cáo Markdown & PDF:** [Main_Report.md](reports/Main_Report.md) ([Main_Report.pdf](reports/Main_Report.pdf)), [Bug_Report.md](reports/Bug_Report.md), [CICD_Report.md](reports/CICD_Report.md), [AI_Critique_and_Audit_Report.md](reports/AI_Critique_and_Audit_Report.md) ([AI_Critique_and_Audit_Report.pdf](reports/AI_Critique_and_Audit_Report.pdf) — cập nhật đủ `30` lượt tương tác kèm [AI_Full_Transcript.md](reports/AI_Full_Transcript.md)).
+- **Git Commits & Gói nộp Moodle:** Đã tách riêng từng commit mở rộng cho 3 API (`ef20d5c`, `13038de`, `cfaee36`) + commit thực thi & đồng bộ (`9ab794b`, `c99e2a6`), push lên `origin/main`, cập nhật [git_commit_log.txt](git_commit_log.txt) và đóng gói sạch [23120199_HW06_AI_API_100.zip](23120199_HW06_AI_API_100.zip) (`PASS 100%` qua `validate_submission.py`).
+
+Khi nào bạn quay xong video demo ngắn và muốn chèn thêm link YouTube vào báo cáo trước khi nộp lên Moodle, bạn cứ gửi link qua đây nhé!
+
+---
+
+## Turn #31
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-06 23:18:47 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+Cho tui file nội dung video demo nhé. Hướng dẫn cho tôi để tôi làm
+```
+- **Thao tác công cụ / Tệp cập nhật:** `run_command` (Check if global newman binary is on PATH); `write_file` -> `docs\Kich_Ban_Quay_Video_Demo_23120199.md`
+- **AI Output (Nguyên văn phản hồi):**
+
+Tôi đã tạo sẵn cho bạn một file kịch bản & hướng dẫn từng bước tại [Kich_Ban_Quay_Video_Demo_23120199.md](docs/Kich_Ban_Quay_Video_Demo_23120199.md) *(nằm gọn trong thư mục `docs/` nên sẽ không làm rác file `.zip` nộp bài của bạn)*.
+
+---
+
+### Tóm tắt 4 bước cực nhanh để bạn thực hiện ngay bây giờ (~5 phút):
+
+1. **Mở 1 cửa sổ PowerShell riêng để chạy server EShop dưới nền** *(vì hệ thống vừa khởi động lại nên server cũ đã tắt)*:
+   ```powershell
+   cd eshop-sut\backend
+   Remove-Item database.sqlite -Force -ErrorAction SilentlyContinue
+   node database.js
+   node server.js
+   ```
+   *(Để nguyên cửa sổ này chạy ẩn ở dưới).*
+
+2. **Mở file hướng dẫn vừa tạo để đọc lời thoại:**
+   Bấm vào [Kich_Ban_Quay_Video_Demo_23120199.md](docs/Kich_Ban_Quay_Video_Demo_23120199.md) (có thể kéo sang màn hình phụ hoặc mở bằng điện thoại để nhìn đọc thoải mái trong lúc quay màn hình máy tính), và mở sẵn trên VS Code 3 tab:
+   - [generator_architecture.png](.agents/skills/eshop-api-test-generator/references/generator_architecture.png)
+   - [SKILL.md](.agents/skills/eshop-api-test-generator/SKILL.md)
+   - [design_and_pseudocode.md](.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md)
+   cùng cửa sổ Terminal (`Ctrl + ~`) đứng ở ``.
+
+3. **Bấm quay (`Win + G` hoặc OBS Studio — nhớ bật Mic!) và làm đúng 3 cảnh trong file (~3 phút):**
+   - **Cảnh 1 (`0:00 – 0:55`):** Chỉ vào sơ đồ `generator_architecture.png` & `SKILL.md`, giới thiệu MSSV `23120199` và 5 giai đoạn của Agent Skill.
+   - **Cảnh 2 (`0:55 – 2:15`):** Dán lệnh chạy trực tiếp trong file hướng dẫn vào Terminal VS Code để sinh 38 ca kiểm thử cho `POST /api/admin/coupons` và tự động chạy kiểm chứng Newman trên `localhost:3000` (`script_errors=0`).
+   - **Cảnh 3 (`2:15 – 3:20`):** Click mở 2 file vừa sinh ra trong `.agents/skills/eshop-api-test-generator/examples/` (`Generated_POST_api_admin_coupons_Cases.md` & `..._Collection.json`) cho thấy ngày hết hạn đã tự sửa sang năm tương lai và có sẵn `X-Student-Id: 23120199` $\rightarrow$ Chào kết thúc và bấm dừng quay.
+
+4. **Upload lên YouTube ở chế độ `Unlisted (Không công khai)` hoặc `Public (Công khai)`** rồi dán đường link YouTube vào đây — tôi sẽ gắn link vào báo cáo, xuất lại PDF, push GitHub và nén lại file `23120199_HW06_AI_API_100.zip` cuối cùng cho bạn nộp Moodle!
+
+---
+
+## Turn #32
+- **AI Tool:** Google Antigravity (Gemini)
+- **Date & Time:** `2026-12-06 23:47:31 +07:00`
+- **User Prompt (Nguyên văn):**
+```text
+https://www.youtube.com/watch?v=24RDTGK6VhY 
+
+Bỏ link này vô bài nộp và đóng gói zip cẩn thận.
+```
+- **Thao tác công cụ / Tệp cập nhật:** `edit_file` -> `README.md`; `edit_file` -> `reports\Main_Report.md`; `edit_file` -> `EVIDENCE_INDEX.md`; `edit_file` -> `.agents\skills\eshop-api-test-generator\SKILL.md`; `edit_file` -> `.agents\skills\eshop-api-test-generator\references\design_and_pseudocode.md`; `edit_file` -> `scripts\export_ai_transcript.py`; `run_command` (Export AI transcript, regenerate PDFs, and run validator)
+- **AI Output (Nguyên văn phản hồi):**
+
+Đã hoàn tất bước 1: gắn đường link video demo YouTube (`https://www.youtube.com/watch?v=24RDTGK6VhY`) đồng bộ trên `README.md`, `Main_Report.md`, `EVIDENCE_INDEX.md`, `SKILL.md` và `design_and_pseudocode.md`. Tiếp theo, tôi sẽ cập nhật lại nhật ký kiểm toán AI, kết xuất lại 2 bản PDF, đẩy commit lên GitHub, làm mới `git_commit_log.txt` và đóng gói cẩn thận file `23120199_HW06_AI_API_100.zip` kèm kiểm tra toàn vẹn bên trong file nén.
 
 ---

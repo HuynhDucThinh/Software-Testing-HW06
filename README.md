@@ -4,6 +4,7 @@
 - **Mã số sinh viên (Student ID):** `23120199`
 - **Vai trò phân công nhóm:** Thành viên **M3**
 - **GitHub Repository:** https://github.com/HuynhDucThinh/Software-Testing-HW06
+- **Video Demo Agent Skill (`G9.5` — YouTube):** https://www.youtube.com/watch?v=24RDTGK6VhY
 - **Hệ thống cần kiểm thử (SUT):** [EShop (`ttbhanh/eshop-sut`)](https://github.com/ttbhanh/eshop-sut) (`http://localhost:3000`)
 - **Bộ 3 API thực hiện (Thành viên M3):**
   1. **API 1 (Pool A — FR-05):** `GET /api/products?search=` *(Xem danh sách & Tìm kiếm sản phẩm)*

@@ -13,6 +13,7 @@ description: >-
 loads this skill drives the workflow: it runs the generator, then writes the extra cases in step 2
 and audits every failure in step 4. Design and pseudocode: [design_and_pseudocode.md](./references/design_and_pseudocode.md).
 Sample outputs: [examples/](./examples/).
+Demonstration video (YouTube): https://www.youtube.com/watch?v=24RDTGK6VhY
 
 ## What the generator does
 - Reads the endpoint section of `api_specification.md`, the related `FR-xx` sections and the `SEC-xx`

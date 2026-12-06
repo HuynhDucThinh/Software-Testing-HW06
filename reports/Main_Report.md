@@ -12,6 +12,7 @@
 | **Header định danh bắt buộc** | `X-Student-Id: 23120199` *(Đính kèm tự động trên 100% HTTP Requests)* |
 | **Hệ thống cần kiểm thử (SUT)** | EShop (`https://github.com/ttbhanh/eshop-sut`) — Triển khai tại `http://localhost:3000` |
 | **GitHub Repository nộp bài** | `https://github.com/HuynhDucThinh/Software-Testing-HW06` |
+| **Video Demo Agent Skill (`G9.5`)** | `https://www.youtube.com/watch?v=24RDTGK6VhY` |
 | **Cấp độ Bloom-AI đạt được** | `G9.2 (Apply)`, `G9.3 (Analyse)`, `G9.4 (Collaborate)`, `G9.5 (Create)` |
 
 ### Bộ 3 API Thực hiện (Thành viên M3):
@@ -147,6 +148,7 @@
 
 ### 5.2 Thiết kế & Hiện thực Agent Skill (`G9.5 — Create`)
 - Đóng gói chuẩn tự động nhận diện tại [`.agents/skills/eshop-api-test-generator/`](../.agents/skills/eshop-api-test-generator/):
+  - **Video Demo thực thi trực tiếp Agent Skill (YouTube):** [https://www.youtube.com/watch?v=24RDTGK6VhY](https://www.youtube.com/watch?v=24RDTGK6VhY)
   - Sơ đồ kiến trúc 5 giai đoạn ([`generator_architecture.png`](../.agents/skills/eshop-api-test-generator/references/generator_architecture.png)) & Mã giả chi tiết: [`references/design_and_pseudocode.md`](../.agents/skills/eshop-api-test-generator/references/design_and_pseudocode.md).
   - Bộ sinh tự động chạy thực tế: [`scripts/generator.py`](../.agents/skills/eshop-api-test-generator/scripts/generator.py) tích hợp cổng **`Self-Audit & Anti-Hallucination Gate`** (tự động sửa ngày quá hạn theo đồng hồ hệ thống, neo từ khóa vào `database.js` thật, chuyển tham số lạ sang kiểm thử chịu lỗi và tự chèn `Teardown DELETE`), đã kiểm chứng sinh mẫu tại [`examples/`](../.agents/skills/eshop-api-test-generator/examples/).
 
@@ -173,6 +175,7 @@ Khi phối hợp cùng AI thực hiện quy trình kiểm thử cho ba API của
 ## 7. Liên kết Hồ sơ Đính kèm & Tài liệu Tham khảo
 
 ### Danh mục Hồ sơ Đính kèm
+- **Video Demo Agent Skill (`G9.5` — YouTube):** `https://www.youtube.com/watch?v=24RDTGK6VhY`
 - **Báo cáo Lỗi & GitHub Issues (19 Genuine Bugs — Issues `#1..#19`):** [`reports/Bug_Report.md`](./Bug_Report.md) | [`scripts/reproduce_bugs.py`](../scripts/reproduce_bugs.py) | `https://github.com/HuynhDucThinh/Software-Testing-HW06/issues`
 - **Bảng Đối chiếu Minh chứng Đánh giá:** [`EVIDENCE_INDEX.md`](../EVIDENCE_INDEX.md)
 - **Báo cáo CI/CD GitHub Actions:** [`reports/CICD_Report.md`](./CICD_Report.md) | `https://github.com/HuynhDucThinh/Software-Testing-HW06/actions`

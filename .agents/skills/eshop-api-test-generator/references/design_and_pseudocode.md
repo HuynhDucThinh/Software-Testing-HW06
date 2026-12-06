@@ -3,6 +3,7 @@
 - **Mã số sinh viên:** `23120199` (thành viên `M3`)
 - **Hệ thống mục tiêu:** EShop SUT (`api_specification.md`, `README.md` chứa SRS, `backend/database.js`)
 - **Mã nguồn:** [`../scripts/generator.py`](../scripts/generator.py) - **bộ sinh dựa trên quy tắc, không gọi LLM**. Phần "AI" nằm ở tác tử (Antigravity) nạp [`SKILL.md`](../SKILL.md): tác tử chạy bộ sinh, tự viết thêm ca ở bước 2 và rà soát từng lỗi ở bước 4.
+- **Video Demo thực thi trực tiếp (YouTube):** https://www.youtube.com/watch?v=24RDTGK6VhY
 
 ---
 

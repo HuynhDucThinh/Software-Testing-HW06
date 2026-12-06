@@ -53,6 +53,8 @@ COMPLIANT_TASK_TURN_TIMESTAMPS = {
     "2026-12-06 15:45:39 +07:00",  # 28: Enforce single-valued expectations, document Audit overrides & CI quarantine, refine Critique
     "2026-12-06 16:01:59 +07:00",  # 29: Deep codebase inspection of server.js/database.js to surface candidate edge cases
     "2026-12-06 16:21:45 +07:00",  # 30: Integrate student-selected Batch 3 cases (TC-*-50..54 -> 162 TCs) & sync full submission
+    "2026-12-06 23:18:47 +07:00",  # 31: Prepare Agent Skill demonstration script & recording walkthrough
+    "2026-12-06 23:47:31 +07:00",  # 32: Embed YouTube Agent Skill demo link & package final Moodle archive
 }
 
 
@@ -324,7 +326,7 @@ def update_audit_report(turns: list[dict], *, reset_critique: bool = False) -> i
         "",
         "## Phần 4. Phân định Trách nhiệm Thực hiện giữa Sinh viên và Công cụ AI (Mục 11)",
         "",
-        f"- **Phần do sinh viên (`MSSV: {STUDENT_ID}`) trực tiếp quyết định, thao tác và chịu trách nhiệm:** Lựa chọn bộ 3 API không trùng lặp của thành viên M3 (`FR-05`, `FR-08`, `FR-17`); dẫn dắt quy trình từng bước theo kỹ thuật, trực tiếp đối chiếu `database.js` & `README.md` để bổ sung nhãn `INVALID` bị AI sót (`TC-FR05-09`), bác bỏ các kỳ vọng nước đôi `200 hoặc 400` chuyển sang `INCOMPLETE` chốt đơn trị (`71 VALID / 10 INVALID / 33 INCOMPLETE`) và chọn lọc bộ 15 kịch bản mở rộng Đợt 3 (`TC-*-50..54`) từ phân tích mã nguồn `server.js`; chốt thiết kế 5 giai đoạn và tự vẽ sơ đồ kiến trúc bộ sinh kiểm thử trên Draw.io (`generator_architecture.drawio` / `.png`); trực tiếp thao tác trên ứng dụng **Postman Desktop** cá nhân để kiểm chứng Request Header `X-Student-Id: 23120199` trên Postman Console, chạy kiểm chứng trên Collection Runner, triển khai Postman Mock Server và kích hoạt Postman Cloud Monitor; kiểm tra thực nghiệm và nghiệm thu toàn bộ báo cáo.",
+        f"- **Phần do sinh viên (`MSSV: {STUDENT_ID}`) trực tiếp quyết định, thao tác và chịu trách nhiệm:** Lựa chọn bộ 3 API không trùng lặp của thành viên M3 (`FR-05`, `FR-08`, `FR-17`); dẫn dắt quy trình từng bước theo kỹ thuật, trực tiếp đối chiếu `database.js` & `README.md` để bổ sung nhãn `INVALID` bị AI sót (`TC-FR05-09`), bác bỏ các kỳ vọng nước đôi `200 hoặc 400` chuyển sang `INCOMPLETE` chốt đơn trị (`71 VALID / 10 INVALID / 33 INCOMPLETE`) và chọn lọc bộ 15 kịch bản mở rộng Đợt 3 (`TC-*-50..54`) từ phân tích mã nguồn `server.js`; chốt thiết kế 5 giai đoạn, tự vẽ sơ đồ kiến trúc bộ sinh kiểm thử trên Draw.io (`generator_architecture.drawio` / `.png`) và trực tiếp quay thuyết minh Video Demo Agent Skill trên YouTube (`https://www.youtube.com/watch?v=24RDTGK6VhY`); trực tiếp thao tác trên ứng dụng **Postman Desktop** cá nhân để kiểm chứng Request Header `X-Student-Id: 23120199` trên Postman Console, chạy kiểm chứng trên Collection Runner, triển khai Postman Mock Server và kích hoạt Postman Cloud Monitor; kiểm tra thực nghiệm và nghiệm thu toàn bộ báo cáo.",
         "- **Phần có sự hỗ trợ tự động hóa của AI và Script kỹ thuật (khai báo minh bạch):** Soạn thảo bảng đặc tả ca kiểm thử theo từng bước kỹ thuật, gợi ý danh sách kiểm duyệt và các ứng viên mở rộng kỹ thuật (`TC-*-39..54`, tổng `162` ca) để sinh viên chọn lọc chuẩn hóa, biên dịch Postman Collection v2.1 & cổng Quarantine CI/CD (`84/162` ca hồi quy trên GitHub Actions), hiện thực mã giả & mã nguồn Agent Skill (`generator.py`), chạy script tái hiện 19 lỗi thực tế trên `http://localhost:3000`, đồng bộ mô tả lỗi lên GitHub Issues và kết xuất nhật ký kiểm toán AI.",
         "",
     ])
