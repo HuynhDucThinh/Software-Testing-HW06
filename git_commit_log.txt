@@ -1,6 +1,29 @@
-f5f4c41 - HuynhDucThinh, Sun Dec 6 15:30:47 2026 +0700 : docs: update git_commit_log.txt after Group 3 AI audit completion
- git_commit_log.txt | Bin 26536 -> 55862 bytes
- 1 file changed, 0 insertions(+), 0 deletions(-)
+1687e12 - HuynhDucThinh, Sun Dec 6 15:55:02 2026 +0700 : refactor(review): enforce single-valued expectations, document student audit overrides & CI quarantine, and align AI Critique
+ EVIDENCE_INDEX.md                                 |    6 +-
+ README.md                                         |   21 +-
+ postman/EShop_M3_CI_Collection.json               |   22 +-
+ postman/EShop_M3_Collection.json                  |  249 +-
+ postman/header_verification_evidence.md           |   16 +-
+ postman/newman-datadriven-report.html             |  388 +-
+ postman/newman-report.html                        | 8372 +++++++++++----------
+ reports/AI_Critique_and_Audit_Report.md           |    8 +-
+ reports/AI_Critique_and_Audit_Report.pdf          |  Bin 402603 -> 409265 bytes
+ reports/CICD_Report.md                            |   10 +-
+ reports/Main_Report.md                            |   34 +-
+ reports/Main_Report.pdf                           |  Bin 2205671 -> 2216231 bytes
+ scripts/build_postman_collection.py               |  233 +-
+ scripts/export_ai_transcript.py                   |   34 +-
+ scripts/generate_excel_and_reports.py             |    8 +-
+ scripts/validate_submission.py                    |    5 +-
+ test-cases/API1_FR05_Test_Cases.md                |   25 +-
+ test-cases/API2_FR08_Test_Cases.md                |   32 +-
+ test-cases/API3_FR17_Test_Cases.md                |   20 +-
+ test-cases/TestCases_And_Summary_23120199_M3.xlsx |  Bin 47465 -> 47685 bytes
+ 20 files changed, 4678 insertions(+), 4805 deletions(-)
+
+26563f7 - HuynhDucThinh, Sun Dec 6 15:30:47 2026 +0700 : docs: update git_commit_log.txt after Group 3 AI audit completion
+ git_commit_log.txt | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
 
 22f0884 - HuynhDucThinh, Sun Dec 6 15:30:46 2026 +0700 : docs(audit): curate 26 task-based AI interactions, refine AI Critique, and sync Excel/PDF reports
  reports/AI_Critique_and_Audit_Report.md           |  113 +-
@@ -421,4 +444,3 @@ bf77840 - HuynhDucThinh, Tue Dec 1 14:03:29 2026 +0700 : docs(fr05): audit all 3
  scripts/log_ai_interaction.py           |  40 ++++
  test-cases/.gitkeep                     |   0
  11 files changed, 985 insertions(+)
-
