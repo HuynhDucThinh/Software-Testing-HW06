@@ -1,4 +1,20 @@
-﻿ef4d032 - HuynhDucThinh, Fri Dec 4 15:50:04 2026 +0700 : feat(evidence): add Postman Desktop Console and Collection Runner screenshots and update PDFs
+﻿5384453 - HuynhDucThinh, Sun Dec 6 13:22:27 2026 +0700 : feat(skill): add 5-stage Agent Skill architecture diagram (.drawio + .png) and update PDFs
+ .../references/design_and_pseudocode.md            |   6 +-
+ .../references/generator_architecture.drawio       | 108 ++++++++++++++++++++
+ .../references/generator_architecture.png          | Bin 0 -> 477028 bytes
+ EVIDENCE_INDEX.md                                  |   2 +-
+ reports/AI_Critique_and_Audit_Report.md            |  10 +-
+ reports/AI_Critique_and_Audit_Report.pdf           | Bin 616777 -> 634107 bytes
+ reports/AI_Full_Transcript.md                      | 111 ++++++++++++++++++++-
+ reports/Main_Report.md                             |   4 +-
+ reports/Main_Report.pdf                            | Bin 1513306 -> 1862760 bytes
+ 9 files changed, 231 insertions(+), 10 deletions(-)
+
+e4f002e - HuynhDucThinh, Fri Dec 4 15:50:05 2026 +0700 : docs: update git_commit_log.txt with Postman Desktop GUI evidence
+ git_commit_log.txt | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+ef4d032 - HuynhDucThinh, Fri Dec 4 15:50:04 2026 +0700 : feat(evidence): add Postman Desktop Console and Collection Runner screenshots and update PDFs
  EVIDENCE_INDEX.md                                  |   2 +-
  .../postman_collection_runner.png                  | Bin 0 -> 280189 bytes
  .../postman_collection_runner_setup.png            | Bin 0 -> 365514 bytes
