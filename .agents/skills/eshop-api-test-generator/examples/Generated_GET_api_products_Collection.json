@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "23120199-generated-get_api_products",
     "name": "Generated_Suite_GET_api_products_23120199",
-    "description": "Auto-generated verified API test suite for GET /api/products",
+    "description": "Auto-generated test suite for GET /api/products. Run with an environment that defines baseUrl/studentId (and optionally adminEmail/adminPassword/userEmail/userPassword).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -11,23 +11,59 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "const sid = pm.environment.get(\"studentId\") || \"23120199\";",
+          "const base = pm.environment.get(\"baseUrl\") || \"http://localhost:3000\"; const sid = pm.environment.get(\"studentId\") || \"23120199\";",
           "pm.request.headers.upsert({ key: \"X-Student-Id\", value: sid });",
-          "console.log(`[Generator X-Student-Id: ${sid}] ${pm.request.method} ${pm.request.url.toString()}`);"
+          "console.log(`[Generator X-Student-Id: ${sid}] ${pm.request.method} ${pm.request.url.toString()}`);",
+          "function ensureToken(tokenVar, emailVar, passVar, defEmail, defPass) { if (pm.environment.get(tokenVar)) { return; } pm.sendRequest({ url: base + \"/api/login\", method: \"POST\", header: { \"Content-Type\": \"application/json\", \"X-Student-Id\": sid }, body: { mode: \"raw\", raw: JSON.stringify({ email: pm.environment.get(emailVar) || defEmail, password: pm.environment.get(passVar) || defPass }) } }, function (err, res) { if (!err && res.code === 200) { pm.environment.set(tokenVar, res.json().token); } }); }",
+          "ensureToken(\"adminToken\", \"adminEmail\", \"adminPassword\", \"admin@eshop.com\", \"Admin123!\");",
+          "ensureToken(\"userToken\", \"userEmail\", \"userPassword\", \"test@eshop.com\", \"Test1234!\");"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const sid = pm.environment.get(\"studentId\") || \"23120199\";",
+          "pm.test(\"X-Student-Id present on request\", function () { pm.expect(pm.request.headers.get(\"X-Student-Id\")).to.eql(sid); });"
         ]
       }
     }
   ],
   "item": [
     {
-      "name": "TC-GEN-01: Lấy toàn bộ danh sách khi không truyền query search",
+      "name": "TC-GEN-01: Không truyền search: trả toàn bộ danh sách",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-01: Lấy toàn bộ danh sách khi không truyền query search\", function () {",
+              "pm.test(\"TC-GEN-01: Không truyền search: trả toàn bộ danh sách\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "pm.test(\"TC-GEN-01: Content-Type là application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-02: search rỗng (?search=)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-02: search rỗng (?search=)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -37,28 +73,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search="
       },
       "response": []
     },
     {
-      "name": "TC-GEN-02: Truy vấn với tham số search rỗng (?search=)",
+      "name": "TC-GEN-03: search chỉ có khoảng trắng",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-02: Truy vấn với tham số search rỗng (?search=)\", function () {",
+              "pm.test(\"TC-GEN-03: search chỉ có khoảng trắng\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -68,28 +95,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=%20%20%20"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-03: Truy vấn với chuỗi khoảng trắng (?search=%20%20%20)",
+      "name": "TC-GEN-04: Khớp chính xác tên có thật (iPhone 15 Pro Max)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-03: Truy vấn với chuỗi khoảng trắng (?search=%20%20%20)\", function () {",
+              "pm.test(\"TC-GEN-04: Khớp chính xác tên có thật (iPhone 15 Pro Max)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -99,28 +117,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=%20%20%20",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=iPhone%2015%20Pro%20Max"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-04: Tìm kiếm khớp chính xác tên mẫu có thật (iPhone 15 Pro Max)",
+      "name": "TC-GEN-05: Theo từ đầu tiên (iPhone)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-04: Tìm kiếm khớp chính xác tên mẫu có thật (iPhone 15 Pro Max)\", function () {",
+              "pm.test(\"TC-GEN-05: Theo từ đầu tiên (iPhone)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -130,28 +139,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=iPhone%2015%20Pro%20Max",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=iPhone"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-05: Tìm kiếm theo từ đầu tiên (iPhone)",
+      "name": "TC-GEN-06: Theo từ khóa seed thứ hai (Samsung)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-05: Tìm kiếm theo từ đầu tiên (iPhone)\", function () {",
+              "pm.test(\"TC-GEN-06: Theo từ khóa seed thứ hai (Samsung)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -161,28 +161,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=iPhone",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=Samsung"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-06: Tìm kiếm không phân biệt hoa thường chữ thường (iphone)",
+      "name": "TC-GEN-07: Chữ thường (iphone)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-06: Tìm kiếm không phân biệt hoa thường chữ thường (iphone)\", function () {",
+              "pm.test(\"TC-GEN-07: Chữ thường (iphone)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -192,28 +183,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=iphone",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=iphone"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-07: Tìm kiếm chữ IN HOA (IPHONE)",
+      "name": "TC-GEN-08: Chữ IN HOA (IPHONE)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-07: Tìm kiếm chữ IN HOA (IPHONE)\", function () {",
+              "pm.test(\"TC-GEN-08: Chữ IN HOA (IPHONE)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -223,28 +205,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=IPHONE",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=IPHONE"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-08: Tìm kiếm tiếng Việt có dấu chuẩn UTF-8 (Bàn phím)",
+      "name": "TC-GEN-09: Chữ hoa thường lẫn lộn (iPhOnE)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-08: Tìm kiếm tiếng Việt có dấu chuẩn UTF-8 (Bàn phím)\", function () {",
+              "pm.test(\"TC-GEN-09: Chữ hoa thường lẫn lộn (iPhOnE)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -254,28 +227,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=B%C3%A0n%20ph%C3%ADm",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=iPhOnE"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-09: Tìm kiếm từ không dấu trên chuỗi có dấu (Ban phim)",
+      "name": "TC-GEN-10: Từ khóa có khoảng trắng hai đầu",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-09: Tìm kiếm từ không dấu trên chuỗi có dấu (Ban phim)\", function () {",
+              "pm.test(\"TC-GEN-10: Từ khóa có khoảng trắng hai đầu\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -285,28 +249,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=Ban%20phim",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=%20iPhone%20"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-10: Tìm kiếm từ khóa không tồn tại (NonExistent999)",
+      "name": "TC-GEN-11: Từ khóa chỉ gồm chữ số (15)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-10: Tìm kiếm từ khóa không tồn tại (NonExistent999)\", function () {",
+              "pm.test(\"TC-GEN-11: Từ khóa chỉ gồm chữ số (15)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -316,28 +271,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=NonExistent999",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=15"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-11: Tìm kiếm ký tự đặc biệt mã hóa URL (+, &, @)",
+      "name": "TC-GEN-12: Tiếng Việt có dấu chuẩn UTF-8 (Bàn phím)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-11: Tìm kiếm ký tự đặc biệt mã hóa URL (+, &, @)\", function () {",
+              "pm.test(\"TC-GEN-12: Tiếng Việt có dấu chuẩn UTF-8 (Bàn phím)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -347,28 +293,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=C%2B%2B%26Java%40",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=B%C3%A0n%20ph%C3%ADm"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-12: Giá trị biên độ dài tối thiểu dương len = 1 (?search=a)",
+      "name": "TC-GEN-13: Từ không dấu trên chuỗi có dấu (Ban phim)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-12: Giá trị biên độ dài tối thiểu dương len = 1 (?search=a)\", function () {",
+              "pm.test(\"TC-GEN-13: Từ không dấu trên chuỗi có dấu (Ban phim)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -378,28 +315,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=a",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=Ban%20phim"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-13: Giá trị biên độ dài tối đa tên sản phẩm len = 255",
+      "name": "TC-GEN-14: Từ khóa không tồn tại",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-13: Giá trị biên độ dài tối đa tên sản phẩm len = 255\", function () {",
+              "pm.test(\"TC-GEN-14: Từ khóa không tồn tại\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -409,28 +337,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=NonExistent999"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-14: Giá trị biên ngay trên ngưỡng tên sản phẩm len = 256",
+      "name": "TC-GEN-15: Ký tự đặc biệt mã hóa URL (+, &, @)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-14: Giá trị biên ngay trên ngưỡng tên sản phẩm len = 256\", function () {",
+              "pm.test(\"TC-GEN-15: Ký tự đặc biệt mã hóa URL (+, &, @)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -440,28 +359,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=C%2B%2B%26Java%40"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-15: Truyền tham số ngoài đặc tả (?unknown_filter=1)",
+      "name": "TC-GEN-16: Độ dài tối thiểu dương (?search=a)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-15: Truyền tham số ngoài đặc tả (?unknown_filter=1)\", function () {",
+              "pm.test(\"TC-GEN-16: Độ dài tối thiểu dương (?search=a)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -471,28 +381,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?unknown_filter=1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=a"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-16: Đối sánh từ khóa tiếng Việt viết HOA có dấu ('BÀN PHÍM') trên SQLite",
+      "name": "TC-GEN-17: Biên độ dài tên sản phẩm (255)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-16: Đối sánh từ khóa tiếng Việt viết HOA có dấu ('BÀN PHÍM') trên SQLite\", function () {",
+              "pm.test(\"TC-GEN-17: Biên độ dài tên sản phẩm (255)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -502,29 +403,20 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=B%C3%80N%20PH%C3%8DM",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-17: Chuyển trạng thái Khởi tạo -> Hiển thị trên endpoint truy vấn danh sách",
+      "name": "TC-GEN-18: Ngay trên biên 255 (256 ký tự)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-17: Chuyển trạng thái Khởi tạo -> Hiển thị trên endpoint truy vấn danh sách\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "pm.test(\"TC-GEN-18: Ngay trên biên 255 (256 ký tự)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
           }
@@ -533,29 +425,20 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-18: Kiểm chứng hiệu lực nghiệp vụ của thực thể ở trạng thái Active",
+      "name": "TC-GEN-19: Tham số ngoài đặc tả (?unknown_filter=1)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-18: Kiểm chứng hiệu lực nghiệp vụ của thực thể ở trạng thái Active\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+              "pm.test(\"TC-GEN-19: Tham số ngoài đặc tả (?unknown_filter=1)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
           }
@@ -564,29 +447,135 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?unknown_filter=1"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-19: Kiểm tra ràng buộc chéo giữa các thuộc tính trạng thái liên quan",
+      "name": "TC-GEN-20: Ký tự '_' là wildcard 1 ký tự (iPhone_15)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-19: Kiểm tra ràng buộc chéo giữa các thuộc tính trạng thái liên quan\", function () {",
+              "pm.test(\"TC-GEN-20: Ký tự '_' là wildcard 1 ký tự (iPhone_15)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "pm.test(\"TC-GEN-20: Không khớp nhầm wildcard\", function () { pm.expect(pm.response.json().length).to.eql(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?search=iPhone_15"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-21: Ký tự '%' là wildcard (search=%25)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-21: Ký tự '%' là wildcard (search=%25)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "pm.test(\"TC-GEN-21: Không trả toàn bộ danh sách\", function () { pm.expect(pm.response.json().length).to.eql(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?search=%25"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-22: Tiếng Việt viết HOA có dấu (BÀN PHÍM)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-22: Tiếng Việt viết HOA có dấu (BÀN PHÍM)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "pm.test(\"TC-GEN-22: Có kết quả cho chữ HOA tiếng Việt\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?search=B%C3%80N%20PH%C3%8DM"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-23: Chữ tổ hợp NFD (Bàn phím)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-23: Chữ tổ hợp NFD (Bàn phím)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "pm.test(\"TC-GEN-23: Có kết quả cho NFD\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?search=Ba%CC%80n%20phi%CC%81m"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-24: Null-byte trong từ khóa (%00MacBook)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-24: Null-byte trong từ khóa (%00MacBook)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+              "});",
+              "pm.test(\"TC-GEN-24: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?search=%00MacBook"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-25: Ký tự 4 byte UTF-8 trong từ khóa",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-25: Ký tự 4 byte UTF-8 trong từ khóa\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
           }
@@ -595,121 +584,19 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=%F0%9F%93%B1"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-20: Chuyển sang trạng thái Đã xóa (Deleted) làm mất hiệu lực truy cập/áp dụng",
+      "name": "TC-GEN-26: PATCH trên endpoint tìm kiếm",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-20: Chuyển sang trạng thái Đã xóa (Deleted) làm mất hiệu lực truy cập/áp dụng\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-21: Thực hiện thao tác lặp lại lần 2 trên thực thể đã chuyển trạng thái kết thúc/xóa",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-21: Thực hiện thao tác lặp lại lần 2 trên thực thể đã chuyển trạng thái kết thúc/xóa\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([400, 404]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-22: Tạo lại thực thể cùng định danh duy nhất sau khi bản ghi cũ đã bị xóa",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-22: Tạo lại thực thể cùng định danh duy nhất sau khi bản ghi cũ đã bị xóa\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-23: Kiểm tra phương thức HTTP không được hỗ trợ trong đặc tả trên cùng tài nguyên",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-23: Kiểm tra phương thức HTTP không được hỗ trợ trong đặc tả trên cùng tài nguyên\", function () {",
+              "pm.test(\"TC-GEN-26: PATCH trên endpoint tìm kiếm\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([404, 405]);",
               "});"
             ]
@@ -719,28 +606,63 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-24: Endpoint công khai hoạt động ổn định khi trình duyệt gửi kèm JWT cũ không hợp lệ",
+      "name": "TC-GEN-27: HEAD trên endpoint tìm kiếm",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-24: Endpoint công khai hoạt động ổn định khi trình duyệt gửi kèm JWT cũ không hợp lệ\", function () {",
+              "pm.test(\"TC-GEN-27: HEAD trên endpoint tìm kiếm\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "HEAD",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-28: OPTIONS (CORS preflight)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-28: OPTIONS (CORS preflight)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 204]);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "OPTIONS",
+        "header": [],
+        "url": "{{baseUrl}}/api/products"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-29: Endpoint công khai khi gửi kèm JWT không hợp lệ",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-29: Endpoint công khai khi gửi kèm JWT không hợp lệ\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
               "});"
             ]
@@ -756,30 +678,22 @@
             "type": "text"
           }
         ],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-25: Kiểm tra HTTP Parameter Pollution khi truyền lặp tham số truy vấn",
+      "name": "TC-GEN-30: Lặp tham số truy vấn (?search=a&search=b)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-25: Kiểm tra HTTP Parameter Pollution khi truyền lặp tham số truy vấn\", function () {",
+              "pm.test(\"TC-GEN-30: Lặp tham số truy vấn (?search=a&search=b)\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
-              "});"
+              "});",
+              "pm.test(\"TC-GEN-30: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });"
             ]
           }
         }
@@ -787,30 +701,22 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=a&search=b",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=a&search=b"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-26: Cô lập truy vấn bảng dữ liệu, chống UNION SELECT dò bảng users (SEC-01, SEC-05)",
+      "name": "TC-GEN-31: Parameterized query với dấu nháy đơn và biểu thức SQL",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-26: Cô lập truy vấn bảng dữ liệu, chống UNION SELECT dò bảng users (SEC-01, SEC-05)\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
-              "});"
+              "pm.test(\"TC-GEN-31: Parameterized query với dấu nháy đơn và biểu thức SQL\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 413, 414]);",
+              "});",
+              "pm.test(\"TC-GEN-31: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });"
             ]
           }
         }
@@ -818,30 +724,23 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=zz%27%20UNION%20SELECT%201,email,password,4,5,6%20FROM%20users--",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=O%27Reilly"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-27: Kiểm tra xử lý ký tự đại diện '%' trong toán tử SQL LIKE",
+      "name": "TC-GEN-32: Chống UNION SELECT dò bảng users (SEC-01, SEC-05)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-27: Kiểm tra xử lý ký tự đại diện '%' trong toán tử SQL LIKE\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
-              "});"
+              "pm.test(\"TC-GEN-32: Chống UNION SELECT dò bảng users (SEC-01, SEC-05)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 413, 414]);",
+              "});",
+              "pm.test(\"TC-GEN-32: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });",
+              "pm.test(\"TC-GEN-32: Không lộ dữ liệu bảng users\", function () { pm.expect(pm.response.text()).to.not.include(\"@eshop.com\"); });"
             ]
           }
         }
@@ -849,30 +748,22 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=%25",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=zz%27%20UNION%20SELECT%201%2Cemail%2Cpassword%2C4%2C5%2C6%20FROM%20users%2D%2D"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-28: Kiểm tra Parameterized Query khi đầu vào chứa dấu nháy đơn và biểu thức SQL",
+      "name": "TC-GEN-33: Phản hồi giữ application/json khi đầu vào chứa thẻ script (SEC-04)",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-28: Kiểm tra Parameterized Query khi đầu vào chứa dấu nháy đơn và biểu thức SQL\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
-              "});"
+              "pm.test(\"TC-GEN-33: Phản hồi giữ application/json khi đầu vào chứa thẻ script (SEC-04)\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 413, 414]);",
+              "});",
+              "pm.test(\"TC-GEN-33: Content-Type là application/json\", function () { pm.expect(pm.response.headers.get(\"Content-Type\") || \"\").to.include(\"application/json\"); });"
             ]
           }
         }
@@ -880,30 +771,22 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=O'Reilly",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=%3Cscript%3Ealert%281%29%3C%2Fscript%3E"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-29: Đảm bảo phản hồi giữ chuẩn application/json khi đầu vào chứa thẻ <script>",
+      "name": "TC-GEN-34: Chống rò rỉ stack trace khi đầu vào dị dạng",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-29: Đảm bảo phản hồi giữ chuẩn application/json khi đầu vào chứa thẻ <script>\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400]);",
-              "});"
+              "pm.test(\"TC-GEN-34: Chống rò rỉ stack trace khi đầu vào dị dạng\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 413, 414]);",
+              "});",
+              "pm.test(\"TC-GEN-34: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });"
             ]
           }
         }
@@ -911,30 +794,22 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=%3Cscript%3Ealert(1)%3C%2Fscript%3E",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=%27%22%5C%3B"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-30: Chống rò rỉ Stack Trace và thông báo SQLITE nội bộ khi truyền dữ liệu dị dạng",
+      "name": "TC-GEN-35: Chuỗi đầu vào 4096 ký tự không làm server treo",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-30: Chống rò rỉ Stack Trace và thông báo SQLITE nội bộ khi truyền dữ liệu dị dạng\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 409]);",
-              "});"
+              "pm.test(\"TC-GEN-35: Chuỗi đầu vào 4096 ký tự không làm server treo\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 404, 413, 414]);",
+              "});",
+              "pm.test(\"TC-GEN-35: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });"
             ]
           }
         }
@@ -942,154 +817,22 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=%27%22%5C%3B",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-31: Kiểm tra khả năng chịu tải với chuỗi đầu vào kích thước lớn (4096 ký tự)",
+      "name": "TC-GEN-36: Mỗi phần tử danh sách khớp lược đồ bảng",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-31: Kiểm tra khả năng chịu tải với chuỗi đầu vào kích thước lớn (4096 ký tự)\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201, 400, 413, 414]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-32: Xác thực Header Content-Type application/json và kiểu cấu trúc gốc",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-32: Xác thực Header Content-Type application/json và kiểu cấu trúc gốc\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-33: Xác thực đầy đủ các cột chuẩn (id, name, price, description, imageUrl, category_id)",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-33: Xác thực đầy đủ các cột chuẩn (id, name, price, description, imageUrl, category_id)\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-34: Xác thực ràng buộc miền giá trị dương/không âm ngay trên JSON Schema",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-34: Xác thực ràng buộc miền giá trị dương/không âm ngay trên JSON Schema\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "TC-GEN-35: Xác thực lược đồ JSON nhất quán cho phản hồi lỗi 400/401/403",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"TC-GEN-35: Xác thực lược đồ JSON nhất quán cho phản hồi lỗi 400/401/403\", function () {",
+              "pm.test(\"TC-GEN-36: Mỗi phần tử danh sách khớp lược đồ bảng\", function () {",
               "    pm.expect(pm.response.code).to.be.oneOf([200]);",
-              "});"
+              "});",
+              "pm.test(\"TC-GEN-36: JSON Schema danh sách\", function () { if (pm.response.code === 200) { pm.response.to.have.jsonSchema({\"type\": \"array\", \"items\": {\"type\": \"object\", \"required\": [\"id\", \"name\", \"price\", \"description\", \"imageUrl\", \"category_id\"], \"properties\": {\"id\": {\"type\": [\"integer\", \"null\"]}, \"name\": {\"type\": [\"string\", \"null\"]}, \"price\": {\"type\": [\"integer\", \"null\"]}, \"description\": {\"type\": [\"string\", \"null\"]}, \"imageUrl\": {\"type\": [\"string\", \"null\"]}, \"category_id\": {\"type\": [\"integer\", \"null\"]}}, \"additionalProperties\": false}}); } });"
             ]
           }
         }
@@ -1097,30 +840,22 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products?search=EmptyCheck999",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
-        }
+        "url": "{{baseUrl}}/api/products"
       },
       "response": []
     },
     {
-      "name": "TC-GEN-36: Xác thực additionalProperties=false chống rò rỉ cột nhạy cảm nội bộ",
+      "name": "TC-GEN-37: Trường price là số ở mọi phần tử",
       "event": [
         {
           "listen": "test",
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"TC-GEN-36: Xác thực additionalProperties=false chống rò rỉ cột nhạy cảm nội bộ\", function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
-              "});"
+              "pm.test(\"TC-GEN-37: Trường price là số ở mọi phần tử\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200]);",
+              "});",
+              "pm.test(\"TC-GEN-37: price luôn là kiểu number\", function () { if (pm.response.code === 200) { const j = pm.response.json(); (Array.isArray(j) ? j : [j]).forEach(function (x) { pm.expect(typeof x.price).to.eql(\"number\"); }); } });"
             ]
           }
         }
@@ -1128,16 +863,30 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/products",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "products"
-          ]
+        "url": "{{baseUrl}}/api/products"
+      },
+      "response": []
+    },
+    {
+      "name": "TC-GEN-38: Phản hồi lỗi là JSON nhất quán, không lộ thông tin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"TC-GEN-38: Phản hồi lỗi là JSON nhất quán, không lộ thông tin\", function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 404]);",
+              "});",
+              "pm.test(\"TC-GEN-38: Không rò rỉ SQLITE hay stack trace\", function () { const t = pm.response.text(); pm.expect(t).to.not.include(\"SQLITE\"); pm.expect(t).to.not.include(\"at Object\"); });"
+            ]
+          }
         }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/products?search=EmptyCheck999"
       },
       "response": []
     }

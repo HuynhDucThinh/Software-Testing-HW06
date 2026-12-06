@@ -1,20 +1,36 @@
 ---
 name: eshop-api-test-generator
 description: >-
-  Automatically generates a verified >=35-case API test suite (Markdown
-  specification + executable Postman Collection v2.1 pre-wired with X-Student-Id)
-  for any EShop SUT endpoint. Use this skill when the user asks to generate,
-  audit, or export API test cases from EShop's api_specification.md and SRS.
+  Generates a >=35-case API test suite (Markdown specification + a Postman Collection v2.1 that
+  runs standalone with Newman) for one EShop SUT endpoint, from api_specification.md, the SRS
+  README.md and backend/database.js. Use this skill when the user asks to generate, audit, or
+  export API test cases for an EShop endpoint.
 ---
 
-# EShop AI-Driven API Test Generator
+# EShop API Test Generator
 
-Follow this 4-step workflow to generate and verify a complete API test suite ($\ge 35$ test cases) for an EShop SUT endpoint. For architectural details, self-drawn diagram reference, and formal pseudocode, see [design_and_pseudocode.md](./references/design_and_pseudocode.md). Sample generated suites are located in [examples/](./examples/).
+`scripts/generator.py` is a rule-based generator (it does not call an LLM). The AI agent that
+loads this skill drives the workflow: it runs the generator, then writes the extra cases in step 2
+and audits every failure in step 4. Design and pseudocode: [design_and_pseudocode.md](./references/design_and_pseudocode.md).
+Sample outputs: [examples/](./examples/).
+
+## What the generator does
+- Reads the endpoint section of `api_specification.md`, the related `FR-xx` sections and the `SEC-xx`
+  table of the SRS `README.md`, and the table schema and seed rows of `database.js`.
+- Detects the endpoint type: `search` (GET with `?search=`), `pathid` (path contains `:id`),
+  `body` (POST/PUT/PATCH), or `plain` (GET without parameters).
+- Generates cases from four techniques: equivalence partitions and boundary values, state transitions,
+  security (SEC-01..SEC-07), JSON schema validation.
+- Self-audit gate: never emits two identical requests, sends a body only on POST/PUT/PATCH, replaces
+  stale dates from the spec with next year's date, isolates UNIQUE codes and adds a teardown.
+- Refuses to write output when fewer than 35 distinct cases exist (use `--allow-fewer` to override).
+  `plain` endpoints such as `GET /api/coupons` have too few independent cases and are refused.
+- The generated collection logs in by itself (admin and user), creates the temporary resources it
+  needs (coupon, product, order, a second user for IDOR) and injects `X-Student-Id`.
 
 ## Steps
 
-1. **Generate the Verified Baseline Suite ($\ge 36$ Cases):**
-   Run [generator.py](./scripts/generator.py) against the target endpoint to parse `api_specification.md`, `README.md` (`FR-01..20`, `SEC-01..07`), and `backend/database.js` seed data, apply the 4 testing pillars (`EP/BVA`, `State Transitions`, `Security`, `JSON Schema`), and pass the `Self-Audit Gate`:
+1. **Generate the baseline suite**
    ```bash
    python .agents/skills/eshop-api-test-generator/scripts/generator.py \
      --spec eshop-sut/api_specification.md \
@@ -25,23 +41,20 @@ Follow this 4-step workflow to generate and verify a complete API test suite ($\
      --out-dir .agents/skills/eshop-api-test-generator/examples
    ```
 
-2. **Synthesize $\ge 5$ Cross-Endpoint Adversarial Extensions:**
-   Extend the generated baseline with at least 5 multi-step or engine-specific cases covering:
-   - Indirect multi-step trust boundaries (e.g., upstream cart/usage poisoning).
-   - Concurrency / `TOCTOU` parallel requests.
-   - `SQLite` specifics (`Dynamic Type Affinity` floats on `INTEGER`, `ASCII-only LIKE` on Vietnamese uppercase, unescaped `%` / `_` wildcards).
-   - Multi-user `IDOR` isolation across two distinct accounts.
+2. **Write at least 5 extra cases by hand** that the generator cannot produce, and say why it misses them:
+   - multi-step trust boundaries across endpoints (cart poisoning before checkout, usage history before coupon),
+   - concurrency / TOCTOU (two parallel requests),
+   - business rules that need reading the SRS prose (for example the coupon conditions C1..C5 of FR-09),
+   - a second account for ownership checks on endpoints the generator has no factory for.
 
-3. **Verify Self-Audit Gate Invariants:**
-   - Confirm no unlisted parameters from outside `api_specification.md` are asserted as supported filters.
-   - Confirm all positive-case date literals are strictly after the current system date.
-   - Confirm every mutation on `UNIQUE` tables (`coupons.code`) includes a `DELETE` teardown request.
-   - Confirm the Collection Pre-request Script injects `X-Student-Id`.
+3. **Check the gate output**: the Markdown header lists the SRS rules found, the case count, and the
+   preconditions of every case. Confirm no parameter outside `api_specification.md` is asserted as supported.
 
-4. **Validate Execution with Newman:**
-   Run the generated Postman Collection against `http://localhost:3000` and verify `testScripts.failed === 0`:
+4. **Verify and audit** (start the SUT first, then run Newman through the generator or directly):
    ```bash
-   newman run .agents/skills/eshop-api-test-generator/examples/Generated_<ENDPOINT_SLUG>_Collection.json \
-     -e postman/local.postman_environment.json \
-     -r "cli,htmlextra"
+   python .agents/skills/eshop-api-test-generator/scripts/generator.py ... --verify-newman \
+     --env postman/local.postman_environment.json
    ```
+   - `script_errors` and `transport_errors` must be 0; otherwise the collection is broken.
+   - Assertion failures are not fixed automatically. For each one decide: wrong expectation (fix the
+     case) or genuine SUT bug (report it).

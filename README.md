@@ -48,7 +48,7 @@
 ├── .agents/skills/eshop-api-test-generator/                   # Agent Skill mức G9.5 (Tự động nhận diện trên Antigravity)
 │   ├── SKILL.md                                               # Quy trình kích hoạt & hướng dẫn Agent Skill
 │   ├── scripts/generator.py                                   # CLI sinh tự động >=36 ca kiểm thử & Postman JSON
-│   ├── references/design_and_pseudocode.md                    # Kiến trúc 5 tầng, sơ đồ tự vẽ & mã giả chi tiết
+│   ├── references/design_and_pseudocode.md                    # Kiến trúc 5 giai đoạn, sơ đồ & mã giả chi tiết
 │   └── examples/                                              # Các bộ test mẫu sinh tự động từ generator.py
 ├── reports/
 │   ├── Main_Report.md / Main_Report.pdf                       # Báo cáo kiểm thử API chính thức (Markdown & PDF)
